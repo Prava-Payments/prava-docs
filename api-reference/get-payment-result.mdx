@@ -18,7 +18,7 @@ A polling endpoint: after the cardholder completes card entry and passkey approv
 
 <ResponseField name="session_id" type="string" />
 <ResponseField name="order_id" type="string | null" />
-<ResponseField name="status" type="string">Overall session status: `pending`, `processing`, `awaiting_result`, `completed`, or `failed`. `processing` means authentication or tokenization is in flight, or a quote-backed merchant checkout is not yet terminal.</ResponseField>
+<ResponseField name="status" type="string">Overall session status: `pending`, `processing`, `awaiting_result`, `completed`, or `failed`. `processing` means authentication or tokenization is in flight, a quote-backed merchant checkout is not yet terminal, or an attempt failed and the shopper can still try another card in this session. `failed` is final: it is returned only when the shopper can no longer pay in this session.</ResponseField>
 <ResponseField name="transactions" type="object[]">
   <Expandable title="transaction properties">
     <ResponseField name="txn_id" type="string" />
@@ -68,14 +68,14 @@ A polling endpoint: after the cardholder completes card entry and passkey approv
     <ResponseField name="error" type="object">Present when the observed payment failed: canonical `{ code, message }`.</ResponseField>
   </Expandable>
 </ResponseField>
-<ResponseField name="error" type="object">Present for a terminal quote-backed failure: `{ code, message }`. Confirmed payment failures use canonical codes such as `CARD_DECLINED`, `INSUFFICIENT_FUNDS`, or the fallback `PAYMENT_FAILED`. See [Errors](/api-reference/errors).</ResponseField>
+<ResponseField name="error" type="object">Present whenever the top-level `status` is `failed`: `{ code, message }`. Confirmed payment failures use canonical codes such as `CARD_DECLINED`, `INSUFFICIENT_FUNDS`, or the fallback `PAYMENT_FAILED`. A session that ended without a successful payment uses `SESSION_EXPIRED` or `SESSION_CANCELLED`. See [Errors](/api-reference/errors).</ResponseField>
 
 ## Notes
 
 - For non-quote checkouts, `token` and `dynamic_cvv` contain the virtual card credentials your agent uses at checkout.
 - Read `transactions[].card_id` as the source of truth for the card bound to the transaction, whether it was preselected or chosen on the collection surface.
 - For quote-backed checkouts, Prava performs the merchant checkout. Results contain credential-free transaction summaries (`txn_id`, `card_id`, and `status`); they never include token, CVV, expiry, or line-item credentials.
-- `merchant_res` contains only `status` and optional `orderId`. Read canonical failure details from the top-level `error`. Keep polling while the top-level status is `pending` or `processing`.
+- `merchant_res` contains only `status` and optional `orderId`. Read canonical failure details from the top-level `error`. Keep polling while the top-level status is `pending` or `processing`. A failed entry in `transactions` does not end the session on its own: the shopper may still pay with another card.
 - [Sandbox simulation](/api-reference/testing#simulate-successful-payment-completion) can return effective `completed` and `merchant_res.status: "paid"` while `observed_result.status` is `failed`. Those effective statuses are returned only after Core's sandbox completion succeeds; they do not establish merchant settlement. The simulation request is supplied at session creation and is not echoed as a response-side `sandbox_simulation` object.
 - Responses use `Cache-Control: no-store`.
 - Prava performs a lazy mandate expiry check on every request — expired mandates are reflected in the status.

@@ -46,8 +46,9 @@ These can occur on **any** endpoint:
 
 ## Payment Result — `GET /v1/sessions/{sessionId}/payment-result`
 
-Quote checkout failures are polling outcomes, so the endpoint still returns HTTP `200` with
-top-level `status: "failed"` and may include one of these `error.code` values.
+Payment failures are polling outcomes, so the endpoint still returns HTTP `200` with
+top-level `status: "failed"` and an `error`, usually with one of these `error.code` values.
+`failed` is final for the session: "use another card" below means in a new session.
 
 | Status | Code | Cause | Recovery |
 |--------|------|-------|----------|
@@ -59,8 +60,11 @@ top-level `status: "failed"` and may include one of these `error.code` values.
 | 200 | `CARD_NOT_SUPPORTED` / `PAYMENT_METHOD_UNAVAILABLE` | The selected payment method cannot be used | Choose another supported payment method |
 | 200 | `AUTHENTICATION_FAILED` | Payment authentication failed | Review the failure before starting another attempt |
 | 200 | `PAYMENT_FAILED` | Generic payment failure; no recognized canonical detail is available | Review the result before retrying |
+| 200 | `PAYMENT_DECLINED` | You reported the payment as declined | Check the payment status with your processor before starting a new session |
 | 200 | `MERCHANT_PREPARE_FAILED` | The merchant checkout could not be prepared | Create a fresh quote and session |
 | 200 | `MERCHANT_ACTION_REQUIRED` | The merchant requires additional verification | Contact support or complete the required merchant action |
+| 200 | `SESSION_EXPIRED` | The session expired before a payment succeeded | Create a new session if the shopper still wants to pay |
+| 200 | `SESSION_CANCELLED` | The session was cancelled before a payment succeeded | Create a new session if the shopper still wants to pay |
 | 404 | `NOT_FOUND` | Session not found, or it belongs to another merchant | Verify the session ID and which key created it |
 | 409 | `PAYMENT_RESULT_UNSUPPORTED` | The session is an enrollment-only flow | Use [Get Card Enrollment Status](/api-reference/get-card-enrollment-status) |
 
