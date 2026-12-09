@@ -2942,7 +2942,7 @@
               "completed",
               "failed"
             ],
-            "description": "Overall session status. `processing` means the payment operation is still in flight: a non-quote checkout is authenticating or tokenizing, or a quote-backed merchant checkout has not reached a terminal outcome."
+            "description": "Overall session status. `processing` means the payment operation is still in flight: a non-quote checkout is authenticating or tokenizing, a quote-backed merchant checkout has not reached a terminal outcome, or an attempt failed and the shopper can still try another card in this session. `failed` is final: it is returned only when the shopper can no longer pay in this session."
           },
           "transactions": {
             "type": "array",
@@ -3079,7 +3079,7 @@
           },
           "error": {
             "type": "object",
-            "description": "Terminal quote-backed failure: a canonical payment error (including the PAYMENT_FAILED fallback), MERCHANT_PREPARE_FAILED, or MERCHANT_ACTION_REQUIRED. Read this with the top-level status; merchant_res contains only lifecycle status and optional orderId.",
+            "description": "Present whenever the top-level status is failed: a canonical payment error (including the PAYMENT_FAILED fallback), MERCHANT_PREPARE_FAILED, MERCHANT_ACTION_REQUIRED, or SESSION_EXPIRED / SESSION_CANCELLED when the session ended without a successful payment. Read this with the top-level status; merchant_res contains only lifecycle status and optional orderId.",
             "properties": {
               "code": {
                 "type": "string"

@@ -84,10 +84,10 @@ type, and card fingerprint, so retrying the same request cannot cause a double c
 | Status | Meaning |
 |--------|---------|
 | `pending` | Session created; no transaction started yet |
-| `processing` | Payment in flight — a non-quote checkout is authenticating or tokenizing, or a quote-backed merchant checkout is not yet terminal |
+| `processing` | Payment in flight — a non-quote checkout is authenticating or tokenizing, a quote-backed merchant checkout is not yet terminal, or an attempt failed and the shopper can still try another card |
 | `awaiting_result` | Non-quote checkout credentials issued; awaiting your [status report](/api-reference/report-status) |
 | `completed` | Payment authorized and completed |
-| `failed` | Payment failed (declined, timeout, or error) |
+| `failed` | Final: the shopper can no longer pay in this session, because every attempt failed with no other card to try or the session expired or was cancelled. Always includes a top-level `error` |
 
 In a quote-backed result, `transactions[].status` can remain `awaiting_result` while the top-level
 status is `processing`, `completed`, or `failed`; the top-level status is the normalized checkout

@@ -1,5 +1,15 @@
 # Changelog
 
+## [Unreleased] — 2026-12-09-1
+
+### Added
+
+- Add public changelog entries for a smoother checkout and payment results that wait for the final outcome (November 25), recovering from revoked API keys (December 6), and branding on every checkout screen (December 9).
+
+### Changed
+
+- Payment-result references describe `processing` while another card can still be tried, `failed` only once the shopper can no longer pay, and a top-level `error` on every `failed`, including `SESSION_EXPIRED` and `SESSION_CANCELLED`. The Errors page lists both codes, plus `PAYMENT_DECLINED` for a payment you reported as declined.
+
 ## [Unreleased] — 2026-11-24-1
 
 ### Added

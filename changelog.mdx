@@ -6,6 +6,84 @@ rss: true
 ---
 
 <Update
+  label="December 9, 2026 - Checkout branding"
+  tags={["Improvements"]}
+  rss={{
+    title: "Your brand on every checkout screen",
+    description: "Shoppers now see your brand from the first checkout screen to the last, including status screens and card verification pages, with no flash of default colors while it loads. Card verification steps use one consistent screen. No integration change needed."
+  }}
+>
+  ## Your brand on every checkout screen
+
+  Shoppers now see your brand from the first screen to the last. Status screens such as
+  Expired, Already used and Payment complete use your colors, and card verification pages wear
+  your full checkout theme, on desktop and on phones. Pages never flash default colors before
+  your brand loads. Whenever a card needs setting up or verifying, shoppers see one consistent
+  screen with clear next steps. Your integration doesn't need to change.
+
+  [Set your checkout appearance →](/dashboard)
+</Update>
+
+<Update
+  label="December 6, 2026 - API keys"
+  tags={["Fixes", "Dashboard"]}
+  rss={{
+    title: "Recover from revoked API keys without starting over",
+    description: "If every API key of an application is revoked, resellers can create a new one and keep the application's pages. Not-found errors in the dashboard now say what wasn't found."
+  }}
+>
+  ## Recover from revoked API keys without starting over
+
+  - **Get back to work after revoking every key:** resellers can create a new API key from the
+    application's Integration page, and the application keeps its Overview, Orders and other
+    pages instead of returning to first-time setup.
+  - **No stale keys on screen:** the home page quickstart no longer shows a key that has been
+    revoked.
+  - **Clearer errors:** a missing application, order or transaction now says what wasn't found.
+
+  [Open the dashboard →](/dashboard)
+</Update>
+
+<Update
+  label="November 25, 2026 - Smoother checkout"
+  tags={["Improvements"]}
+  rss={{
+    title: "A faster, smoother checkout with a new success screen",
+    description: "Checkout is ready to pay sooner, card verification on phones opens and returns without blank or stale screens, and a new success screen confirms payments, saved cards and mandates. No integration change needed."
+  }}
+>
+  ## A faster, smoother checkout with a new success screen
+
+  Shoppers get through checkout with less waiting and fewer jarring moments. Your integration
+  doesn't need to change.
+
+  - **Ready sooner:** order details and saved cards now load together with the checkout, so
+    shoppers can pay sooner.
+  - **Smoother on phones:** the card verification window opens without a black screen, and
+    coming back to checkout no longer flashes an old screen.
+  - **A clear finish:** payments, saved cards and mandates end on a new success screen with an
+    animated check, and it appears sooner than before.
+</Update>
+
+<Update
+  label="November 25, 2026 - Payment results"
+  tags={["Fixes", "API"]}
+  rss={{
+    title: "Payment results wait until the shopper is out of options",
+    description: "Payment results now report failed only when the shopper can no longer pay in that session. While another card can still be tried, the status stays processing, for checkout and mandate setup."
+  }}
+>
+  ## Payment results wait until the shopper is out of options
+
+  `GET /v1/sessions/{sessionId}/payment-result` now reports `failed` only when the shopper can
+  no longer pay in that session. While they can still try another card, the status stays
+  `processing`, so polling won't stop at a failed attempt that a later card goes on to pay. This
+  applies to checkout and mandate setup, and every `failed` result includes its error.
+
+  [Get Payment Result →](/api-reference/get-payment-result)
+</Update>
+
+<Update
   label="November 23, 2026 - Time zones"
   tags={["Improvements", "Dashboard"]}
   rss={{
