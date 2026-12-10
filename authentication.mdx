@@ -1,71 +1,85 @@
 ---
 title: 'Authentication & Environments'
 description: 'Learn how to authenticate your requests and use Prava environments.'
-icon: 'shield-halved'
+icon: 'key-round'
 ---
 
-import Portals from '/snippets/portals.mdx';
+Your server uses a **secret key**. Your web page uses a **publishable key**. Each payment gets its own
+short-lived **session token**.
 
-<Portals />
+| Credential | Prefix | Where it lives | What it's for |
+|------------|--------|----------------|---------------|
+| **Secret key** | `sk_test_*` / `sk_live_*` | Your server only | Creating sessions, listing cards, server operations |
+| **Publishable key** | `pk_test_*` / `pk_live_*` | Your frontend | Initializing the SDK |
+| **Session token** | returned by Create Session | One payment session | Card collection, transactions and passkey authentication |
 
-## Authentication Model
+Get both keys from the [developer console](/dashboard). Sandbox keys work right away.
 
-Prava uses a **dual-key system** with two distinct authentication modes depending on where the request originates.
+## Secret key
 
-### Merchant Secret Key (Server-to-Server)
+The secret key authenticates your server. Use it for backend operations: creating sessions, listing
+cards, reading payment results and reporting outcomes. Send it as a Bearer token:
 
-Used for backend operations like creating sessions and listing cards.
+```bash
+curl "https://sandbox.api.prava.space/v1/listCards?customer_id=user_123" \
+  -H "Authorization: Bearer $PRAVA_SECRET_KEY"
+```
 
-*   Include the key as a Bearer token: `Authorization: Bearer sk_test_xxx` or `Authorization: Bearer sk_live_xxx`
-*   **Never** expose secret keys in client-side code, version control, or logs.
-*   Rotate keys immediately if compromised.
+Load it from an environment variable or your secret manager. Keep it out of client-side code,
+version control and logs, and rotate it immediately if it leaks. Use `sk_test_*` in sandbox and
+`sk_live_*` in production.
 
-### Publishable Key (Client-Side)
+## Publishable key
 
-Used to initialize the SDK in the browser.
+The publishable key identifies your account in the browser. Pass it when you initialize the
+[SDK](/sdk/overview):
 
-*   Passed during SDK initialization: `new PravaSDK({ publishableKey: 'pk_test_xxx' })`
-*   Safe to include in frontend code — scoped to client-side operations only.
+```typescript
+const prava = new PravaSDK({ publishableKey: 'pk_test_xxx' });
+```
 
-| Key Type | Prefix | Usage | Location |
-|----------|--------|-------|----------|
-| **Publishable Key** | `pk_live_*` / `pk_test_*` | Initialize SDK, client-side operations | Frontend |
-| **Secret Key** | `sk_live_*` / `sk_test_*` | Create sessions, list cards, server operations | Backend only |
+It is safe to include in frontend code, because it only allows client-side operations such as
+starting the card form. It cannot create sessions or read payment results; those need the secret
+key on your server. Use `pk_test_*` in sandbox and `pk_live_*` in production.
 
-### Session-Based Auth
+## Session tokens
 
-After creating a session via the backend (`POST /v1/sessions`), the returned `session_token` authenticates all subsequent operations within that session (card collection, transactions, FIDO authentication; FIDO is the standard behind passkeys). Session tokens are:
+Each payment gets its own session token. Your server receives it from
+[Create Session](/api-reference/create-session), together with the `iframe_url`, and passes both to
+the browser:
 
-*   **Short-lived**: expire after a configured duration.
-*   **Single-use**: tied to a specific merchant, customer, and order.
-*   **Revocable**: can be revoked via `POST /v1/sessions/:id/revoke`.
+```typescript
+void prava.collectPAN({
+  sessionToken: session.session_token,
+  iframeUrl: session.iframe_url,
+  container: '#card-form',
+});
+```
+
+The token authenticates everything inside that session: card collection, transactions and passkey
+authentication. It is tied to one merchant, customer and order, and expires 15 minutes after
+creation; `expires_at` in the create response has the exact time. To cancel a session before it is
+used, call [Revoke Session](/api-reference/revoke-session).
 
 ## Environments
 
-| Environment | Key Prefix | Base URL | Purpose |
-|-------------|-----------|----------|---------|
-| **Sandbox** | `pk_test_*` / `sk_test_*` | `https://sandbox.api.prava.space` | Development and testing |
-| **Production** | `pk_live_*` / `sk_live_*` | `https://api.prava.space` | Live transactions |
+| Environment | Base URL | Keys |
+|-------------|----------|------|
+| **Sandbox** | `https://sandbox.api.prava.space` | `pk_test_*`, `sk_test_*` |
+| **Production** | `https://api.prava.space` | `pk_live_*`, `sk_live_*` |
 
-<Note>
-Sandbox is self-serve: start building immediately. Switching to **production** is done from the
-[Prava Dashboard](https://dashboard.prava.space) and may require some additional verification; contact
+Sandbox is self-serve. Production is switched on from the
+[Prava Dashboard](https://dashboard.prava.space) and may need verification; contact
 [support@prava.space](mailto:support@prava.space) when you're ready to go live.
-</Note>
 
-## Response Headers
+## Response ID
 
-Every API response includes an `X-Response-ID` header — a unique identifier for that request. Include this ID when contacting support to help us trace issues quickly.
-
-```
-X-Response-ID: resp_a1b2c3d4e5f6
-```
+Every API response includes an `X-Response-ID` header. Include it when you contact support.
 
 ## Webhooks
 
-Webhook **event delivery is coming soon**. Today you can already configure a `webhook_url` on your
-merchant account and you receive a `webhook_secret` (`whsec_…`) at merchant creation. Keep it safe;
-it will be used to verify event signatures once delivery ships.
-
-Until then, poll [Get Payment Result](/api-reference/get-payment-result) for payment outcomes; the
-[API journey](/api-reference/overview) is fully synchronous and complete without webhooks.
+Webhooks are optional and enabled per environment by Prava. Each endpoint has its own signing secret
+(`whsec_…`), shown once at creation; verify every request's `Prava-Signature` header
+([Webhook security](/webhooks/security)). Without webhooks, poll
+[Get Payment Result](/api-reference/get-payment-result) for outcomes. The account-level `webhook_url`
+is legacy and unused. Start at the [Webhooks overview](/webhooks/overview).

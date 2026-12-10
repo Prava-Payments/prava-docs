@@ -1,7 +1,7 @@
 ---
 title: 'Testing in Sandbox'
 description: 'How to exercise the full payment flow in sandbox before going live.'
-icon: 'flask'
+icon: 'flask-conical'
 ---
 
 Sandbox is **self-serve**: sign up at [dashboard.prava.space](https://dashboard.prava.space), create
@@ -19,8 +19,7 @@ curl https://sandbox.api.prava.space/health
 
 ## Test cards
 
-Test card numbers and the test OTP live on their own reference page, organized by card network:
-[Test Cards](/api-reference/test-cards).
+See [Test Cards](/api-reference/test-cards) for card numbers and the test OTP.
 
 ## What behaves differently in sandbox
 
@@ -28,14 +27,12 @@ Test card numbers and the test OTP live on their own reference page, organized b
 |------|------------------|
 | **Charges** | No real money moves; the card network runs in test mode |
 | **Card entry** | The secure surface is served from `sandbox.collect.prava.space` |
-| **Passkeys** | Real WebAuthn prompts: you'll use actual Touch ID / Face ID / a security key. Supported: Chrome 80+, Safari 14+, Firefox 80+, Edge 80+ |
+| **Passkeys** | Real WebAuthn prompts with Touch ID, Face ID or a security key. Supported: Chrome 80+, Safari 14+, Firefox 80+, Edge 80+ |
 | **Sessions** | Same 15-minute expiry as production |
 | **Keys** | Only `sk_test_*` / `pk_test_*` work on the sandbox host |
 
-<Note>
-  **Prava Pay (CLI) has no separate sandbox host.** The CLI talks to the live API; agent-linked
-  payments use real cards. Sandbox environments apply to the **SDK/API integration path**.
-</Note>
+**Prava Pay (CLI) has no separate sandbox host.** The CLI talks to the live API; agent-linked
+payments use real cards. Sandbox environments apply to the **SDK/API integration path**.
 
 ## A non-quote checkout sandbox test run
 
@@ -47,12 +44,6 @@ Test card numbers and the test OTP live on their own reference page, organized b
    the line items now carry `token` + `dynamic_cvv`.
 5. [Report Status](/api-reference/report-status) with `APPROVED` or `DECLINED`.
 6. Verify the final state: payment result `status` becomes `completed` (or `failed`).
-
-For a quote-backed session, poll the same result endpoint until its top-level status is terminal.
-When a transaction exists, the response contains `transactions[].card_id`, but no token, CVV,
-expiry, or line-item credentials. Read the top-level `status` and `error`; when merchant
-lifecycle data exists, `merchant_res` adds its normalized status and optional order ID.
-Prava performs the merchant checkout, so you do not call Report Status.
 
 ## Simulate successful payment completion
 
@@ -129,10 +120,9 @@ return `merchant_res.status: "paid"`. In a simulation, this is the effective tes
 | Production, custom checkout, or mandate setup | `400 SANDBOX_SIMULATION_NOT_ALLOWED` |
 | Unsupported stage, outcome, or extra simulation fields | Request validation error |
 
-<Note>
-  The simulated completion changes only Prava's sandbox lifecycle. It does not settle a real
-  merchant payment, change merchant fulfillment, or emit payment callbacks or webhooks.
-  Use `observed_result` to distinguish the actual payment outcome from the effective test result.
-</Note>
+The simulated completion changes only Prava's sandbox lifecycle. It does not settle a real
+merchant payment or change merchant fulfillment. If webhooks are enabled for the sandbox, it
+emits `payment.credentials_ready` (`outcome_source: "prava_issued"`) and `payment.succeeded`
+(`outcome_source: "sandbox_simulated"`); never fulfill an order from it.
 
 Anything unexpected? Check [Errors](/api-reference/errors).

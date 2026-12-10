@@ -1,40 +1,28 @@
 ---
 title: 'Mandates'
-description: 'Standing spend authorizations — approve once with a passkey, let an agent charge later within caps.'
-icon: 'shield-check'
+description: 'Approve once with a passkey; charge later within the limits the owner set.'
+icon: 'file-pen-line'
 ---
 
-A **mandate** is a standing spending authorization. The owner approves it **once**
-with a passkey; afterwards an agent can charge that card **again and again within
-caps, without re-approval**. It is the "authorize now, charge later" counterpart to
-a one-shot [payment session](/prava-pay/sessions).
+A **mandate** is a permission to charge a card later. The owner approves it once with a passkey.
+After that, the card can be charged again and again, within the limits they approved, without
+asking them each time.
 
-Reach for a mandate when spend repeats or is deferred — a monthly budget at one
-merchant, a "buy it when it's back in stock" instruction, an agent that pays
-several times against a fixed allowance. For a single known purchase, a
-[payment session](/prava-pay/sessions) is simpler.
+Use a mandate when a payment repeats or happens later: a monthly plan at one merchant, a "buy it
+when it's back in stock" order, or an agent paying several times from a fixed allowance. For one
+purchase you can pay for right away, a [payment session](/concepts/payments) is simpler.
 
 ## Setup vs. charge
 
-A mandate has two phases, and only the first involves the human.
+| | Setup | Charge |
+|---|---|---|
+| **When** | Once | Every time a payment is due |
+| **Who acts** | The owner, with a passkey | Your server or agent, no passkey |
+| **How** | A session with a `mandate_setup` block ([Create Session](/api-reference/create-session#mandate-setup)); there is no separate create endpoint | [Charge a Mandate](/api-reference/mandate-charge) or the [CLI](/prava-pay/mandates#prava-mandate-charge); not over MCP |
+| **Result** | The mandate becomes active. No credentials are issued. | Fresh [single-use credentials](/concepts/payments) for that charge |
 
-**Setup (once, with a passkey).** A mandate is created through a payment
-**session** carrying a `mandate_setup` block — there is no standalone create
-endpoint. Over REST, that's
-[Create Session → Mandate setup](/api-reference/create-session#mandate-setup).
-The response is an approval URL; the owner opens it and confirms with
-their passkey. That single approval is the standing consent.
-
-**Charge (later, no passkey).** Against an active mandate, an agent mints fresh
-[single-use credentials](/concepts/payments) with **no** new passkey — as many
-times as the caps allow. Charging is available
-through the [CLI](/prava-pay/mandates#prava-mandate-charge) and the
-[REST API](/api-reference/mandate-charge); it is deliberately **not** exposed over MCP.
-
-<Note>
-  The passkey approval at setup is the only human-in-the-loop step. Every later
-  charge is authorized by that original approval, bounded by the caps below.
-</Note>
+The passkey at setup is the only step that needs the owner. Every later charge relies on that
+approval and stays inside the limits below.
 
 ## Lifecycle
 
@@ -49,17 +37,18 @@ A mandate moves through these statuses:
 | `cancelled` | Revoked (by owner or agent); terminal |
 | `expired` | Past its validity window |
 
-```mermaid
-stateDiagram-v2
-    [*] --> pending: create (passkey pending)
-    pending --> active: approved
-    active --> paused: pause
-    paused --> active: resume
-    active --> consumed: one-time charge settled
-    active --> cancelled: cancel
-    paused --> cancelled: cancel
-    active --> expired: window lapses
-```
+<div className="pv-flow pv-states">
+  <div className="pv-flow-node"><span className="pv-flow-tile"><Icon icon="key-round" size={15} /></span><b>pending</b><span>Created; passkey pending</span></div>
+  <div className="pv-flow-edge pv-flow-labelled"><span>approved</span></div>
+  <div className="pv-flow-node pv-flow-hub"><span className="pv-flow-tile"><Icon icon="play" size={18} /></span><b>active</b><span>Charges are allowed</span></div>
+  <div className="pv-flow-edge"></div>
+  <div className="pv-states-out">
+    <div className="pv-flow-node"><span className="pv-flow-tile"><Icon icon="pause" size={15} /></span><b>paused</b><span><code>pause</code>; <code>resume</code> returns it to active</span></div>
+    <div className="pv-flow-node"><span className="pv-flow-tile"><Icon icon="circle-check" size={15} /></span><b>consumed</b><span>One-time charge settled</span></div>
+    <div className="pv-flow-node"><span className="pv-flow-tile"><Icon icon="history" size={15} /></span><b>expired</b><span>Window lapses</span></div>
+    <div className="pv-flow-node"><span className="pv-flow-tile"><Icon icon="circle-x" size={15} /></span><b>cancelled</b><span><code>cancel</code>, from active or paused</span></div>
+  </div>
+</div>
 
 Recurring mandates stay `active` across cycles; a one-time mandate becomes
 `consumed` after its charge settles. Illegal transitions (e.g. resuming a
@@ -92,8 +81,5 @@ single-use credential each charge produces.
 | **CLI** | Set up, charge, and settle mandates from an agent | [Mandates (CLI)](/prava-pay/mandates) |
 | **MCP** | Create, list, and manage mandates from an MCP client (no charging) | [Mandate tools](/mcp/tools#mandates) |
 | **REST API** | Create (through session creation), charge, report, and manage server-side | [Create a mandate](/api-reference/create-session#mandate-setup) · [Charge a mandate](/api-reference/mandate-charge) |
+| **SDK** | Show the owner's one-time approval inside your app (embedded); the rest is the REST API | [Mandates (SDK)](/guides/recurring-payments) |
 | **Dashboard** | View mandates, spend, and charge history; pause / resume / cancel | [pay.prava.space](https://pay.prava.space) |
-
-Over REST, mandate creation is part of the Session APIs — create one through
-[Create Session](/api-reference/create-session#mandate-setup) with a
-`mandate_setup` block.

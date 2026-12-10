@@ -6,16 +6,14 @@ openapi: '/api-reference/openapi.json GET /v1/mandates'
 playground: 'interactive'
 ---
 
-List the caller's mandates. Merchant keys pass `customer_id`; control-plane callers (dashboard) scope by `dashboard_user_id` (+ `agent_id`).
+List the caller's mandates. Merchant keys pass `customer_id`. Control-plane (dashboard) callers scope by `dashboard_user_id` plus `agent_id`.
 
 `GET /v1/mandates` · Authenticated with your secret key.
 
-Need to **create** a mandate? Mandate creation is part of the Session APIs — [create a mandate](/api-reference/create-session#mandate-setup) with a `mandate_setup` block on Create Session.
-
 ## Query parameters
 
-<ParamField query="customer_id" type="string">Filter to one customer — the `external_user_id` (the `user_id` used at session creation) or a `cus_` id.</ParamField>
-<ParamField query="standing_only" type="boolean">When `true`, return only standing mandates (exclude the transient per-checkout mandates that every ordinary checkout creates internally).</ParamField>
+<ParamField query="customer_id" type="string">Filter to one customer by `external_user_id` (the `user_id` used at session creation) or `cus_` id.</ParamField>
+<ParamField query="standing_only" type="boolean">When `true`, return only standing mandates. Excludes the transient per-checkout mandates that each ordinary checkout creates internally.</ParamField>
 
 ## Response
 
@@ -31,7 +29,7 @@ Need to **create** a mandate? Mandate creation is part of the Session APIs — [
     <ResponseField name="merchantScope" type="string">`any` or `listed`.</ResponseField>
     <ResponseField name="merchantName" type="string" />
     <ResponseField name="approvedAmount" type="string">Authorized per-charge cap.</ResponseField>
-    <ResponseField name="remaining" type="string">Remaining spend this window — indicative for display; the enforced ceiling is the amount cap at the card-network level.</ResponseField>
+    <ResponseField name="remaining" type="string">Indicative remaining spend this window. The card network enforces the amount cap.</ResponseField>
     <ResponseField name="currency" type="string" />
     <ResponseField name="validUntil" type="string | null" />
     <ResponseField name="renewsAt" type="string | null">Next cycle boundary for recurring mandates.</ResponseField>
@@ -40,10 +38,6 @@ Need to **create** a mandate? Mandate creation is part of the Session APIs — [
     <ResponseField name="updatedAt" type="string" />
   </Expandable>
 </ResponseField>
-
-## Notes
-
-- Use the returned `id` with [Get a Mandate](/api-reference/mandate-get), [Charge a Mandate](/api-reference/mandate-charge), or the [lifecycle actions](/api-reference/mandate-lifecycle).
 
 ## Error responses
 

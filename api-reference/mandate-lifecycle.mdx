@@ -1,16 +1,14 @@
 ---
 title: 'Pause a Mandate'
 description: 'Suspend future charges on an active mandate.'
-icon: 'sliders'
+icon: 'pause'
 openapi: '/api-reference/openapi.json POST /v1/mandates/{id}/pause'
 playground: 'interactive'
 ---
 
-Pause an active mandate so no new charges can be created until it is resumed. The request takes no body and returns the updated [mandate](/api-reference/mandate-list).
+Pause an active mandate so no new charges can be created until it is resumed. The request takes no body.
 
 `POST /v1/mandates/{id}/pause`
-
-Need to **create** a mandate? Mandate creation is part of the Session APIs — [create a mandate](/api-reference/create-session#mandate-setup) with a `mandate_setup` block on Create Session.
 
 ## Path parameters
 
@@ -23,7 +21,7 @@ Returns the updated mandate object (see [List Mandates](/api-reference/mandate-l
 ## Notes
 
 - Only an `active` mandate can be paused. Any other transition returns `409 MANDATE_INVALID_TRANSITION`.
-- Only the mandate's owner can act on it — a mismatched caller gets `403 MANDATE_FORBIDDEN`.
+- Only the mandate's owner can act on it; a mismatched caller gets `403 MANDATE_FORBIDDEN`.
 - To reactivate or permanently stop the mandate, use [Resume a Mandate](/api-reference/mandate-resume) or [Cancel a Mandate](/api-reference/mandate-cancel).
 
 ## Error responses

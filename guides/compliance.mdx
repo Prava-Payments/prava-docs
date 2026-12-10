@@ -1,11 +1,11 @@
 ---
 title: 'Compliance & Verification'
 description: 'What verification each integration path needs, and what Prava is (and is not) as a regulated matter.'
-icon: 'scale-balanced'
+icon: 'badge-check'
 ---
 
 Two questions come up before production: "what do you need from me?" and "what exactly is Prava,
-legally?" Both answers are short.
+legally?"
 
 ## Verification by integration path
 
@@ -29,10 +29,9 @@ Sandbox needs none of this. Build and test first; verify when you go live. Speci
 
 KYC (Know Your Customer) is personal identity verification. If you connect an agent through
 [MCP](/mcp/overview) or the [CLI](/prava-pay/overview), there is no separate KYC form. Identity
-verification is inherited from your card: when you enroll it, the card is verified with your
-issuing bank (including OTP verification, a one-time code, where the issuer requires it), and
-every payment is approved with a passkey (Touch ID / Face ID) on your device. Your bank has already verified you; Prava
-builds on that.
+verification is inherited from your card. When you enroll it, your issuing bank verifies the card,
+with a one-time code (OTP) where the issuer requires it. Every payment is then approved with a
+passkey (Touch ID / Face ID) on your device.
 
 ## What Prava is — and is not
 
@@ -48,8 +47,7 @@ never holds your money.
 
 On data security:
 
-- Prava maintains **PCI DSS Level 2 / SAQ-D** compliance (PCI DSS is the card industry's
-  data-security standard) and uses **Skyflow, a PCI DSS Level 1 vault provider**, for card vaulting.
+- We use a PCI DSS Level 1 vault to secure your card details.
 - Prava does not store raw card numbers or CVV in its application databases.
 - AI agents and apps never receive the user's underlying card number or CVV.
 

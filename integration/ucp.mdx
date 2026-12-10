@@ -1,21 +1,18 @@
 ---
 title: 'UCP Integration'
 description: 'How Prava discovers and prices products across Shopify merchants with the Universal Commerce Protocol.'
-icon: 'magnifying-glass'
+icon: 'network'
 ---
 
-**UCP (Universal Commerce Protocol)** is Shopify's agentic-commerce protocol: a standard way for an
-agent to **search products, read catalogs, and open a checkout** across participating Shopify merchants.
-Prava integrates with UCP so an AI application can discover *what* to buy and get an initial price,
-before the [Browser Harness](/integration/browser-harness) confirms the real total and completes the
-order.
-
-<Note>UCP is Shopify-specific. Any Shopify store that advertises UCP is reachable through it.</Note>
+**UCP (Universal Commerce Protocol)** is Shopify's protocol for agents to search products, read catalogs,
+and open a checkout across participating Shopify merchants. Prava uses it to find the item and get an
+initial price. The [Browser Harness](/integration/browser-harness) then confirms the total and completes
+the order.
 
 ## What UCP gives you
 
 <CardGroup cols={3}>
-<Card title="Search" icon="magnifying-glass">
+<Card title="Search" icon="search">
   Query a single merchant, or Shopify's **global catalog** across all participating merchants at once.
 </Card>
 <Card title="Catalog" icon="tags">
@@ -29,14 +26,12 @@ order.
 
 ## How Prava integrates with UCP
 
-Prava speaks UCP to Shopify stores that advertise it, and layers a consistent discovery-to-purchase
-pipeline on top:
+Prava builds a discovery-to-purchase pipeline on top of UCP:
 
 <Steps>
 <Step title="Reach the merchant">
-  A Shopify store that advertises UCP exposes a commerce endpoint Prava can call. Prava can target **one
-  merchant** directly, or search Shopify's **global catalog** spanning every participating merchant with
-  a single query.
+  A Shopify store that advertises UCP exposes a commerce endpoint Prava can call. Prava targets one
+  merchant directly or searches Shopify's global catalog in a single query.
 </Step>
 <Step title="Search & catalog">
   Prava runs the search, normalizes the results into a consistent shape (product id, title, price
@@ -55,7 +50,7 @@ pipeline on top:
 </Step>
 </Steps>
 
-This is the first half of the [pipeline](/integration/overview): exactly the chain the CLI exposes as
+This is the first half of the [pipeline](/integration/overview), the chain the CLI exposes as
 [`prava shop search → product → quote → checkout`](/prava-pay/shopping).
 
 ## Supported merchants
@@ -63,19 +58,17 @@ This is the first half of the [pipeline](/integration/overview): exactly the cha
 UCP reaches **participating Shopify merchants** (for example Fashion Nova, SKIMS, Alo Yoga,
 Steve Madden, Glossier, Everlane, Harry's, and Ridge) plus any Shopify store that advertises UCP.
 
-<Warning>
-  **Coverage varies by merchant.** Some merchants expose shipping options and tax through UCP; others
-  don't. Treat UCP prices as an **estimate**: the **binding final total** is always confirmed at
-  checkout by the [Browser Harness](/integration/browser-harness) before any charge.
-</Warning>
+**Coverage varies by merchant.** Some merchants expose shipping options and tax through UCP; others
+don't, so UCP prices are an estimate. The [Browser Harness](/integration/browser-harness) confirms the
+final total before any charge.
 
 ## Next
 
 <CardGroup cols={2}>
-<Card title="Browser Harness" icon="robot" href="/integration/browser-harness">
+<Card title="Browser Harness" icon="bot" href="/integration/browser-harness">
   How the true total is confirmed and the order is completed from a UCP quote.
 </Card>
-<Card title="Agentic shopping (CLI)" icon="cart-shopping" href="/prava-pay/shopping">
+<Card title="Agentic shopping (CLI)" icon="shopping-cart" href="/prava-pay/shopping">
   Run this discovery-to-purchase flow from the command line.
 </Card>
 </CardGroup>

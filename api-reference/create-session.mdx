@@ -6,7 +6,7 @@ openapi: '/api-reference/openapi.json POST /v1/sessions'
 playground: 'interactive'
 ---
 
-Create a short-lived, single-use session tied to one merchant, customer, and order. The response gives you a `session_token` + `iframe_url` for the frontend — embed the iframe via the [SDK](/sdk/overview) or open the [hosted checkout](/sdk/integration-modes) directly.
+Create a short-lived, single-use session tied to one merchant, customer, and order. The response gives you a `session_token` and `iframe_url` for the frontend. Embed the iframe via the [SDK](/sdk/overview) or open the [hosted checkout](/sdk/integration-modes) directly.
 
 `POST /v1/sessions` · Authenticated with your secret key.
 
@@ -14,24 +14,20 @@ Create a short-lived, single-use session tied to one merchant, customer, and ord
 
 <Tabs>
   <Tab title="Standard checkout">
-    Omit `mandate_setup` (or send `intent: "checkout"`). The session collects a card and charges immediately.
+    Omit `mandate_setup` (or send `intent: "checkout"`). The session collects a card and, after passkey approval, issues single-use payment credentials. Creating the session does not charge the card: the charge happens when those credentials are used at the merchant. Read the outcome from [Get Payment Result](/api-reference/get-payment-result).
   </Tab>
   <Tab title="Mandate setup">
-    Include a `mandate_setup` block with `intent: "mandate_setup"`. The session is **authorize-only**: it returns an `iframe_url` for passkey approval, and completing setup issues **no** payment credentials. Charge later with [Charge a Mandate](/api-reference/mandate-charge). There is no separate `POST /v1/mandates` create endpoint — a [mandate](/concepts/mandates) is always set up through this endpoint.
+    Include a `mandate_setup` block with `intent: "mandate_setup"`. The session is **authorize-only**: it returns an `iframe_url` for passkey approval, and completing setup issues **no** payment credentials. Charge later with [Charge a Mandate](/api-reference/mandate-charge). There is no separate `POST /v1/mandates` create endpoint. A [mandate](/concepts/mandates) is always set up through this endpoint.
   </Tab>
 </Tabs>
 
 ## Mandate setup
 
-**Mandate creation is part of the Session APIs — this endpoint is how mandates are created.** Send a `mandate_setup` block (see [Body](#body)) with `intent: "mandate_setup"` and the session becomes authorize-only: the response carries an `iframe_url` where the owner approves **once** with their passkey. Completing setup does not issue payment credentials. Once the mandate is `active`, charge it with [Charge a Mandate](/api-reference/mandate-charge) within its approved terms — no further passkey needed.
+Send a `mandate_setup` block (see [Body](#body)) with `intent: "mandate_setup"`. The owner approves **once** with their passkey at the returned `iframe_url`. Once the mandate is `active`, charge it with [Charge a Mandate](/api-reference/mandate-charge) within its approved terms. No further passkey is needed.
 
-The `mandate_setup` field reference below covers `recurring_frequency`, `merchant_scope`, `max_charges`, and `valid_until`; see [Mandates](/concepts/mandates) for the concept and guardrails.
-
-<Note>
-  **Choosing a card source.** Omit `card` to let the cardholder select or enter a card in the collection surface. Send `card.card_id` to pre-select an already-enrolled card, or `card.vault_ref_id` (a Skyflow UUID) for the vault-ref flow. Send **exactly one** — if both are present, `card_id` wins.
-  After collection, [Get Payment Result](/api-reference/get-payment-result) returns the card bound to
-  each transaction as `transactions[].card_id`.
-</Note>
+**Choosing a card source.** Omit `card` to let the cardholder select or enter a card in the collection surface. Send `card.card_id` to pre-select an already-enrolled card, or `card.vault_ref_id` (a Skyflow UUID) for the vault-ref flow. Send **exactly one**. If both are present, `card_id` wins.
+After collection, [Get Payment Result](/api-reference/get-payment-result) returns the card bound to
+each transaction as `transactions[].card_id`.
 
 ## Body
 
@@ -50,7 +46,7 @@ The `mandate_setup` field reference below covers `recurring_frequency`, `merchan
 <ParamField body="currency" type="string" required>
   ISO 4217 code — 3 uppercase letters — and must be a **supported currency**. Supported: USD, EUR, GBP, INR, CAD, AUD, JPY, SGD, AED, HKD, MXN, BRL, CHF, CNY, NZD, SEK, NOK, DKK, ZAR, THB, KRW, PLN, TWD, PHP, IDR, MYR, CZK, ILS, CLP, ARS, COP, PEN, SAR, QAR, KWD, BHD, OMR, EGP, NGN, KES, GHS, TZS, UGX, PKR, BDT, LKR, VND, MMK, NPR. Other codes are rejected.
 
-  This is your **pricing currency** and is independent of the card's issuing country: there is no requirement that it match `country_code_iso2` (the merchant's location) or the cardholder's country. A US-issued card can pay an INR-denominated session; the card network settles the cross-currency conversion. Price in whatever currency your product uses — you don't need to re-denominate.
+  This is your **pricing currency**. It need not match the card's issuing country, `country_code_iso2` (the merchant's location), or the cardholder's country. A US-issued card can pay an INR-denominated session; the card network settles the cross-currency conversion.
 </ParamField>
 
 <ParamField body="purchase_context" type="object" required>
@@ -205,8 +201,6 @@ The `mandate_setup` field reference below covers `recurring_frequency`, `merchan
 
 ## Notes
 
-- Sessions are **short-lived** and **single-use**, tied to a specific merchant, customer, and order.
-- `session_token` and `iframe_url` are used on the frontend: embedded via the [SDK](/sdk/overview), or opened directly for [hosted checkout](/sdk/integration-modes).
 - Sessions can be revoked before use via [`POST /v1/sessions/:id/revoke`](/api-reference/revoke-session).
 
 ## Error responses

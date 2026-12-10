@@ -1,5 +1,22 @@
 # Changelog
 
+## [Unreleased] — 2026-12-13-1
+
+### Changed
+
+- Redesign the docs site to the Prava design system: Inter and JetBrains Mono type scale, design-system icons (generated from `icons/map.json` by `scripts/build-icons.mjs`, checked by `tests/icons.test.mjs`), new logo, light and dark themes, and an "On this page" rail.
+- Replace Mermaid diagrams on Payments and Mandates with responsive in-page diagrams; add the webhook retry timeline.
+- Trim page text and fold most callouts into the text; move Concepts after Prava CLI in the sidebar; add Set Up Your Agent with agent logos.
+- Correct contract details against Core: SDK `onSuccess` and the `collectPAN()` promise do not fire today; new mandate-charge and mandate-report error codes; `prava mandate poll` filters.
+
+### Fixed
+
+- The Add Payments to Your AI App polling job retries temporary errors and picks the transaction that carries credentials.
+
+### Removed
+
+- Unused NeueHaasDisplay font files.
+
 ## [Unreleased] — 2026-12-09-1
 
 ### Added

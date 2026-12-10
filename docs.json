@@ -7,16 +7,17 @@
     "light": "#5EEAD4",
     "dark": "#0F766E"
   },
+  "icons": {
+    "library": "lucide"
+  },
   "appearance": {
-    "default": "light",
+    "default": "dark",
     "strict": false
   },
   "fonts": {
     "heading": {
-      "family": "Neue Haas Display",
-      "weight": 500,
-      "source": "/fonts/NeueHaasDisplayMedium.woff2",
-      "format": "woff2"
+      "family": "Inter",
+      "weight": 600
     },
     "body": {
       "family": "Inter"
@@ -29,7 +30,7 @@
     },
     "color": {
       "light": "#F0FDFA",
-      "dark": "#07100E"
+      "dark": "#040A09"
     }
   },
   "favicon": "/favicon.svg",
@@ -73,21 +74,32 @@
             "group": "Getting Started",
             "pages": [
               "index",
-              "use-cases",
-              "concepts/how-it-works",
-              "choosing-your-integration",
               "quickstart",
+              "concepts/how-it-works",
+              "use-cases",
+              "choosing-your-integration",
               "authentication",
-              "dashboard"
+              "dashboard",
+              "guides/compliance"
             ]
           },
           {
-            "group": "Guides",
+            "group": "Prava SDK",
             "pages": [
-              "guides/add-payments-to-your-ai-app",
-              "guides/rest-checkout-walkthrough",
-              "guides/go-live-checklist",
-              "guides/compliance"
+              "sdk/overview",
+              {
+                "group": "Add Payments to Your AI App",
+                "icon": "credit-card",
+                "expanded": true,
+                "pages": [
+                  "sdk/integration-modes",
+                  "guides/add-payments-to-your-ai-app",
+                  "guides/rest-checkout-walkthrough",
+                  "guides/recurring-payments"
+                ]
+              },
+              "sdk/cards/collect-pan",
+              "guides/go-live-checklist"
             ]
           },
           {
@@ -104,18 +116,22 @@
             ]
           },
           {
-            "group": "Prava SDK",
-            "pages": [
-              "sdk/overview",
-              "sdk/integration-modes",
-              "sdk/cards/collect-pan"
-            ]
-          },
-          {
             "group": "Prava MCP",
             "pages": [
               "mcp/overview",
-              "mcp/connect",
+              {
+                "group": "Connect Your Agent",
+                "icon": "plug-zap",
+                "root": "mcp/connect",
+                "expanded": false,
+                "pages": [
+                  "mcp/agents/instinct",
+                  "mcp/agents/muse",
+                  "mcp/agents/grokbot",
+                  "mcp/agents/openclaw"
+                ]
+              },
+              "mcp/agents",
               "mcp/tools"
             ]
           },
@@ -131,6 +147,17 @@
               "prava-pay/shopping",
               "prava-pay/your-wallet",
               "prava-pay/troubleshooting"
+            ]
+          },
+          {
+            "group": "Concepts",
+            "pages": [
+              "concepts/payments",
+              "concepts/checkout-flow",
+              "concepts/mandates",
+              "concepts/accounts",
+              "concepts/guardrails",
+              "concepts/glossary"
             ]
           },
           {
@@ -221,22 +248,6 @@
         ]
       },
       {
-        "tab": "Concepts",
-        "groups": [
-          {
-            "group": "Core Concepts",
-            "pages": [
-              "concepts/payments",
-              "concepts/checkout-flow",
-              "concepts/mandates",
-              "concepts/accounts",
-              "concepts/guardrails",
-              "concepts/glossary"
-            ]
-          }
-        ]
-      },
-      {
         "tab": "Capabilities",
         "groups": [
           {
@@ -244,8 +255,7 @@
             "pages": [
               "integration/overview",
               "integration/ucp",
-              "integration/browser-harness",
-              "integration/merchants"
+              "integration/browser-harness"
             ]
           },
           {
