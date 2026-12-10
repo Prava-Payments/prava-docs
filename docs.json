@@ -7,16 +7,17 @@
     "light": "#5EEAD4",
     "dark": "#0F766E"
   },
+  "icons": {
+    "library": "lucide"
+  },
   "appearance": {
     "default": "light",
     "strict": false
   },
   "fonts": {
     "heading": {
-      "family": "Neue Haas Display",
-      "weight": 500,
-      "source": "/fonts/NeueHaasDisplayMedium.woff2",
-      "format": "woff2"
+      "family": "Inter",
+      "weight": 600
     },
     "body": {
       "family": "Inter"
@@ -29,7 +30,7 @@
     },
     "color": {
       "light": "#F0FDFA",
-      "dark": "#07100E"
+      "dark": "#040A09"
     }
   },
   "favicon": "/favicon.svg",
@@ -73,12 +74,23 @@
             "group": "Getting Started",
             "pages": [
               "index",
-              "use-cases",
-              "concepts/how-it-works",
-              "choosing-your-integration",
               "quickstart",
+              "concepts/how-it-works",
+              "use-cases",
+              "choosing-your-integration",
               "authentication",
               "dashboard"
+            ]
+          },
+          {
+            "group": "Concepts",
+            "pages": [
+              "concepts/payments",
+              "concepts/checkout-flow",
+              "concepts/mandates",
+              "concepts/accounts",
+              "concepts/guardrails",
+              "concepts/glossary"
             ]
           },
           {
@@ -116,6 +128,7 @@
             "pages": [
               "mcp/overview",
               "mcp/connect",
+              "mcp/agents",
               "mcp/tools"
             ]
           },
@@ -221,22 +234,6 @@
         ]
       },
       {
-        "tab": "Concepts",
-        "groups": [
-          {
-            "group": "Core Concepts",
-            "pages": [
-              "concepts/payments",
-              "concepts/checkout-flow",
-              "concepts/mandates",
-              "concepts/accounts",
-              "concepts/guardrails",
-              "concepts/glossary"
-            ]
-          }
-        ]
-      },
-      {
         "tab": "Capabilities",
         "groups": [
           {
@@ -244,8 +241,7 @@
             "pages": [
               "integration/overview",
               "integration/ucp",
-              "integration/browser-harness",
-              "integration/merchants"
+              "integration/browser-harness"
             ]
           },
           {

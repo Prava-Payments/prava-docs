@@ -1,14 +1,12 @@
 ---
 title: 'Glossary'
 description: 'Every Prava term in one place — and how the same thing is named across the API, CLI, and dashboard.'
-icon: 'book'
+icon: 'book-a'
 ---
-
-import Portals from '/snippets/portals.mdx';
 
 ## Same thing, different names
 
-Prava's surfaces sometimes use different names for the same value. This table is the map:
+Prava's surfaces sometimes use different names for the same value:
 
 | Concept | REST API | Prava Pay CLI | Prose / Concepts |
 |---------|----------|---------------|------------------|
@@ -18,17 +16,13 @@ Prava's surfaces sometimes use different names for the same value. This table is
 | Payment container | session (`session_id`, `ses_…`) | session (`--session-id`) | Session |
 | Spending permission | mandate (`/v1/mandates`) | `prava mandate` | Mandate |
 
-## The portals
-
-<Portals />
-
 ## Core terms
 
 | Term | Definition |
 |------|-----------|
 | **Session** | The container for one payment: customer + merchant + order, created by `POST /v1/sessions` (or `prava sessions create`). Expires after 15 minutes. |
 | **Transaction** | A single payment attempt within a session (`addCard` or `savedCard` flow). |
-| **Passkey** | WebAuthn biometric/device approval (Touch ID, Face ID, security key). Required for every payment; no fallback. |
+| **Passkey** | WebAuthn biometric/device approval (Touch ID, Face ID, security key). Required to approve a payment and to set up a mandate; no fallback. |
 | **Mandate** | A standing card-network spending permission: merchant, amount cap, frequency (`one_time` or recurring `weekly`/`monthly`/`yearly`), duration. Approved once with a passkey, then charged within caps. See [Mandates](/concepts/mandates). |
 | **Payment token** | The single-use virtual card credentials (number + CVV + expiry) issued against an active mandate: merchant-locked, amount-scoped, short-lived. |
 | **Enrollment** | Securely collecting and tokenizing a card (via [`collectPAN`](/sdk/cards/collect-pan) or a hosted page). Yields an `enrollmentId`. |
@@ -49,7 +43,7 @@ Prava's surfaces sometimes use different names for the same value. This table is
 
 ## Session vs mandate vs credential
 
-Easy to conflate; they nest:
+They nest:
 
 1. A **session** (15 min) is the workspace for one payment.
 2. Inside it, passkey approval creates a **mandate**, the permission (merchant + max amount + duration).

@@ -1,7 +1,7 @@
 ---
 title: 'Errors'
 description: 'Every error code the Prava API can return — status, cause, and how to recover.'
-icon: 'triangle-exclamation'
+icon: 'triangle-alert'
 ---
 
 All errors share one envelope:
@@ -16,7 +16,7 @@ All errors share one envelope:
 }
 ```
 
-`details` is optional; it's included for validation errors to specify which fields failed. Every response
+`details` is optional and lists the failing fields on validation errors. Every response
 also carries an `X-Response-ID` header; include it when contacting
 [support@prava.space](mailto:support@prava.space).
 
@@ -37,7 +37,7 @@ These can occur on **any** endpoint:
 
 | Status | Code | Cause | Recovery |
 |--------|------|-------|----------|
-| 429 | `TRIES_EXHAUSTED` | Your account's session allowance is depleted | Contact [support@prava.space](mailto:support@prava.space) |
+| 429 | `TRIES_EXHAUSTED` | The merchant account has used its sandbox transaction limit | Contact [support@prava.space](mailto:support@prava.space) for more |
 | 500 | `MERCHANT_LOOKUP_ERROR` | Your merchant account couldn't be resolved | Retry; if persistent, contact support with the `X-Response-ID` |
 | 500 | `CONFIG_ERROR` | Merchant account is missing payment configuration | Contact support; this is an account-setup issue, not a request problem |
 | 400 | `CARD_NOT_FOUND` | A pre-selected card doesn't exist | Verify via [List Cards](/api-reference/list-cards) |
@@ -67,11 +67,6 @@ top-level `status: "failed"` and an `error`, usually with one of these `error.co
 | 200 | `SESSION_CANCELLED` | The session was cancelled before a payment succeeded | Create a new session if the shopper still wants to pay |
 | 404 | `NOT_FOUND` | Session not found, or it belongs to another merchant | Verify the session ID and which key created it |
 | 409 | `PAYMENT_RESULT_UNSUPPORTED` | The session is an enrollment-only flow | Use [Get Card Enrollment Status](/api-reference/get-card-enrollment-status) |
-
-Read canonical failure details from the top-level `error`. When merchant lifecycle data exists,
-`merchant_res` contains only `status` and optional `orderId`. For an explicitly simulated
-sandbox result, the actual failure can appear under `observed_result.error` while
-the effective top-level status is `completed` and `merchant_res.status` is `paid`.
 
 At session creation, `400 SANDBOX_SIMULATION_NOT_ALLOWED` means simulation was requested for
 production, custom checkout, or mandate setup. Only the exact payment-stage success shape is
@@ -143,7 +138,7 @@ merchant does not call another API or create another session.
 
 ## Mandates — `/v1/mandates/*`
 
-Mandate routes authenticate with a secret key **or** an agent Ed25519 signature; a missing/invalid credential returns `401 AUTH_REQUIRED`.
+Mandate routes authenticate with a secret key or an agent Ed25519 signature.
 
 | Status | Code | Cause | Recovery |
 |--------|------|-------|----------|
@@ -154,17 +149,20 @@ Mandate routes authenticate with a secret key **or** an agent Ed25519 signature;
 | 409 | `MANDATE_NOT_ACTIVE` | Charged a mandate that isn't `active` (e.g. paused, consumed, expired) | Resume it, or set up a new mandate |
 | 409 | `MANDATE_INVALID_TRANSITION` | An illegal lifecycle change (e.g. resume a cancelled mandate) | Only pause `active`, resume `paused`, cancel `active`/`paused` |
 | 409 | `NO_INSTRUCTION` / `NO_ORDER` | The mandate is missing its underlying instruction/order (charge) | Re-run mandate setup |
+| 409 | `QUOTE_CHARGE_REQUIRED` | The mandate is quote-backed and must be charged with `quote_id` | Charge with `quote_id` |
+| 409 | `ORDER_NOT_FOUND` | The mandate's setup order is missing | Re-run mandate setup |
+| 409 | `MANDATE_NO_MERCHANT_CONTEXT` | No purchase context was sent and the mandate has none | Send a product with the charge |
 | 500 | `NO_TOKEN` | Credential minting failed (charge) | Retry; then support |
+| 500 | `CHARGE_ORDER_CREATE_FAILED` | The charge order could not be created | Contact support with the `X-Response-ID` |
+| 500 | `AGENT_NOT_FOUND` | The calling agent could not be loaded to encrypt credentials | Contact support with the `X-Response-ID` |
 
-Reporting a charge (`/charges/{txnId}/report`) can additionally return `404 CHARGE_NOT_FOUND`, `409 CHARGE_NOT_REPORTABLE` / `CHARGE_NO_TLI`, `502 VISA_CONFIRMATION_FAILED`, or `500 MANDATE_CHARGE_REPORT_DB_FAILED`.
+[List Mandates](/api-reference/mandate-list) can also return `400 DASHBOARD_USER_REQUIRED`, `400 CUSTOMER_FILTER_NOT_SUPPORTED` (the `customer_id` filter works only with merchant keys) and `404 CUSTOMER_NOT_FOUND`.
 
-<Note>
-  `THRESHOLD_EXCEEDED` is **not** a Prava error code — it's a Visa decline (an over-cap charge) surfaced in a failed charge's `errorCode` / `errorMessage`, not in the error envelope. See [Charge a Mandate](/api-reference/mandate-charge).
-</Note>
+Reporting a charge (`/charges/{txnId}/report`) can also return `404 CHARGE_NOT_FOUND`, `409 CHARGE_NOT_REPORTABLE` (the charge is no longer awaiting a result), `409 PAYMENT_AMOUNT_MISMATCH` (`amount_paid` is not the charge amount for `APPROVED`, or not `0` for `DECLINED`), `409 QUOTE_CHARGE_AUTO_RECONCILED` (quote-backed charges are reported automatically), `409 CHARGE_NO_TLI`, `502 VISA_CONFIRMATION_FAILED`, or `500 MANDATE_CHARGE_REPORT_DB_FAILED`. After `VISA_CONFIRMATION_FAILED` the charge is still awaiting a result, so the same report can be sent again. After `MANDATE_CHARGE_REPORT_DB_FAILED` the outcome reached Visa but was not saved; contact support with the `X-Response-ID` instead of reporting again.
 
-<Note>
-  The **SDK** has its own client-side error codes (`SDK_ALREADY_ACTIVE`, `INVALID_CONFIG`,
-  `IFRAME_LOAD_ERROR`, `SDK_INIT_ERROR`); see
-  [Collect Card Details](/sdk/cards/collect-pan). CLI errors are mapped on the
-  [Prava Pay troubleshooting page](/prava-pay/troubleshooting).
-</Note>
+A declined mandate charge, including one over the remaining amount, is not an HTTP error. The charge returns HTTP `200` with `status: "failed"`, `fetchStatus: "FAILURE"`, and a Prava `errorCode` and `errorMessage` such as `DECLINED` or `PAYMENT_FAILED`. The card network's raw reason is not returned. See [Charge a Mandate](/api-reference/mandate-charge).
+
+The **SDK** has its own client-side error codes (`SDK_ALREADY_ACTIVE`, `INVALID_CONFIG`,
+`IFRAME_LOAD_ERROR`, `SDK_INIT_ERROR`); see
+[Collect Card Details](/sdk/cards/collect-pan). CLI errors are mapped on the
+[Prava Pay troubleshooting page](/prava-pay/troubleshooting).

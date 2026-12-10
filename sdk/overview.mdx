@@ -1,40 +1,28 @@
 ---
 title: 'SDK Overview'
 description: 'Embed secure, PCI-safe card collection into your web app with the Prava SDK.'
-icon: 'code'
+icon: 'package'
 ---
 
 _Not sure this is the right path? See [Choosing Your Integration](/choosing-your-integration)._
 
 ## What is the Prava SDK?
 
-The **Prava SDK** (`@prava-sdk/core`) is a lightweight browser library for **securely collecting a
-card** in your web app. It mounts a PCI-compliant iframe, handles the card entry and authentication
-inside it, and hands you back a safe result — the raw card number never touches your page, your
-JavaScript, or your servers.
+The Prava SDK (`@prava-sdk/core`) is a browser library for collecting a card in your web app. It mounts a PCI-compliant iframe that handles card entry and authentication. Your server reads the payment result. The raw card number never touches your page, your JavaScript or your servers.
 
-<Note>
-  The SDK is the **client-side** piece of a session-based integration. Your **backend** creates the
-  session (see the [API Reference](/api-reference/overview)); the SDK renders the secure card form for
-  that session. If instead you want an **AI agent** to pay from the command line, use
-  [Prava Pay](/prava-pay/overview).
-</Note>
-
-<Info>
-  The SDK powers the **embedded** integration mode — Prava's card UI inside your own page. Don't want
-  to embed? Use **hosted** mode (a redirect, no SDK). See
-  [Integration Modes](/sdk/integration-modes) to choose.
-</Info>
+The SDK is the client-side piece of a session-based integration and powers embedded mode. Your
+backend creates the session (see the [API Reference](/api-reference/overview)), and the SDK renders
+Prava's card form for it inside your page. To redirect instead, use hosted mode, which needs no SDK.
+See [Integration Modes](/sdk/integration-modes). For an AI agent that pays from the command line,
+use [Prava Pay](/prava-pay/overview).
 
 ## What it does (and doesn't)
-
-The SDK's job is deliberately small — one secure operation, done well:
 
 | The SDK handles | Your backend handles |
 |-----------------|----------------------|
 | Rendering the secure card iframe | Creating the session (`POST /v1/sessions`) |
 | Card entry, validation, and in-iframe authentication | Reading the payment result |
-| Returning a safe, tokenized result | Reporting the final transaction status |
+| Tokenizing the card in Prava's vault | Reporting the final transaction status |
 
 Everything money-related — mandates, one-time payment credentials, spending limits — is enforced by
 Prava and the card network, not by code running in your page. See [Payments](/concepts/payments) and
@@ -68,8 +56,7 @@ const prava = new PravaSDK({
 });
 ```
 
-The publishable key is safe to ship to the browser. Your **secret key** stays on your server and is
-never used here.
+The publishable key is safe to ship to the browser.
 </Step>
 
 <Step title="Create a session on your backend">
@@ -89,6 +76,7 @@ const session = await fetch('https://sandbox.api.prava.space/v1/sessions', {
     user_email: 'user@example.com',
     total_amount: '49.99',
     currency: 'USD',
+    integration_type: 'embedding', // card UI inside your page; the default is hosted checkout
     purchase_context: {
       custom: [{
         merchant_details: { name: 'Amazon', url: 'https://amazon.com', country_code_iso2: 'US' },
@@ -105,11 +93,11 @@ Full request/response details: [Create Session](/api-reference/create-session).
 
 <Step title="Collect the card in the browser">
 ```typescript
-const result = await prava.collectPAN({
+void prava.collectPAN({
   sessionToken: session.session_token,
   iframeUrl: session.iframe_url,
   container: '#card-form',
-  onSuccess: (data) => console.log(`Collected •••• ${data.last4}`),
+  onReady: () => console.log('Card form ready'),
   onError: (err) => console.error(err.code, err.message),
 });
 ```
@@ -134,7 +122,7 @@ The SDK exposes exactly two methods:
 
 | Method | Description |
 |--------|-------------|
-| [`collectPAN(options)`](/sdk/cards/collect-pan) | Mounts the secure iframe, collects the card, resolves with a `CollectPANResult`. |
+| [`collectPAN(options)`](/sdk/cards/collect-pan) | Mounts the secure iframe, collects the card. Its promise does not resolve today; do not `await` it. |
 | `destroy()` | Tears down the iframe and listeners. Call it on unmount/cleanup. |
 
 ```typescript
@@ -169,8 +157,7 @@ interface PravaError {
 }
 ```
 
-Error codes, every `collectPAN` option, and validation states are documented on
-[Collect Card Details](/sdk/cards/collect-pan) — the canonical `collectPAN` reference.
+Error codes and validation states are on [Collect Card Details](/sdk/cards/collect-pan).
 
 ## Requirements
 
@@ -187,10 +174,10 @@ Error codes, every `collectPAN` option, and validation states are documented on
 <Card title="API Reference" icon="server" href="/api-reference/overview">
   Create sessions, read payment results, and report status server-side.
 </Card>
-<Card title="How Prava Works" icon="diagram-project" href="/concepts/how-it-works">
-  The lifecycle behind a Prava payment.
+<Card title="Payments and tokens" icon="credit-card" href="/concepts/payments">
+  How a session becomes a one-time token, and the statuses it moves through.
 </Card>
-<Card title="Prava Pay (CLI)" icon="terminal" href="/prava-pay/overview">
-  Let an AI agent pay from the command line.
+<Card title="Mandates" icon="repeat" href="/concepts/mandates">
+  Approve once, charge later within the limits the user set.
 </Card>
 </CardGroup>

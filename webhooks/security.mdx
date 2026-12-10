@@ -1,11 +1,12 @@
 ---
 title: "Verify webhook signatures"
+icon: "shield-check"
 description: "Authenticate raw bytes and reject stale or tampered requests."
 ---
 
 You can receive Prava webhooks in any backend language or framework. Verify every request on your server with the **endpoint signing secret** (`whsec_...`) before you process the event.
 
-<Note>Your application API secret (`sk_test_...` or `sk_live_...`) is a different credential. Never use it to verify webhook signatures.</Note>
+Your application API secret (`sk_test_...` or `sk_live_...`) is a different credential. Never use it to verify webhook signatures.
 
 ## Request headers
 
@@ -17,7 +18,7 @@ You can receive Prava webhooks in any backend language or framework. Verify ever
 
 ## How the signature is computed
 
-The `v1` digest is **HMAC-SHA256** over `timestamp + "." + raw_body`, keyed with the complete `whsec_...` secret as UTF-8. During a 24-hour rotation overlap the header can contain several `v1` values; a match against either active secret is enough.
+The `v1` digest is **HMAC-SHA256** over `timestamp + "." + raw_body`, keyed with the complete `whsec_...` secret as UTF-8. During the 24-hour rotation overlap, a match against either active secret is enough.
 
 ## Verify a request
 
@@ -56,7 +57,7 @@ export function verifyWebhook(rawBody, signature, secrets, now = Date.now()) {
 
 | Request | What to do |
 | --- | --- |
-| `webhook.endpoint_verification` | Echo its `challenge` as JSON with HTTP `200`. |
+| `webhook.endpoint_verification` | Echo its `challenge` as JSON with a `2xx` response. |
 | Event with `test: true` | Acknowledge it with `2xx`, but don't perform financial or other business side effects. |
 | Any other subscribed event | Atomically store its ID and enqueue your work, then respond `2xx`. |
 | An event you already stored | Still respond `2xx`. |
@@ -77,5 +78,5 @@ You can't rotate again until the overlap ends.
 
 ## Next steps
 
-- For a runnable starting point, use the [Node.js or Python receiver examples](/webhooks/receiver-examples). Their runtime and storage requirements apply only to those examples; you can implement the same verification and delivery handling in your existing application.
+- For a runnable starting point, use the [Node.js or Python receiver examples](/webhooks/receiver-examples).
 - See [Test your integration](/webhooks/testing) to verify your destination, send test events, and check retries and secret rotation.

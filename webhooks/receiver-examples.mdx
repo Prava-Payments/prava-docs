@@ -1,9 +1,10 @@
 ---
 title: "Receiver examples"
+icon: "file-code"
 description: "Optional Node.js and Python examples for accepting signed webhook events."
 ---
 
-These examples are optional starting points for your server. **Prava webhooks work with any backend language or framework.** The runtime versions below are requirements for these example programs, not for the webhook API.
+These examples are optional starting points. Prava webhooks work with any backend language or framework; the runtime versions below apply only to these examples.
 
 Using only their language's standard library, both examples:
 
@@ -44,7 +45,7 @@ export WEBHOOK_INBOX_PATH=/absolute/path/webhook-inbox.sqlite
 | `WEBHOOK_INBOX_PATH` | A private, durable SQLite file for the inbox |
 | `PORT` | Optional. A different local port (default `8787`). |
 
-The paths in these commands are placeholders; replace them with your local paths.
+Replace the placeholder paths with your own.
 
 <Warning>The `whsec_...` value is the webhook endpoint signing secret. Don't substitute an application API key, commit this file or log its contents.</Warning>
 
@@ -52,7 +53,7 @@ The paths in these commands are placeholders; replace them with your local paths
 
 <Tabs>
 <Tab title="Node.js">
-The [Node.js receiver source](https://github.com/Prava-Payments/prava-docs/blob/main/examples/webhooks/receiver.mjs) is supported on **Node.js 24 or later**. It uses Node's built-in SQLite module, so this complete example isn't intended for older runtimes. This requirement doesn't apply to the JavaScript verification function or to your own receiver.
+The [Node.js receiver source](https://github.com/Prava-Payments/prava-docs/blob/main/examples/webhooks/receiver.mjs) is supported on **Node.js 24 or later**. It needs this version for Node's built-in SQLite module.
 
 Run the downloaded file:
 
@@ -85,7 +86,5 @@ A separate consumer reads unprocessed `webhook_inbox` records. In one applicatio
 For external side effects, use that service's idempotency mechanism.
 
 A successful webhook response confirms receipt, not completion of your business processing. SQLite here demonstrates durable acceptance on a single host. For a receiver deployed across multiple hosts, use a shared production database or durable queue with equivalent deduplication.
-
-Leave `WEBHOOK_E2E_CONTROL_KEY` and `WEBHOOK_E2E_ACCOUNT_ID` unset for an ordinary receiver. Those options are only for [automated sandbox tests](/webhooks/testing#advanced-automated-sandbox-receiver).
 
 [Verify signatures](/webhooks/security) · [Test your integration](/webhooks/testing) · [Delivery and recovery](/webhooks/delivery)

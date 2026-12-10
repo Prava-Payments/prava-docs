@@ -1,7 +1,7 @@
 ---
 title: 'Mandates'
 description: 'Authorize a card once, then charge it later within caps — no passkey per charge.'
-icon: 'shield-check'
+icon: 'repeat'
 ---
 
 A [**mandate**](/concepts/mandates) lets an agent charge the owner's card **again
@@ -9,10 +9,8 @@ and again within caps** after a single passkey approval. Use it for repeat or
 deferred spend; for a one-off purchase use a [payment session](/prava-pay/sessions)
 instead.
 
-<Note>
-  The agent must be [linked](/prava-pay/linking) first. If it isn't, mandate
-  commands exit with `Agent not linked. Run: prava setup --name "<name>"`.
-</Note>
+The agent must be [linked](/prava-pay/linking) first. If it isn't, mandate
+commands print ``No linked agent. Run `prava setup` first.`` and exit `2`.
 
 The lifecycle is: **create** (owner approves once) → **poll** (wait for it to go
 active) → **charge** (mint credentials, no passkey) → **report** (settle the
@@ -20,8 +18,7 @@ outcome). **cancel** revokes it. `list` shows what's authorized.
 
 ## `prava mandate create`
 
-Set up a mandate. This prints a passkey approval URL — it authorizes, it does not
-charge.
+Set up a mandate. This prints a passkey approval URL. It authorizes; it does not charge.
 
 ```bash
 prava mandate create \
@@ -57,31 +54,34 @@ Mandate setup started. Ask the user to approve with their passkey:
   https://pay.prava.space/...
 
 One-time mandates are valid up to 7 days. After the user approves, run:
-  prava mandate poll --merchant https://nike.com --amount 120.00
+  prava mandate poll --scope listed --merchant 'Nike' --amount 120.00 --currency USD
 ```
 
-Give the approval URL to the owner. They open it and approve with their passkey;
-that single approval authorizes every later charge within the caps.
+Give the approval URL to the owner to approve with their passkey.
 
-<Tip>
-  For a generic budget not tied to one merchant (e.g. "$200 for groceries this
-  week"), drop the three `--merchant-*` flags and add `--scope any`. Generic
-  mandates are `one_time` only.
-</Tip>
+For a generic budget not tied to one merchant (e.g. "$200 for groceries this
+week"), drop the three `--merchant-*` flags and add `--scope any`. Generic
+mandates are `one_time` only.
 
 ## `prava mandate poll`
 
-Wait for a just-created mandate to become active (i.e. for the owner to approve):
+Wait for the owner to approve a just-created mandate:
 
 ```bash
-prava mandate poll --merchant https://nike.com --amount 120.00
+prava mandate poll --scope listed --merchant "Nike" --amount 120.00 --currency USD
 ```
 
 | Option | Required | Description |
 |--------|----------|-------------|
-| `--merchant <domain>` | No | Disambiguate when polling among several mandates. |
-| `--amount <amount>` | No | Disambiguate by authorized amount. |
+| `--scope <scope>` | Yes | The scope used at creation: `listed` or `any`. |
+| `--merchant <name>` | For `listed` | The exact merchant name used at creation, e.g. `"Nike"`. Not a URL. Omit it for `any`. |
+| `--amount <amount>` | Yes | The exact cap used at creation. |
+| `--currency <code>` | Yes | The exact currency used at creation. |
 | `--json` | No | Emit raw JSON. |
+
+Poll reports a mandate only when exactly one active mandate matches all of these values. If more
+than one matches, it keeps waiting until it times out. Use `prava mandate list --json` to find the
+id instead.
 
 It waits up to **10 minutes**. Once the owner approves:
 
@@ -104,15 +104,17 @@ prava mandate list
 
 ```
 • Nike — 120.00/120.00 USD, expires 2026-07-26 [available]
-• Any store — 150.00/200.00 USD, renews 2026-07-25 [active]
+• Any store — 150.00/200.00 USD, expires 2026-07-25 [available]
 ```
 
 Each line reads `<merchant> — <remaining>/<approved> <currency>, expires|renews <date> [<state>]`.
-Use `--json` to get the mandate id you'll pass to `charge`.
+`expires` shows when the mandate has an end date. `renews` shows the end of the current period for a
+recurring mandate with no end date. `<state>` is one of `available`, `consumed`, `expired`, `paused`,
+`cancelled` or `pending`.
 
 ## `prava mandate charge`
 
-Charge an approved mandate — **no passkey** — and receive single-use credentials.
+Charge an approved mandate and receive single-use credentials. **No passkey** is needed.
 
 ```bash
 prava mandate charge --mandate-id <id> --amount 40.00 --reference order-8842 -y
@@ -142,11 +144,13 @@ Use these to check out at the merchant, then run:
 
 <Warning>
   These credentials are **single-use and expire quickly**. Check out immediately;
-  don't cache, log, or reuse them.
+  don't cache, log, or reuse them. The token and cryptogram are printed to standard output, so
+  anything that records the terminal keeps them.
 </Warning>
 
-A charge over the cap (or otherwise refused by the network) is a **normal**
-outcome — it prints `✗ Charge declined: THRESHOLD_EXCEEDED` (or similar) and exits `1`.
+A charge over the cap, or one the card network refuses, is a **normal** outcome. It
+prints `✗ Charge declined:` followed by a short reason and exits `1`. No credentials are issued, and
+the same `--reference` can be used again.
 
 ## `prava mandate report`
 
@@ -172,7 +176,7 @@ prava mandate report --mandate-id <id> --txn-id txn_9f2a --status APPROVED
 
 ## `prava mandate cancel`
 
-Revoke a mandate. This stops all future charges and is terminal.
+Cancel a mandate. Prava stops all future charges on it, and it cannot be resumed.
 
 ```bash
 prava mandate cancel --mandate-id <id> -y
@@ -189,8 +193,9 @@ prava mandate cancel --mandate-id <id> -y
 ```
 
 The owner can also revoke a mandate from the dashboard at
-[pay.prava.space](https://pay.prava.space). Cancelling stops future charges;
-past charges are unaffected.
+[pay.prava.space](https://pay.prava.space). Cancelling does not reverse past charges or withdraw
+credentials already issued, and a charge already in
+progress can still be reported.
 
 ## Exit codes
 
@@ -199,7 +204,7 @@ Mandate commands use exit codes so an agent can branch reliably:
 | Code | Meaning |
 |------|---------|
 | `0` | Success. |
-| `1` | Error or declined charge (e.g. `THRESHOLD_EXCEEDED`, timeout). |
+| `1` | Error, declined charge, poll timeout, or answering no at the confirmation prompt. |
 | `2` | Not linked / no agent configured, or confirmation required and not given; run [`prava setup`](/prava-pay/linking). |
 
 ## Common outcomes
@@ -208,8 +213,8 @@ Mandate commands use exit codes so an agent can branch reliably:
 |--------|---------------|------------|
 | `Mandate setup started…` | Setup created; awaiting the owner's passkey approval. | Share the URL, then `prava mandate poll`. |
 | `✓ Mandate active …` | The owner approved; the mandate is chargeable. | Run `prava mandate charge` when you need to pay. |
-| `✗ Charge declined: THRESHOLD_EXCEEDED` | The charge exceeded the mandate's amount cap. | Charge within the remaining cap, or set up a new mandate. |
-| `Agent not linked. Run: prava setup …` | No linked agent on this machine. | [Link the agent](/prava-pay/linking) first. |
+| `✗ Charge declined: <reason>` | The card network refused the charge, for example because it exceeded the mandate's amount cap. No credentials were issued. | Charge within the cap, or set up a new mandate. |
+| ``No linked agent. Run `prava setup` first.`` | No linked agent on this machine. | [Link the agent](/prava-pay/linking) first. |
 
 Next: use the returned token to [complete a checkout](/prava-pay/shopping#checkout),
 then `report` the outcome.

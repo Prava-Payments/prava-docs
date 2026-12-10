@@ -1,32 +1,32 @@
 ---
 title: 'Agentic Commerce'
 description: 'The commerce capabilities that let an AI application discover, quote, checkout, and pay.'
-icon: 'plug'
+icon: 'shopping-bag'
 ---
 
-Prava is more than a payment token. It provides the **commerce capabilities** an AI application needs to
-turn an intent to buy into a completed order: discovering products, pricing them accurately, and
-completing a real checkout on the merchant's site.
+Prava turns an AI application's intent to buy into a completed order. It discovers products, prices them,
+and completes the checkout on the merchant's site.
 
 ## The capability pipeline
 
-```mermaid
-flowchart LR
-    D["Discover<br/>UCP search & catalog"]
-    Q["Quote<br/>live price, reconciled"]
-    C["Checkout<br/>Browser Harness"]
-    P["Pay<br/>one-time tokenized card"]
-    D --> Q --> C --> P
-```
+<div className="pv-flow">
+  <div className="pv-flow-node"><span className="pv-flow-tile"><Icon icon="search" size={15} /></span><b>Discover</b><span>UCP search and catalog</span></div>
+  <div className="pv-flow-edge"></div>
+  <div className="pv-flow-node"><span className="pv-flow-tile"><Icon icon="tag" size={15} /></span><b>Quote</b><span>Live price, reconciled</span></div>
+  <div className="pv-flow-edge"></div>
+  <div className="pv-flow-node"><span className="pv-flow-tile"><Icon icon="shopping-cart" size={15} /></span><b>Checkout</b><span>Browser Harness</span></div>
+  <div className="pv-flow-edge"></div>
+  <div className="pv-flow-node"><span className="pv-flow-tile"><Icon icon="credit-card" size={15} /></span><b>Pay</b><span>One-time tokenized card</span></div>
+</div>
 
-Two capabilities do the heavy lifting, and they work as a pair:
+Two capabilities work as a pair:
 
 <CardGroup cols={2}>
-<Card title="UCP" icon="magnifying-glass" href="/integration/ucp">
+<Card title="UCP" icon="search" href="/integration/ucp">
   Search products, read catalogs, and open quotes across participating Shopify merchants via the
   Universal Commerce Protocol.
 </Card>
-<Card title="Browser Harness" icon="robot" href="/integration/browser-harness">
+<Card title="Browser Harness" icon="bot" href="/integration/browser-harness">
   Prava's checkout automation confirms the true total from a UCP quote and completes the real merchant
   checkout.
 </Card>
@@ -38,24 +38,5 @@ AI applications and agents that want to **find and buy** on a user's behalf rath
 process a payment. These same capabilities power [Prava Pay's agentic shopping](/prava-pay/shopping)
 (`prava shop search → product → quote → checkout`); this section explains what's behind those commands.
 
-<Note>
-  Whichever surface you use, the card is always collected on Prava's secure surface and turned into a
-  one-time, merchant-scoped credential; the AI application never handles a raw card.
-</Note>
-
-## How the pieces fit
-
-<Steps>
-<Step title="Discover with UCP">
-  Search across participating Shopify merchants and read product/variant details. See
-  [UCP](/integration/ucp).
-</Step>
-<Step title="Quote the real price">
-  UCP opens a checkout for an initial price; the [Browser Harness](/integration/browser-harness)
-  reconciles it against the live checkout so the amount is correct before anyone commits.
-</Step>
-<Step title="Complete checkout">
-  The Browser Harness fills the checkout, confirms the final total, pays with the one-time token, and
-  returns a verifiable order.
-</Step>
-</Steps>
+Whichever surface you use, the card is collected on Prava's secure surface and turned into a
+one-time, merchant-scoped credential. The AI application never handles a raw card.

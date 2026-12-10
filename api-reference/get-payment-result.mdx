@@ -22,7 +22,7 @@ A polling endpoint: after the cardholder completes card entry and passkey approv
 <ResponseField name="transactions" type="object[]">
   <Expandable title="transaction properties">
     <ResponseField name="txn_id" type="string" />
-    <ResponseField name="card_id" type="string | null">The card bound to this transaction—the source of truth whether it was preselected or selected or entered on the collection surface. `null` when no card is bound.</ResponseField>
+    <ResponseField name="card_id" type="string | null">The card bound to this transaction. It is the source of truth whether the card was preselected, selected, or entered on the collection surface. `null` when no card is bound.</ResponseField>
     <ResponseField name="status" type="string">`initiated` | `awaiting_result` | `completed` | `failed`.</ResponseField>
     <ResponseField name="line_items" type="object[]">
       Omitted from credential-free quote-backed results.
@@ -72,14 +72,11 @@ A polling endpoint: after the cardholder completes card entry and passkey approv
 
 ## Notes
 
-- For non-quote checkouts, `token` and `dynamic_cvv` contain the virtual card credentials your agent uses at checkout.
-- Read `transactions[].card_id` as the source of truth for the card bound to the transaction, whether it was preselected or chosen on the collection surface.
 - For quote-backed checkouts, Prava performs the merchant checkout. Results contain credential-free transaction summaries (`txn_id`, `card_id`, and `status`); they never include token, CVV, expiry, or line-item credentials.
 - `merchant_res` contains only `status` and optional `orderId`. Read canonical failure details from the top-level `error`. Keep polling while the top-level status is `pending` or `processing`. A failed entry in `transactions` does not end the session on its own: the shopper may still pay with another card.
 - [Sandbox simulation](/api-reference/testing#simulate-successful-payment-completion) can return effective `completed` and `merchant_res.status: "paid"` while `observed_result.status` is `failed`. Those effective statuses are returned only after Core's sandbox completion succeeds; they do not establish merchant settlement. The simulation request is supplied at session creation and is not echoed as a response-side `sandbox_simulation` object.
 - Responses use `Cache-Control: no-store`.
-- Prava performs a lazy mandate expiry check on every request — expired mandates are reflected in the status.
-- After using non-quote checkout credentials, report the outcome via [Report Status](/api-reference/report-status).
+- Prava performs a lazy mandate expiry check on every request. Expired mandates are reflected in the status.
 
 ## Error responses
 

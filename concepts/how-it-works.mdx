@@ -1,25 +1,24 @@
 ---
 title: 'How Prava Works'
-description: 'The lifecycle behind every Prava payment — from intent to a completed checkout.'
-icon: 'diagram-project'
+description: 'The lifecycle behind every Prava payment, from intent to a completed checkout.'
+icon: 'workflow'
 ---
 
-Prava sits between the party that wants to pay (an app or an AI agent) and the merchant. Its job is
-to keep the sensitive parts (the real card, the spending rules, the final authorization) out of the
-caller's hands, while still letting the payment go through.
+Prava sits between the caller (an app or an AI agent) and the merchant. It keeps the real card, the
+spending rules and the final authorization out of the caller's hands.
 
 ## The core idea
 
 An app or agent never holds a real card number. Instead it works with **permission to spend** and, at
 the moment of purchase, a **one-time credential** that only works for that exact purchase.
 
-```mermaid
-flowchart LR
-    A["App or AI agent<br/>proposes a purchase"]
-    B["Prava<br/>secure card entry<br/>owner's limits applied<br/>network authorization"]
-    C["Merchant<br/>checkout completes"]
-    A -->|purchase request| B -->|one-time credential| C
-```
+<div className="pv-flow">
+  <div className="pv-flow-node"><span className="pv-flow-tile"><Icon icon="bot" size={15} /></span><b>App or AI agent</b><span>Proposes a purchase</span></div>
+  <div className="pv-flow-edge pv-flow-labelled"><span>purchase request</span></div>
+  <div className="pv-flow-node pv-flow-hub"><span className="pv-flow-tile"><Icon icon="shield-check" size={18} /></span><b>Prava</b><span>Secure card entry, owner's limits applied, network authorization</span></div>
+  <div className="pv-flow-edge pv-flow-labelled"><span>one-time credential</span></div>
+  <div className="pv-flow-node"><span className="pv-flow-tile"><Icon icon="store" size={15} /></span><b>Merchant</b><span>Checkout completes</span></div>
+</div>
 
 ## The lifecycle
 
@@ -38,7 +37,7 @@ flowchart LR
 </Step>
 <Step title="A one-time credential is issued">
   Prava returns credentials scoped to that single purchase: locked to the merchant, the amount, and a
-  short time window. They can't be reused or repurposed.
+  short time window.
 </Step>
 <Step title="Checkout completes">
   The credential is used at the merchant's checkout to complete the payment. The outcome is confirmed
@@ -48,32 +47,19 @@ flowchart LR
 
 ## Why it's safe by design
 
-<CardGroup cols={2}>
-<Card title="No raw card exposure" icon="shield-halved">
+<CardGroup cols={3}>
+<Card title="No raw card exposure" icon="shield-half">
   The card is entered in Prava's secure surface and tokenized (the number is replaced with a secure
   stand-in). Apps and agents never see it.
 </Card>
-<Card title="Scoped credentials" icon="lock">
-  What the caller receives works for **one** purchase: right merchant, right amount, short-lived.
-</Card>
-<Card title="Owner-set guardrails" icon="sliders">
+<Card title="Owner-set guardrails" icon="sliders-horizontal">
   Spending limits and approvals are enforced by Prava on every purchase, not by the caller.
 </Card>
-<Card title="No silent double-charge" icon="rotate">
+<Card title="No silent double-charge" icon="rotate-cw">
   If an outcome is ever uncertain, Prava declines to guess rather than risk charging twice.
 </Card>
 </CardGroup>
 
-## Three ways to integrate
-
-The same lifecycle powers all three integration paths:
-
-| | [Embedded](/sdk/integration-modes) | [Hosted](/sdk/integration-modes#hosted-mode-default) | [Agent](/prava-pay/overview) |
-|---|---|---|---|
-| Runs in | Your web app (SDK) | Your backend (API) | An AI agent, via [MCP](/mcp/overview) or the CLI |
-| Card entry | Iframe inside your page | Prava-hosted page (redirect) | Prava-hosted page |
-| Best for | Native checkout in your product | Fast, minimal-frontend checkout | Agents buying on someone's behalf |
-
-Not sure which to pick? See [Choosing Your Integration](/choosing-your-integration). For the money-side
+To pick an integration path, see [Choosing Your Integration](/choosing-your-integration). For the money-side
 details (mandates, credential scoping, and status), see [Payments](/concepts/payments). For the
 controls an owner sets, see [Guardrails](/concepts/guardrails).

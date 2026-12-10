@@ -1,13 +1,13 @@
 ---
 title: 'Go-Live Checklist'
-description: 'Everything between a working sandbox integration and live payments — and exactly which steps need Prava.'
+description: 'The steps from a working sandbox integration to live payments, and which ones need Prava.'
 icon: 'rocket'
 ---
 
 import NeedsPrava from '/snippets/needs-prava.mdx';
 
 You've completed the flow in sandbox ([tutorial](/guides/add-payments-to-your-ai-app) ·
-[REST walkthrough](/guides/rest-checkout-walkthrough)). Here's the full path to production.
+[hosted checkout](/guides/rest-checkout-walkthrough)). These are the steps to production.
 
 ## The checklist
 
@@ -43,15 +43,6 @@ You've completed the flow in sandbox ([tutorial](/guides/add-payments-to-your-ai
   - Log the `X-Response-ID` header from every Prava response; it's how support traces issues.
 </Step>
 </Steps>
-
-## Quick self-audit
-
-| Check | Where |
-|-------|-------|
-| One full sandbox payment reached `completed` | [Testing in Sandbox](/api-reference/testing) |
-| Production enabled + entity verified | dashboard.prava.space |
-| Live keys deployed server-side only | your infra |
-| Declines and expiry handled + reported | your code |
 
 Questions at any step: [support@prava.space](mailto:support@prava.space). Include the
 `X-Response-ID` of any failing request.

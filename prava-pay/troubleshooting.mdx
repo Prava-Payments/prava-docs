@@ -1,17 +1,13 @@
 ---
 title: 'Troubleshooting'
 description: 'What each message means and exactly how to recover.'
-icon: 'life-ring'
+icon: 'life-buoy'
 ---
 
-Prava Pay is designed to fail **loudly and safely**: every error tells you what happened and what to
-do next, and no failure ever leaves you double-charged. This page maps the messages you'll see to a
-recovery step.
-
-<Info>
-  **Exit codes** let an agent branch without parsing text: `0` = success · `1` = error/declined ·
-  `2` = not linked or confirmation refused.
-</Info>
+**Exit codes** let an agent branch without parsing text: `0` = success · `1` = error, declined,
+timeout, or answering no at the prompt · `2` = not linked (including a denied or expired link), or
+run non-interactively without `--yes`. `shop checkout --json` exits `0` even when not paid; read
+the JSON.
 
 ## Linking problems
 
@@ -40,14 +36,19 @@ recovery step.
   A session or shop command ran before the agent was approved. Complete linking first
   (`prava setup` → approve → `prava setup poll`), then retry.
 </Accordion>
+<Accordion title="No linked agent. Run `prava setup` first.">
+  A mandate command ran before the agent was linked. Complete linking first
+  (`prava setup` → approve → `prava setup poll`), then retry.
+</Accordion>
 </AccordionGroup>
 
 ## Card entry & payment sessions
 
 <AccordionGroup>
 <Accordion title="Session expired. Run `prava sessions create` again.">
-  The owner didn't finish card entry within the 10-minute window. Re-create the session and have the
-  card ready before opening the payment URL.
+  `prava sessions poll` stopped waiting after 10 minutes without a card. The CLI prints this when its
+  wait ends; it does not check the session's own expiry. If the owner is still entering the card, run
+  `prava sessions poll --session-id <id>` again. Otherwise create a new session.
 </Accordion>
 <Accordion title="Tokenization failed.">
   The card couldn't be processed. Try the payment session again, or use a different card. If it keeps
@@ -62,12 +63,6 @@ recovery step.
   that `--merchant-url` includes `https://`.
 </Accordion>
 </AccordionGroup>
-
-<Warning>
-  The token and cryptogram (the one-time card number and security code) from `sessions poll` are
-  **single-use and short-lived**. If you wait too long to check out, mint a fresh session; don't
-  try to reuse old credentials.
-</Warning>
 
 ## Shopping: quotes & checkout
 
@@ -108,9 +103,11 @@ so the status you see is the real one.
 <Accordion title="✓ Paid.">
   Success. The charge went through; an order id is shown when the merchant provides one.
 </Accordion>
-<Accordion title="✗ Checkout failed: <reason>">
-  The payment was declined or the merchant rejected it. This checkout is done; start a new
-  [quote](/prava-pay/shopping#quote) to try again.
+<Accordion title="✗ Checkout <status>: <reason>">
+  `<status>` is the status the wallet returned, or `failed` when none was returned. A declined or
+  rejected payment ends this checkout; start a new [quote](/prava-pay/shopping#quote). A server error
+  also prints `failed`, and then the outcome is unknown, so follow the unknown-outcome note below
+  before quoting again.
 </Accordion>
 <Accordion title="✗ Checkout … (already processed — no new charge)">
   This checkout was already completed earlier. Prava recognized the repeat and did **not** charge
@@ -118,12 +115,10 @@ so the status you see is the real one.
 </Accordion>
 </AccordionGroup>
 
-<Note>
 **Unknown outcome (rare).** If a checkout times out or the merchant response is lost, Prava does **not**
 guess: it leaves the payment un-finalized rather than risk a double charge, and asks you to wait
 rather than blindly retry. Do **not** immediately re-run checkout with the same credentials; re-quote
 if you need to try again, and reconcile the earlier attempt first if in doubt.
-</Note>
 
 ## Keeping the CLI up to date
 
@@ -138,7 +133,7 @@ Prava tells you when a version is behind:
   ```
 </Accordion>
 <Accordion title="Update available: npm update -g @prava-sdk/cli">
-  An optional bug-fix update is available. Not required, but recommended:
+  An optional, recommended bug-fix update is available:
   ```bash
   npm update -g @prava-sdk/cli
   ```

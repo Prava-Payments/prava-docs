@@ -1,18 +1,14 @@
 ---
 title: "Delivery and recovery"
+icon: "send"
 description: "How Prava delivers and retries events, pauses failing endpoints, and how to recover what you missed."
 ---
 
-Prava delivers each event **at least once**. The same event can arrive more than once, and events can arrive out of order. Deduplicate by event `id` and don't depend on delivery order.
+Use this page to handle retries, resume a paused endpoint and recover missed events. Prava delivers each event **at least once**, possibly more than once and out of order, so deduplicate by event `id` and don't depend on delivery order.
 
 ## Responding to an event
 
-Store the event, return a `2xx` status, then process it asynchronously. Prava treats anything else as a failed attempt:
-
-- a non-`2xx` status
-- a redirect (Prava doesn't follow redirects)
-- a DNS, TLS or connection error
-- a timeout
+Store the event, return a `2xx` status, then process it asynchronously. A non-`2xx` status, a redirect (Prava doesn't follow them), a DNS, TLS or connection error, or a timeout counts as a failed attempt.
 
 | Limit | Value |
 | --- | --- |
@@ -39,7 +35,7 @@ A failed delivery gets up to **9 attempts over 72 hours**. Each attempt is sched
 | 8 | 48 hours |
 | 9 | About 72 hours |
 
-- **`Retry-After`:** if your receiver sends it, Prava waits at least that long, up to 6 hours and never past the 72-hour window.
+- **`Retry-After`:** Prava waits at least that long, up to 6 hours and never past the 72-hour window.
 - **Problems on Prava's side** delay delivery without using one of your attempts.
 - **Unknown outcomes** after a request was sent still use an attempt, because your receiver may have accepted it.
 
@@ -56,9 +52,7 @@ Prava counts consecutive failures for each endpoint and pauses one that keeps fa
 | Your receiver returns `410 Gone` | Paused immediately. | `HTTP_GONE` |
 | The URL resolves to a private or reserved address | Paused immediately. | `DESTINATION_BLOCKED` |
 
-A `2xx` resets the failure count. One event running out of retries doesn't pause an otherwise healthy endpoint.
-
-`blocked_reason` is `null` when nothing is blocking the endpoint, but that alone doesn't mean it's delivering. Check `enabled` and `verified_at` too.
+A `2xx` resets the failure count. One event running out of retries doesn't pause an otherwise healthy endpoint. A `null` `blocked_reason` doesn't alone mean the endpoint is delivering; check `enabled` and `verified_at` too.
 
 ### Which failures count
 
@@ -74,26 +68,24 @@ Every attempt in delivery history has an error category. Only clear receiver fai
 | `RECEIVER_DNS_NOT_FOUND` | Yes | The domain has no A or AAAA records. |
 | `DELIVERY_UNACKNOWLEDGED` | No | A timeout, network or resolver error, or another uncertain failure. Normal retries still apply. |
 
-Uncertain failures neither count toward a pause nor reset the count. Categories describe what Prava observed; they don't prove which side caused an outage. Delivery history never includes raw DNS, certificate or response details.
+Uncertain failures neither count toward a pause nor reset the count. Categories describe what Prava observed, not which side caused an outage. Delivery history never includes raw DNS, certificate or response details.
 
 ## Pauses, URL changes and deletes
 
 | Action | Effect on deliveries |
 | --- | --- |
-| Automatic pause (health or security) | New subscribed events are still queued, but nothing is sent. After you resume, they retry within their original 72-hour window. A pause never extends it. |
+| Automatic pause (health or security) | New subscribed events are still queued, but nothing is sent. After you resume, they retry within their original 72-hour window, which a pause never extends. |
 | Manual pause (`enabled: false`) | New events aren't queued for the endpoint. |
 | URL change | Verification is cleared, the endpoint is paused, and deliveries queued for the old URL are cancelled. Verify the new URL, then enable it. |
 | Delete | Outstanding deliveries are cancelled and the endpoint is removed. |
 
-A request already in transit can't be recalled. Events from removed subscriptions, deleted endpoints and periods when webhooks were disabled aren't backfilled, and new endpoints don't receive past events. Use the [events feed](#recover-missed-events) to fill gaps.
-
-<Tip>In sandbox, a stopped development tunnel is a common cause of pauses. Restart the tunnel, or pause the endpoint while you're not using it.</Tip>
+A request already in transit can't be recalled. Events from removed subscriptions, deleted endpoints and periods when webhooks were disabled aren't backfilled, and new endpoints don't receive past events. Use the [events feed](#recover-missed-events) to fill gaps. In sandbox, a stopped development tunnel is a common cause of pauses; restart it, or pause the endpoint while you're not using it.
 
 ## Pause emails
 
 When an endpoint is paused automatically, Prava emails every developer and administrator on the application who has a verified email address. The email names the endpoint, application and environment, and links to its settings.
 
-- You get one email per outage. Individual exhausted events don't send email, and there are no reminder or recovery emails.
+- You get one email per outage. Exhausted events don't send email, and there are no reminder or recovery emails.
 - After you resume, a new pause (eight new failures in a row) sends a new email. Changing the URL alone doesn't.
 
 ## Resume a paused endpoint
@@ -106,22 +98,20 @@ Open **Webhooks** in the developer dashboard and select the environment named in
 Restore the receiver or update its URL. Choose **Verify destination**, then **Send test event**. Direct tests work while delivery is paused.
 </Step>
 <Step title="Resume delivery">
-Choose **Resume delivery**. For a new URL, choose **Activate delivery** after verification. Either one releases the deliveries held during the pause. To test the retry path, activate first, then send an API test with `queued: true`.
+Choose **Resume delivery**, or for a new URL, **Activate delivery** after verification. Either releases the deliveries held during the pause. To test the retry path, activate first, then send an API test with `queued: true`.
 </Step>
 <Step title="Check delivery history">
-Held deliveries retry within their original window. Replay any exhausted deliveries you still need.
+Replay any exhausted deliveries you still need.
 </Step>
 </Steps>
 
-A queued delivery that returns `2xx`, including a test event, shows the receiver is healthy again. It doesn't confirm your own processing, and it doesn't resume an endpoint you paused manually. Resuming starts a new monitoring period.
+A queued delivery that returns `2xx`, including a test event, shows the receiver is healthy again. It doesn't confirm your own processing or resume an endpoint you paused manually. Resuming starts a new monitoring period.
 
 ## Delivery history
 
 **Delivery history** in the Dashboard and the [deliveries API](/api-reference/webhooks/list-deliveries) show each delivery's status, attempt times, HTTP status, error category and original event body, along with the endpoint's pause reason and open incidents. Your receiver's response bodies are never shown or logged.
 
-Events, deliveries and attempts are kept for **30 days**. A replay made near the end of that window stays visible through its own 72-hour delivery window.
-
-An exhaustion incident names the failed delivery. It closes when that event is replayed successfully, not when another delivery succeeds.
+Events, deliveries and attempts are kept for **30 days**. A replay made near the end of that window stays visible through its own 72-hour delivery window. An exhaustion incident names the failed delivery and closes when that event is replayed successfully, not when another delivery succeeds.
 
 ## Replay a delivery
 
@@ -129,7 +119,6 @@ Developers can replay a retained delivery to an endpoint that is verified, enabl
 
 - The replay keeps the event `id` and body and creates a new delivery. It cancels that delivery's pending retries; a request already sent can't be recalled.
 - Retrying with the same idempotency key returns the original replay, even if the URL has changed since. Use a new key to replay to a newly verified URL.
-- Deliveries older than 30 days can't be replayed.
 
 ## Recover missed events
 
@@ -137,7 +126,7 @@ To catch up from your own system, read the events feed with your secret key:
 
 1. Call `GET /v1/events?cursor=0`.
 2. Process each page durably, then save its `next_cursor`.
-3. Repeat with that cursor until `next_cursor` is `null`. You're caught up.
+3. Repeat with that cursor until `next_cursor` is `null`.
 4. On later runs, start from the last non-null cursor you saved. Reprocessing the last partial page is safe when you deduplicate by event `id`.
 
 - The cursor follows the order in which Prava recorded events in the environment. Gaps in the sequence are normal.

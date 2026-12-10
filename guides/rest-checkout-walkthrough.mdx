@@ -1,12 +1,11 @@
 ---
-title: 'REST Checkout Walkthrough'
-description: 'The complete payment flow with nothing but cURL — hosted card entry, zero frontend code.'
-icon: 'terminal'
+title: 'Hosted Checkout'
+description: 'The complete payment flow with cURL and hosted card entry. No frontend code.'
+icon: 'external-link'
 ---
 
-The fastest way to see a full Prava payment: **hosted mode**, where Prava serves the card-entry page
-and your side is three HTTP calls. Everything below is copy-pasteable; swap in your own `sk_test_*`
-key.
+A full Prava payment in **hosted mode**: Prava serves the card-entry page and your side is three HTTP
+calls. Every block below is copy-pasteable; swap in your own `sk_test_*` key.
 
 ## 1. Create the session
 
@@ -50,29 +49,20 @@ Response:
 }
 ```
 
-<Warning>
-  The session expires at `expires_at`, **15 minutes** after creation. Don't create it until the
-  cardholder is ready.
-</Warning>
+The session expires at `expires_at`, 15 minutes after creation, so create it only when the
+cardholder is ready.
 
 ## 2. Send the cardholder to the hosted page
 
 Redirect (or link) the cardholder to the `iframe_url`. On Prava's hosted page they enter the card and
-approve with a **passkey** (Touch ID / Face ID); Prava then redirects them to your `callback_url`. No SDK, no frontend
-code, no card data anywhere near you.
+approve with a **passkey** (Touch ID / Face ID); Prava then redirects them to your `callback_url`. You
+need no SDK or frontend code, and card data never reaches you.
 
-<Note>
-  On a **new browser/device** the cardholder is first asked for an **issuer OTP** (one-time code) and
-  then to **register a passkey** — in that order (this is device binding). On a **returning** browser
-  they just verify their existing passkey, with no OTP. In sandbox the test OTP is `456789`. Full
-  sequence: [Anatomy of a Checkout](/concepts/checkout-flow).
-</Note>
-
-<Note>
-  Behind the scenes Prava runs authentication, mandate registration (recording the cardholder's
-  permission to pay), and tokenization (swapping the real card for one-time credentials):
-  [what Prava does for you](/concepts/payments#what-prava-does-for-you-in-the-middle).
-</Note>
+On a new browser or device the cardholder first enters a one-time code from their card issuer, then
+registers a passkey; on a returning browser they only verify the passkey. In sandbox the test code
+is `456789`. Behind the scenes Prava runs authentication, mandate registration and tokenization
+([what Prava does for you](/concepts/payments#what-prava-does-for-you-in-the-middle); full sequence in
+[Anatomy of a Checkout](/concepts/checkout-flow)).
 
 ## 3. Poll the payment result
 
@@ -143,7 +133,7 @@ create session → cardholder pays on hosted page → poll result → checkout w
 ```
 
 <CardGroup cols={2}>
-<Card title="Prefer embedded card entry?" icon="window-maximize" href="/guides/add-payments-to-your-ai-app">
+<Card title="Prefer embedded card entry?" icon="app-window" href="/guides/add-payments-to-your-ai-app">
   The same flow with Prava's card UI inside your own page.
 </Card>
 <Card title="Test cards & test OTP" icon="credit-card" href="/api-reference/test-cards">

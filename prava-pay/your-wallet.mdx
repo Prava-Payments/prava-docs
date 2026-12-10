@@ -4,17 +4,16 @@ description: "For agent owners: what your AI agent can and can't do with your ca
 icon: 'wallet'
 ---
 
-This page is for the **person whose card gets used**: the agent owner. You don't need to read any
-other page in these docs to use Prava safely.
+This page is for the **person whose card gets used**: the agent owner.
 
 Your home base is the **Prava Pay dashboard** at [pay.prava.space](https://pay.prava.space). That's
-where you approve agents, add your card, and control spending. (If you're a developer looking for
-API keys, you want [dashboard.prava.space](https://dashboard.prava.space) instead. Different product.)
+where you approve agents, add your card, and control spending. Developers looking for API keys want
+[dashboard.prava.space](https://dashboard.prava.space), a different product.
 
 ## What your agent can never do
 
 <CardGroup cols={2}>
-<Card title="See your card" icon="eye-slash">
+<Card title="See your card" icon="eye-off">
   You enter card details only on Prava's secure page. The agent receives a **one-time credential**
   for a single approved purchase, never your real card number.
 </Card>
@@ -56,9 +55,6 @@ API keys, you want [dashboard.prava.space](https://dashboard.prava.space) instea
 3. Prava issues the one-time credential and the checkout runs.
 4. The result shows up in your dashboard's transaction history.
 
-If the agent skips the confirmation, the purchase doesn't happen: the confirmation is enforced by
-Prava, not by the agent's goodwill.
-
 ## Your controls
 
 | Control | What it does |
@@ -84,5 +80,5 @@ Prava's servers and go only to the merchant fulfilling your order.
 **What if a payment looks wrong?** Check the transaction in your dashboard, then contact
 [support@prava.space](mailto:support@prava.space). Refunds follow the standard card-network process.
 
-**Do I need to understand the developer docs?** No. This page plus the dashboard is everything an
-owner needs. The curious can read [How Prava Works](/concepts/how-it-works).
+**Do I need to understand the developer docs?** No. The curious can read
+[How Prava Works](/concepts/how-it-works).

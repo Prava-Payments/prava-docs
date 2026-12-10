@@ -6,7 +6,7 @@ openapi: '/api-reference/openapi.json POST /v1/sessions/{id}/revoke'
 playground: 'interactive'
 ---
 
-Revoke a payment session before it is used. Revocation is immediate and cannot be undone — a revoked session can no longer collect a card or produce credentials.
+Revoke a payment session before it is used. Revocation is immediate and cannot be undone. A revoked session can no longer collect a card or produce credentials.
 
 `POST /v1/sessions/{id}/revoke` · Authenticated with your secret key.
 
@@ -27,7 +27,6 @@ Revoke a payment session before it is used. Revocation is immediate and cannot b
 - Once revoked, the session token can no longer be used for any SDK operations.
 - Any in-progress card collection or intent registration (the step that creates the payment's spending
   permission) within the session will fail.
-- Revocation is **immediate and irreversible**.
 
 ## Error responses
 

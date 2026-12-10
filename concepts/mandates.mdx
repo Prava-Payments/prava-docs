@@ -1,7 +1,7 @@
 ---
 title: 'Mandates'
 description: 'Standing spend authorizations — approve once with a passkey, let an agent charge later within caps.'
-icon: 'shield-check'
+icon: 'repeat'
 ---
 
 A **mandate** is a standing spending authorization. The owner approves it **once**
@@ -31,10 +31,8 @@ times as the caps allow. Charging is available
 through the [CLI](/prava-pay/mandates#prava-mandate-charge) and the
 [REST API](/api-reference/mandate-charge); it is deliberately **not** exposed over MCP.
 
-<Note>
-  The passkey approval at setup is the only human-in-the-loop step. Every later
-  charge is authorized by that original approval, bounded by the caps below.
-</Note>
+The passkey approval at setup is the only human-in-the-loop step. Every later
+charge is authorized by that original approval, bounded by the caps below.
 
 ## Lifecycle
 

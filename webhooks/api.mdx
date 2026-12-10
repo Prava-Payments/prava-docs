@@ -1,11 +1,12 @@
 ---
 title: "Webhook API"
+icon: "code"
 description: "Manage endpoints and retrieve retained events with a server-side secret key."
 ---
 
-<Info>Configuration, test and replay mutations return `WEBHOOKS_DISABLED` while delivery is disabled. Authenticated GET routes keep returning retained events and delivery history for recovery.</Info>
+Configuration, test and replay mutations return `WEBHOOKS_DISABLED` while delivery is disabled. Authenticated GET routes keep returning retained events and delivery history for recovery.
 
-Manage endpoints and recover events from your own server with your application's secret key. For each operation's parameters, request body and response fields, see the [Webhooks API reference](/api-reference/webhooks/overview).
+For each operation's parameters, request body and response fields, see the [Webhooks API reference](/api-reference/webhooks/overview).
 
 ## Authentication
 
@@ -54,7 +55,7 @@ Creation returns `{ "endpoint": { ... }, "signing_secret": "whsec_..." }`. The e
 | Signing secrets | Returned only on the original successful create or rotate response. Retries report completion without showing the secret again. |
 | Update | PATCH accepts any of `name`, `url`, `events` and `enabled`. |
 | Test | Accepts `{ "type": "payment.succeeded" }`. |
-| Other POST controls | Accept an empty body. For operations without a payload, omit `Content-Type: application/json`; send it only when you send JSON. |
+| Other POST controls | Accept an empty body. Send `Content-Type: application/json` only when you send JSON. |
 | Pagination | History APIs return `next_cursor` or `null`. Send the cursor back unchanged on the next request. |
 | Errors | `{ "error": { "code": "...", "message": "..." } }` |
 
@@ -81,16 +82,3 @@ Filter `/v1/events` with:
 | `to` | Exclusive ISO timestamp. With `from`, use an increasing range of at most 30 days. |
 
 Keep the same filters while you advance `cursor`. Events stay scoped to the authenticated application and environment.
-
-## Check queued delivery
-
-For a non-financial check of queued delivery, activate the verified endpoint and send `{ "type": "card_enrollment.completed", "queued": true }` to the test route. It returns `{ "queued": true, "event_id": "evt_..." }`; inspect delivery history for acceptance and retries.
-
-Every synthetic payload has `test: true` and contains example data. This verifies delivery, not enrollment or financial provider behavior.
-
-## Endpoint health
-
-Endpoint responses include a nullable `blocked_reason`. See [Endpoint health reasons](/webhooks/delivery#endpoint-health-reasons) for `RECEIVER_UNACKNOWLEDGED`, `DELIVERY_FAILURE_LIMIT`, `HTTP_GONE` and `DESTINATION_BLOCKED`.
-
-- Endpoints paused automatically for health keep new subscribed events within the original retry window.
-- An explicit manual pause stops new events from being queued for that endpoint.

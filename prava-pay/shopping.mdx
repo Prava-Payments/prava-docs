@@ -1,30 +1,27 @@
 ---
 title: 'Agentic Shopping'
 description: 'Discover a product, compare offers, get a live quote, and pay — all from the CLI.'
-icon: 'cart-shopping'
+icon: 'shopping-cart'
 ---
 
 When the agent needs to **find** the product too, Prava Pay adds a discovery flow on top of payments:
-**search → product → quote → checkout**. Each step hands you exactly what you need to run the next.
+**search → product → quote → checkout**.
 
-<Info>
-  For the richest guided experience (pacing, confirmations, masked previews), install the
-  `prava-shopping` skill alongside the CLI. The `shop` commands work without it, but the skill adds
-  the guardrails that keep the agent honest with the user.
+Install the `prava-shopping` skill alongside the CLI. It adds pacing, confirmations and masked
+previews. The `shop` commands work without it.
 
-  ```bash
-  npx --yes skills add https://github.com/Prava-Payments/prava-skills \
-    --skill prava-shopping --global --yes --full-depth
-  ```
-</Info>
+```bash
+npx --yes skills add \
+  https://github.com/Prava-Payments/prava-skills \
+  --skill prava-shopping --global --yes --full-depth
+```
 
-<Note>The agent must be [linked](/prava-pay/linking) before any `shop` command works.</Note>
+The agent must be [linked](/prava-pay/linking) before any `shop` command works.
 
 ## Delivery addresses
 
 Physical goods need a delivery address and a contact phone. These are stored on the **owner's
-account** and hydrated server-side at purchase time: the agent only ever sees **masked summaries**,
-never full street addresses or phone numbers.
+account** and hydrated server-side at purchase time. The agent only sees **masked summaries**.
 
 <Warning>
   The agent never handles the buyer's full address or phone. It selects *which* saved address by id;
@@ -159,14 +156,11 @@ Next: mint a card session for $22.45 USD (prava sessions create … → approve 
   prava shop checkout --checkout-session-id ches_xxx --token <t> --cryptogram <c> --expiry-month <mm> --expiry-year <yyyy>
 ```
 
-<Warning>
-  A quote **expires** (about 15 minutes) and locks the price. Get the card credentials and check out
-  promptly. If it lapses, quote again.
-</Warning>
+A quote **expires** at the time shown on the `Expires:` line (`expires_at` in `--json` output). Get
+the card credentials and check out before then. If it lapses, quote again.
 
 Between the quote and the checkout, mint the card credentials with a [payment
-session](/prava-pay/sessions): `prava sessions create` for the quoted total → owner enters the card →
-`prava sessions poll` to get the token and cryptogram.
+session](/prava-pay/sessions) for the quoted total.
 
 ## Checkout
 
@@ -190,6 +184,12 @@ prava shop checkout \
 | `-y, --yes` | No | Confirm the charge. Pass **only** after the user approves the final total. |
 | `--json` | No | Raw JSON output. |
 
+<Warning>
+  `--token` and `--cryptogram` are command-line arguments. Other processes on the machine can see
+  them, and shell history or logs can save them. The CLI has no other way to pass them. Run checkout
+  right away and do not record the command.
+</Warning>
+
 On success:
 
 ```
@@ -198,31 +198,29 @@ On success:
   Order:  ord_abc123
 ```
 
-<Note>
-  The total charged is **bound to the quote**: it can't drift between quote and payment. Prava pays
-  exactly the amount you saw, at exactly the merchant you quoted.
-</Note>
+If the checkout is not paid, it prints `✗ Checkout <status>: <reason>` and exits `1`. If Prava
+already processed this checkout, the line includes `(already processed — no new charge)`.
+
+The total charged is **bound to the quote**: it can't drift between quote and payment. Prava pays
+exactly the amount you saw, at exactly the merchant you quoted.
 
 ## Confirmation & safety
 
 Both `quote` and `checkout` are gated by a confirmation:
 
 - At an interactive terminal, they prompt `[y/N]`.
-- For an agent (non-interactive), they **refuse** unless `--yes` is passed, making a skipped
-  confirmation a deliberate, visible act.
-
-<Warning>
-  Pass `--yes` **only after the user has actually approved** the seller, item, and total. It exists to
-  record the user's approval, not to bypass it.
-</Warning>
+- For an agent (non-interactive), they **refuse** unless `--yes` is passed.
 
 ## Exit codes
 
 | Code | Meaning |
 |------|---------|
 | `0` | Success. |
-| `1` | Error, declined, or not confirmed. |
-| `2` | Not linked / confirmation refused without `--yes`. |
+| `1` | Error, declined, timeout, or answering no at the prompt. |
+| `2` | Not linked, or run non-interactively without `--yes`. |
+
+`shop checkout --json` prints the response and exits `0` even when the checkout was not paid. Read
+`success` and `data.status` in the JSON.
 
 For the full list of failure messages and how to recover, see
 [Troubleshooting](/prava-pay/troubleshooting).
