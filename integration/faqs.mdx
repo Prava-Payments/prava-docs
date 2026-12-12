@@ -1,7 +1,7 @@
 ---
 title: 'Commerce & Merchant FAQ'
 description: 'Common questions about agentic commerce, merchants, refunds, and security.'
-icon: 'store'
+icon: 'circle-question-mark'
 ---
 
 _This FAQ covers **Agentic Commerce** (UCP + Browser Harness) and merchant questions. For SDK/REST
@@ -15,7 +15,7 @@ A: No. Prava tokenizes payments and routes them to the merchant through existing
 
 **Q: Who is the merchant-of-record (MoR)?**
 
-A: The merchant-of-record is the merchant providing goods or services to the user; that is, the merchant where the AI application is performing the transaction. Prava acts as a payment infrastructure layer and does not take on MoR responsibilities.
+A: The merchant providing the goods or services, where the AI application performs the transaction. Prava acts as a payment infrastructure layer and does not take on MoR responsibilities.
 
 **Q: What about refunds and disputes?**
 
@@ -31,7 +31,7 @@ A: The card network will decline the transaction. Payment tokens are merchant-lo
 
 **Q: Can AI agents make purchases without user approval?**
 
-A: No. Every payment requires explicit user authentication via Passkey (biometric/device confirmation). The agent cannot bypass this step. Once a mandate is approved, the agent can invoke it within the mandate's constraints (amount, merchant, frequency), but the user approved those constraints upfront.
+A: No. A one-time payment needs the user's passkey approval before any credential is issued. A standing mandate needs one passkey approval at setup; after that, the agent can charge it within the approved amount, merchant and frequency without a new approval.
 
 **Q: What card networks are supported?**
 
@@ -43,33 +43,29 @@ A: Prava supports major card networks. Contact us at support@prava.space for the
 
 A: Prava supports 47+ currencies including USD, EUR, GBP, INR, CAD, AUD, JPY, SGD, AED, and many more. The full list is validated at session creation: if you pass an unsupported ISO 4217 currency code, you'll receive a validation error.
 
-**Q: How long does a session last?**
-
-A: Sessions expire after **15 minutes** by default. The `expires_at` field in the [Create Session](/api-reference/create-session) response tells you exactly when. Once expired, the session token can no longer be used for any SDK operations. You can also configure mandate duration using the `effective_until_minutes` field in `purchase_context.custom` (also defaults to 15 minutes).
-
 **Q: What happens if the user closes the browser mid-flow?**
 
-A: The session remains valid until it expires. If the user returns within the session window, they can resume. If they need to start over, create a new session. Duplicate transactions are prevented by idempotency: the system generates a deterministic key from the order, flow type, and card, so retries won't create duplicate charges.
+A: The session remains valid until it expires. If the user returns within the session window, they can resume. If they need to start over, create a new session. A repeated payment attempt in the same session with the same card returns the existing attempt instead of starting another one.
 
 **Q: What happens if the user's device doesn't support passkeys (WebAuthn)?**
 
-A: Transactions cannot be performed without WebAuthn support. Passkey authentication is a hard requirement; there is no fallback mechanism. This ensures the highest level of security for user authorization. Supported devices include those with Touch ID, Face ID, Windows Hello, or a FIDO2 security key.
+A: Transactions cannot be performed without WebAuthn support. Passkey authentication is a hard requirement; there is no fallback mechanism. This ensures the highest level of security for user authorization. Supported devices include those with Touch ID, Face ID, Windows Hello, or a hardware security key.
 
 **Q: Are payment tokens single-use?**
 
-A: Yes. Each payment token (virtual card number + CVV) can be used exactly **once**. If checkout fails, you must invoke the intent again to get a fresh token (subject to the mandate's constraints). Tokens are also merchant-locked, amount-scoped, and time-limited.
+A: Yes. Each payment token (virtual card number + CVV) can be used exactly **once**. If the merchant declines the payment, report `DECLINED` and create a new session to get a fresh token. For a standing mandate, make a new charge within its caps. If you can't tell whether the payment went through, read [Get Payment Result](/api-reference/get-payment-result) before you retry. Tokens are also amount-scoped and time-limited.
 
 **Q: How does mandate expiry work?**
 
-A: When a session is created, the `effective_until_minutes` field (default: 15 minutes) sets how long the mandate is valid. Prava checks mandate expiry when you call [Get Payment Result](/api-reference/get-payment-result) or [Report Status](/api-reference/report-status). If the mandate has expired, the status will be reflected in the response and further invocations will be rejected.
+A: For a one-time checkout, `effective_until_minutes` (default: 15 minutes) sets how long the payment's mandate is valid. Standing mandates use the windows in [Mandates](/concepts/mandates). Prava checks this expiry when you call [Get Payment Result](/api-reference/get-payment-result) or [Report Status](/api-reference/report-status). After it has passed, Report Status returns `400 MANDATE_EXPIRED`.
 
 **Q: Can I create multiple sessions for the same user at the same time?**
 
-A: Technically yes, but it's not recommended. Each session is independent with its own token and expiry. In practice, create one session per checkout flow and either complete it or revoke it before creating another.
+A: Technically yes, but create one session per checkout flow and either complete it or [revoke it](/api-reference/revoke-session) before creating another. Each session is independent with its own token and expiry.
 
 **Q: Is there idempotency protection for transactions?**
 
-A: Yes. Each transaction gets a deterministic idempotency key derived from the order ID, flow type, and card identifier. If a duplicate request is detected, the existing transaction is returned instead of creating a new one. This prevents double charges from network retries or repeated submissions.
+A: Yes, in three places. Inside a session, a repeated payment attempt with the same order, flow type and card returns the existing attempt instead of creating a new one; a failed attempt does not block a retry. A [mandate charge](/api-reference/mandate-charge) sent again with the same `reference` returns the original charge; a charge without a `reference` is not deduplicated.
 
 **Q: What is the maximum number of products per session?**
 

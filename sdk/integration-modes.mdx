@@ -1,36 +1,31 @@
 ---
 title: 'Integration Modes'
 description: 'Two ways to collect a card from one session — embedded (SDK) or hosted (redirect).'
-icon: 'arrows-split-up-and-left'
+icon: 'split'
 ---
 
 Every card collection starts the same way: your backend creates a **session**
 ([`POST /v1/sessions`](/api-reference/create-session)) and gets back a `session_token` and an
-`iframe_url`. From there you choose **how** the cardholder enters their card — and you pick by setting
-one field, `integration_type`, on the session.
+`iframe_url`. The session's `integration_type` field sets how the cardholder enters their card.
 
-<Note>
-  Enrollment-only sessions created by
-  [`POST /v1/sessions/enroll-card`](/api-reference/enroll-card) use these same two presentation
-  modes. Their backend result comes from
-  [Get Card Enrollment Status](/api-reference/get-card-enrollment-status), not Payment Result.
-</Note>
+Enrollment-only sessions created by
+[`POST /v1/sessions/enroll-card`](/api-reference/enroll-card) use these same two presentation
+modes. Their backend result comes from
+[Get Card Enrollment Status](/api-reference/get-card-enrollment-status), not Payment Result.
 
 <CardGroup cols={2}>
-<Card title="Embedded" icon="window-maximize">
-  Prava's card UI runs **inside your app** via the [SDK](/sdk/overview). You control the surrounding
-  page and get the result in-app.
+<Card title="Embedded" icon="app-window" href="/guides/add-payments-to-your-ai-app#step-2-—-frontend-collect-the-card">
+  Prava's card UI runs **inside your app** via the SDK. You control the surrounding
+  page; your server reads the result.
 </Card>
-<Card title="Hosted (default)" icon="up-right-from-square">
+<Card title="Hosted (default)" icon="external-link" href="/guides/rest-checkout-walkthrough">
   You **redirect** the cardholder to a Prava-hosted page. No SDK, minimal code — Prava returns them to
   your `callback_url` when done.
 </Card>
 </CardGroup>
 
-<Note>
-  Either way, the card is entered on **Prava's secure surface** and tokenized — your app never touches
-  the raw card number. There is no mode where you collect the PAN yourself.
-</Note>
+In both modes the card is entered and tokenized on Prava's secure surface. Your app never collects
+or touches the raw card number.
 
 ## At a glance
 
@@ -39,19 +34,17 @@ one field, `integration_type`, on the session.
 | SDK required | Yes (`@prava-sdk/core`) | No |
 | Where the card UI renders | An iframe inside your page | A full Prava-hosted page you redirect to |
 | What you build | A container + SDK wiring | A redirect + a `callback_url` route |
-| How you get the result | Payments: `onSuccess`; full enrollment: `onEnrollmentComplete` | Payments: `callback_url`; full enrollment: callback or final screen |
-| Best when | You want the flow to feel native to your product | You want the fastest, lowest-maintenance integration |
+| How you get the result | Payments: your server reads Get Payment Result or receives a webhook; full enrollment: `onEnrollmentComplete` | Payments: `callback_url`; full enrollment: callback or final screen |
+| Best when | You want the flow to feel native to your product | You want a redirect with minimal code |
 
-Both modes use the **same session** and the **same `iframe_url`** — embed it, or open it directly.
+Both modes use the same session and the same `iframe_url`: embed it, or open it directly.
 For full enrollment, your backend confirms either UI result by polling
 [Get Card Enrollment Status](/api-reference/get-card-enrollment-status).
 
-<Warning>
-  **Use `iframe_url` exactly as returned.** It already carries the `?session=` identifier. Don't
-  rebuild the URL or add your own `session` / `session_token` query params — the value in `?session=`
-  must be the **`session_id`** (`sess_…`), never the `session_token` (the JWT). Passing the token there
-  makes the iframe report `Session preview failed: 404`.
-</Warning>
+**Use `iframe_url` exactly as returned.** It already carries the `?session=` identifier, which must
+be the `session_id` (`sess_…`). Don't rebuild the URL or add your own `session` or `session_token`
+query params. Passing the `session_token` (the JWT) there makes the iframe report
+`Session preview failed: 404`.
 
 ## Embedded mode
 
@@ -69,11 +62,11 @@ import { PravaSDK } from '@prava-sdk/core';
 
 const prava = new PravaSDK({ publishableKey: 'pk_test_xxx' });
 
-await prava.collectPAN({
+void prava.collectPAN({
   sessionToken: session.session_token,
   iframeUrl: session.iframe_url,
   container: '#card-form',
-  onSuccess: (data) => console.log(`Collected •••• ${data.last4}`),
+  onReady: () => console.log('Card form ready'),
   onError: (err) => console.error(err.code, err.message),
 });
 ```
@@ -82,7 +75,7 @@ await prava.collectPAN({
 <div id="card-form"></div>
 ```
 
-The result arrives in `onSuccess` without leaving your page. See
+The card form stays on your page. The payment result is read on your server, not in the browser. See
 [Collect Card Details](/sdk/cards/collect-pan) for every option and callback, and remember to call
 `prava.destroy()` on cleanup.
 
@@ -107,22 +100,9 @@ When the cardholder finishes, Prava redirects them back to your `callback_url`. 
 the outcome with [Get Payment Result](/api-reference/get-payment-result) and reports the final status
 with [Report Status](/api-reference/report-status).
 
-<Warning>
-  `callback_url` must be an **https** URL. Without it, a hosted checkout has nowhere to return the user.
-  A hosted **card-enrollment-only** session is the exception: its callback is optional, and without
-  one Prava keeps the completion screen visible so the cardholder can safely close the window.
-</Warning>
-
-## Which should I use?
-
-<CardGroup cols={2}>
-<Card title="Choose Embedded" icon="puzzle-piece">
-  You want the card step to feel native, keep the user on your page, and react to the result in-app.
-</Card>
-<Card title="Choose Hosted" icon="bolt">
-  You want to ship fast with minimal frontend code and are happy to redirect out and back.
-</Card>
-</CardGroup>
+`callback_url` must be an **https** URL. Without it, a hosted checkout has nowhere to return the user.
+A hosted **card-enrollment-only** session is the exception: its callback is optional, and without
+one Prava keeps the completion screen visible so the cardholder can safely close the window.
 
 ## Next steps
 

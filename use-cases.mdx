@@ -4,37 +4,40 @@ description: 'What people build with Prava, shown as concrete flows.'
 icon: 'lightbulb'
 ---
 
-Prava does one thing: it lets an AI agent pay with a real card, without ever holding that card. Here
-is what that looks like in practice.
+Prava lets an AI agent pay with a real card without ever holding it. Each example shows the flow and
+where to start.
 
 ## An agent buys something for you
 
 You tell your agent "order me a phone case under $20". The agent, connected via
-[MCP](/mcp/overview) (Model Context Protocol) or the [CLI](/prava-pay/overview):
+[MCP](/mcp/overview) or the [CLI](/prava-pay/overview):
 
 1. Searches products across merchants and picks a case: $18.50.
 2. Locks the live price with a quote.
 3. Sends you a payment link. You open it and approve with Face ID.
 4. The agent completes the checkout. You get an order id; the agent never saw your card.
 
-If the total had changed mid-checkout, the charge would not have gone through. The credential is
-locked to that merchant and that amount.
+The credential is locked to that merchant and amount, so a changed total is declined.
 
 **Start here:** [Connect via MCP](/mcp/connect) or [Prava Pay quickstart](/prava-pay/quickstart).
 
+<Frame caption="Illustration: the agent finds running shoes under $50, the user picks a saved card and verifies with a passkey, and the order is placed.">
+  <video src="/videos/agent-purchase-shoes-face-id.mp4" autoPlay muted loop playsInline controls width="504" height="1032" style={{ maxWidth: '280px', width: '100%', height: 'auto', aspectRatio: '504 / 1032' }} />
+</Frame>
+
 ## An agent pays a bill you already know
 
-No product discovery needed. You say "pay my $54.20 internet bill at Comcast". The agent creates a
+You say "pay my $54.20 internet bill at Comcast". The agent creates a
 payment session for exactly $54.20, you approve with a passkey, and it pays with the one-time
 credentials. Wrong-amount or wrong-merchant use is declined.
 
 **Start here:** [Payment sessions (CLI)](/prava-pay/sessions) or
-[create_payment_session (MCP)](/mcp/tools#create-payment-session--checkoutrun).
+[create_payment_session (MCP)](/mcp/tools#create_payment_session-—-checkoutrun).
 
 ## Your AI app takes payments from its users
 
-You're building a shopping assistant, a travel planner, or a booking bot. Your users need to pay
-*inside your product*. You integrate the [SDK + API](/sdk/overview): your backend creates a session,
+Your users pay *inside your product*: a shopping assistant, a travel planner or a booking bot. You
+integrate the [SDK + API](/sdk/overview): your backend creates a session,
 your frontend shows Prava's secure card form, and your app receives one-time credentials to complete
 the purchase. Your servers never touch a card number, which keeps you out of PCI scope (the
 security compliance that applies once you handle card data).
@@ -47,27 +50,36 @@ token, then reports the result.
 
 ## Human-in-the-loop, by design
 
-Every flow above has the same shape: **the agent proposes, the human approves, Prava executes.**
+Every flow above works the same way: **the agent proposes, the human approves, Prava executes.**
 The approval is a passkey (Touch ID / Face ID) on the user's own device. An agent cannot skip it,
-and an approval for one purchase authorizes nothing else.
+and a one-time approval covers that purchase only. A standing approval works differently; see
+[Recurring payments](#recurring-payments).
+
+<Frame caption="Illustration: a $50 table booking is above the agent's $25 auto-spend cap, so the agent asks the user to approve before it pays.">
+  <video src="/videos/over-cap-approval.mp4" autoPlay muted loop playsInline controls width="504" height="1032" style={{ maxWidth: '280px', width: '100%', height: 'auto', aspectRatio: '504 / 1032' }} />
+</Frame>
 
 ## Recurring payments
 
-A [mandate](/concepts/mandates) is the user's standing permission to pay: approve once, and the agent
-charges within caps without a fresh passkey each time. A user approves "up to $12/month at one
-merchant" a single time, and the agent charges monthly within those limits. *Scheduled* subscriptions —
-where Prava auto-charges each cycle — are coming next; for now the agent initiates each charge.
+A [mandate](/concepts/mandates) is the user's standing permission to pay. The user approves "up to
+$12/month at one merchant" once, and the agent charges monthly within those caps without a fresh
+passkey each time. *Scheduled* subscriptions, where Prava auto-charges each cycle, are coming next.
+For now the agent initiates each charge.
+
+<Frame caption="Illustration: the user approves a $2,000 mandate with Face ID, then the agent books a $1,120 flight within it.">
+  <video src="/videos/flight-mandate.mp4" autoPlay muted loop playsInline controls width="504" height="1032" style={{ maxWidth: '280px', width: '100%', height: 'auto', aspectRatio: '504 / 1032' }} />
+</Frame>
 
 ## Where to next
 
 <CardGroup cols={3}>
-<Card title="Choose your integration" icon="signs-post" href="/choosing-your-integration">
-  Agent, embedded, or hosted. Decided in 10 seconds.
+<Card title="Choose your integration" icon="signpost" href="/choosing-your-integration">
+  Agent, embedded, or hosted.
 </Card>
-<Card title="How Prava works" icon="diagram-project" href="/concepts/how-it-works">
+<Card title="How Prava works" icon="workflow" href="/concepts/how-it-works">
   The lifecycle behind every flow above.
 </Card>
 <Card title="Sell to AI shoppers" icon="store" href="/integration/merchants">
-  For merchants: what works with zero changes.
+  For merchants: what works without changing your checkout.
 </Card>
 </CardGroup>

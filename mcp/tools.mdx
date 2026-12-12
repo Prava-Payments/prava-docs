@@ -4,28 +4,28 @@ description: 'Every Prava MCP tool: parameters, scopes, and the order to call th
 icon: 'wrench'
 ---
 
-The server exposes 18 tools. Your MCP client discovers them automatically; this page is the map of
-what they do and how they chain together.
+The server exposes 18 tools. Your MCP client discovers them automatically.
 
 ## The buy-flow chain
 
-To buy a product, tools must run in this order. The key rule: `create_payment_session` authorizes
-payment but never places an order. Only `shop_checkout` buys.
+To buy a product, run the tools in this order. `create_payment_session` authorizes payment but never places an order. Only `shop_checkout` buys.
 
-```mermaid
-flowchart LR
-    A[shop_search] --> B[shop_product] --> C[shop_quote]
-    C --> D[create_payment_session]
-    D --> E{{User approves<br/>payment_url}}
-    E --> F[shop_checkout]
-```
+<ol className="pv-flow-grid">
+  <li><code>shop_search</code></li>
+  <li><code>shop_product</code></li>
+  <li><code>shop_quote</code></li>
+  <li><code>create_<wbr />payment_<wbr />session</code></li>
+  <li className="pv-flow-human"><span>User approves <code>payment_url</code></span></li>
+  <li><code>shop_checkout</code></li>
+</ol>
 
-1. `shop_search` finds products. `shop_product` gets the exact variant.
-2. `shop_quote` locks a live total and returns a `checkout_session_id`.
-3. `create_payment_session` for that exact total returns a `payment_url`.
-4. The user opens the `payment_url` and approves with their passkey (a biometric confirmation on
-   their device).
-5. `shop_checkout` places the order. Credentials stay server-side.
+1. `shop_search` finds products.
+2. `shop_product` gets the exact variant.
+3. `shop_quote` locks a live total and returns a `checkout_session_id`.
+4. `create_payment_session` for that exact total returns a `payment_url`.
+5. The user opens the `payment_url` and approves with their passkey (a biometric confirmation on
+   their device). This is the one step the user does, not a tool call.
+6. `shop_checkout` places the order. Credentials stay server-side.
 
 Paying a known total at a named merchant (a bill, an invoice, a checkout the user is already on)
 skips discovery: `create_payment_session` → user approves → done.
@@ -45,7 +45,7 @@ itself.
 | `merchant_url` | string, required | Merchant website URL |
 | `merchant_country` | string, required | 2-letter ISO 3166-1, e.g. `US` |
 | `products` | array, required | Line items: `{ description, unit_price, quantity? }` |
-| `idempotency_key` | string, optional | Same key returns the original session instead of a duplicate |
+| `idempotency_key` | string, optional | Scoped to this agent, up to 200 characters. Reusing a key returns the first session, even if the other fields differ or that session has expired. |
 
 Returns `{ session_id, payment_url, expires_at, replayed }`.
 
@@ -60,11 +60,7 @@ Payment credentials never leave the gateway.
 
 ## Mandates
 
-Manage [standing mandates](/concepts/mandates) — spend authorizations the owner
-approves once with a passkey, then an agent charges within caps. Setting one up
-returns an approval URL; it charges nothing by itself. **Charging a mandate is not
-available over MCP** — use the [CLI](/prava-pay/mandates#prava-mandate-charge) or
-the [REST API](/api-reference/mandate-charge).
+Manage [standing mandates](/concepts/mandates): spend authorizations the owner approves once with a passkey, then an agent charges within caps. Charging a mandate isn't available over MCP. Use the [CLI](/prava-pay/mandates#prava-mandate-charge) or the [REST API](/api-reference/mandate-charge).
 
 ### create_mandate — `payments:write`
 
@@ -206,7 +202,7 @@ contact phone is on file.
 
 ### list_cards — `payments:read`
 
-No parameters. Returns the user's saved cards, masked: last4, brand, expiry. Never full numbers.
+No parameters. Returns the user's saved cards, masked: last4, brand, expiry.
 
 ### list_agents — `payments:read`
 

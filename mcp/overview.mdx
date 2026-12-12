@@ -4,23 +4,18 @@ description: 'Connect any MCP-capable AI agent to Prava payments. No CLI, no SDK
 icon: 'plug'
 ---
 
-The **Prava MCP** is a hosted [Model Context Protocol](https://modelcontextprotocol.io) server. MCP
-is the standard way to give an AI agent new abilities: you add a server URL to your agent, and the
-agent gains that server's tools. Adding Prava's server gives your agent the ability to pay and shop
-with your card, under your approval.
+The **Prava MCP** is a hosted [Model Context Protocol](https://modelcontextprotocol.io) server. Add its URL to your agent, and the agent gains tools to pay and shop with your card, under your approval.
 
 ```
 https://mcp.pay.prava.space/mcp
 ```
 
-Works with any MCP client: Claude Code, Cursor, Poke, or your own app. Setup is one URL and one
+Works with MCP clients such as Claude Code, Cursor, Poke, or your own app. Setup is one URL and one
 sign-in. See [Connect](/mcp/connect).
 
-<Note>
-  This is the **payments** MCP. It is not the same as the **docs** MCP
-  (`docs.prava.space/mcp`), which only lets an agent read these docs. See
-  [Use Prava Docs with AI](/ai).
-</Note>
+This is the **payments** MCP. It is not the same as the **docs** MCP
+(`docs.prava.space/mcp`), which only lets an agent read these docs. See
+[Use Prava Docs with AI](/ai).
 
 ## What your agent can do
 
@@ -36,7 +31,7 @@ Full parameters and flows: [Tools reference](/mcp/tools).
 
 ## The credential firewall
 
-The MCP is built so that payment credentials never reach the agent. This is stronger than the CLI
+The agent, the LLM and the MCP client never see a card number, token or CVV. This is stronger than the CLI
 path, where the agent handles a one-time token itself.
 
 Example: your agent buys you a phone case.
@@ -45,11 +40,10 @@ Example: your agent buys you a phone case.
 2. It creates a payment session for exactly $18.50 and sends you a `payment_url`.
 3. You open the link and approve with your passkey (a fingerprint or face confirmation on your
    device). The agent only ever learns the *status*:
-   `get_payment_status` returns `completed`, never the card token.
+   `get_payment_status` returns `completed`, never the card token. `completed` means the payment is
+   approved and the one-time credentials are ready. Nothing has been bought yet.
 4. The agent calls `shop_checkout`. Prava's gateway pulls the one-time credentials server-side,
    completes the merchant checkout, and returns only the outcome: `{ status: "paid", order_id: … }`.
-
-At no point does the agent, the LLM, or the MCP client see a card number, token, or CVV.
 
 ## Scopes
 

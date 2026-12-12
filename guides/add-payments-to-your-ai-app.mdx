@@ -1,46 +1,47 @@
 ---
 title: 'Add Payments to Your AI App'
 description: 'The end-to-end tutorial: from a fresh dashboard account to a completed, reported payment inside your own application.'
-icon: 'wand-magic-sparkles'
+icon: 'code'
 ---
 
-This is the complete integration, start to finish. When you're done, your AI app can take a purchase
+When you're done, your AI app can take a purchase
 your agent proposes, collect the user's card **without touching it**, receive one-time credentials,
 and complete the checkout.
 
 **What you'll build:** one backend endpoint that creates sessions, one frontend surface that collects
-the card, and one backend callback that reads the result and reports the outcome.
+the card, and one backend job that waits for the credentials and reports the outcome.
 
-<Note>
-  Prefer zero frontend code? The [REST checkout walkthrough](/guides/rest-checkout-walkthrough) does
-  the same flow with hosted card entry and nothing but cURL.
-</Note>
+Prefer zero frontend code? The [hosted checkout](/guides/rest-checkout-walkthrough) guide does
+the same flow with hosted card entry and nothing but cURL.
 
 ## Prerequisites (all self-serve)
 
 1. Sign up at [dashboard.prava.space](https://dashboard.prava.space) and create an API key; you get
    `pk_test_*` + `sk_test_*` instantly ([Quickstart](/quickstart) has the details).
-2. Install the SDK: `npm install @prava-sdk/core`.
 
-<Tip>
-  Building with an AI coding agent? Install the **prava-sdk-integration skill** and your agent knows
-  this whole flow, with ready-made templates:
-  ```bash
-  npx --yes skills add https://github.com/Prava-Payments/prava-skills \
-    --skill prava-sdk-integration --global --yes --full-depth
-  ```
-</Tip>
+Building with an AI coding agent? Install the **prava-sdk-integration skill** to give it this flow
+with ready-made templates:
+```bash
+npx --yes skills add \
+  https://github.com/Prava-Payments/prava-skills \
+  --skill prava-sdk-integration --global --yes --full-depth
+```
 
 ## Step 1 — Backend: create a session
 
-Your server pins the order and returns the session to your frontend. The secret key never leaves the
-server.
+Your server builds the session from its own records: the signed-in user and the order it stored
+earlier. The browser sends only an order id, so it cannot change the amount, the merchant or the
+items. The secret key never leaves the server. `getSignedInUser`, `loadOrder` and `startPaymentJob` below stand
+for your own auth, database and job-queue code.
 
 <CodeGroup>
 ```typescript Next.js (app router)
 // app/api/prava/session/route.ts
 export async function POST(req: Request) {
-  const { userId, email, amount, merchant, items } = await req.json();
+  const { orderId } = await req.json();
+  const user = await getSignedInUser(req);
+  const order = await loadOrder(orderId, user.id);
+  if (!order) return Response.json({ error: 'Order not found' }, { status: 404 });
 
   const res = await fetch('https://sandbox.api.prava.space/v1/sessions', {
     method: 'POST',
@@ -49,21 +50,23 @@ export async function POST(req: Request) {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      user_id: userId,
-      user_email: email,
-      total_amount: amount,            // e.g. "49.99"
+      user_id: user.id,
+      user_email: user.email,
+      total_amount: order.amount,      // e.g. "49.99"
       currency: 'USD',
       integration_type: 'embedding',   // card UI inside your page
       purchase_context: {
         custom: [{
-          merchant_details: merchant,  // destination merchant, not your app: { name, url, country_code_iso2 }
-          product_details: items,      // [{ description, unit_price, quantity }]
+          merchant_details: order.merchant,  // destination merchant, not your app: { name, url, country_code_iso2 }
+          product_details: order.items,      // [{ description, unit_price, quantity }]
         }],
       },
     }),
   });
 
+  if (!res.ok) return Response.json({ error: 'Could not create session' }, { status: 502 });
   const session = await res.json();
+  await startPaymentJob(session.session_id); // runs step 3 in the background
   // → { session_id, session_token, iframe_url, order_id, expires_at }
   return Response.json({
     sessionId: session.session_id,
@@ -80,7 +83,10 @@ const app = express();
 app.use(express.json());
 
 app.post('/api/prava/session', async (req, res) => {
-  const { userId, email, amount, merchant, items } = req.body;
+  const { orderId } = req.body;
+  const user = await getSignedInUser(req);
+  const order = await loadOrder(orderId, user.id);
+  if (!order) return res.status(404).json({ error: 'Order not found' });
 
   const r = await fetch('https://sandbox.api.prava.space/v1/sessions', {
     method: 'POST',
@@ -89,21 +95,23 @@ app.post('/api/prava/session', async (req, res) => {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      user_id: userId,
-      user_email: email,
-      total_amount: amount,
+      user_id: user.id,
+      user_email: user.email,
+      total_amount: order.amount,
       currency: 'USD',
       integration_type: 'embedding',
       purchase_context: {
         custom: [{
-          merchant_details: merchant,
-          product_details: items,
+          merchant_details: order.merchant,
+          product_details: order.items,
         }],
       },
     }),
   });
 
+  if (!r.ok) return res.status(502).json({ error: 'Could not create session' });
   const session = await r.json();
+  await startPaymentJob(session.session_id); // runs step 3 in the background
   res.json({
     sessionId: session.session_id,
     sessionToken: session.session_token,
@@ -120,6 +128,12 @@ Full request schema: [Create Session](/api-reference/create-session). Sessions e
 
 ## Step 2 — Frontend: collect the card
 
+Install the SDK in your frontend:
+
+```bash
+npm install @prava-sdk/core
+```
+
 Mount Prava's PCI-compliant iframe in your page. The raw card number never touches your DOM,
 JavaScript, or servers.
 
@@ -128,26 +142,23 @@ JavaScript, or servers.
 import { useEffect, useRef } from 'react';
 import { PravaSDK } from '@prava-sdk/core';
 
-export function PayWithPrava({ order }: { order: OrderInput }) {
+export function PayWithPrava({ orderId }: { orderId: string }) {
   const prava = useRef(new PravaSDK({ publishableKey: 'pk_test_xxx' }));
 
   useEffect(() => () => prava.current.destroy(), []); // cleanup on unmount
 
   async function collect() {
-    const { sessionId, sessionToken, iframeUrl } = await fetch('/api/prava/session', {
+    const { sessionToken, iframeUrl } = await fetch('/api/prava/session', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(order),
+      body: JSON.stringify({ orderId }),
     }).then((r) => r.json());
 
-    await prava.current.collectPAN({
+    void prava.current.collectPAN({
       sessionToken,
       iframeUrl,
       container: '#card-form',
-      onSuccess: async (card) => {
-        // card = { enrollmentId, last4, brand, expMonth, expYear }
-        await fetch(`/api/prava/complete?sessionId=${sessionId}`, { method: 'POST' });
-      },
+      onReady: () => console.log('Card form ready'),
       onError: (err) => console.error(err.code, err.message),
     });
   }
@@ -171,15 +182,17 @@ export function PayWithPrava({ order }: { order: OrderInput }) {
   const prava = new PravaSDK({ publishableKey: 'pk_test_xxx' });
 
   document.getElementById('pay').addEventListener('click', async () => {
-    const { sessionId, sessionToken, iframeUrl } =
-      await fetch('/api/prava/session', { method: 'POST' }).then((r) => r.json());
+    const { sessionToken, iframeUrl } = await fetch('/api/prava/session', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ orderId: 'order_123' }),
+    }).then((r) => r.json());
 
-    await prava.collectPAN({
+    void prava.collectPAN({
       sessionToken,
       iframeUrl,
       container: '#card-form',
-      onSuccess: () =>
-        fetch(`/api/prava/complete?sessionId=${sessionId}`, { method: 'POST' }),
+      onReady: () => console.log('Card form ready'),
       onError: (err) => console.error(err.code, err.message),
     });
   });
@@ -195,32 +208,52 @@ and callback: [Collect Card Details](/sdk/cards/collect-pan).
 
 ## Step 3 — Backend: get the credentials and check out
 
-After collection, poll the payment result. When a line item reaches `awaiting_result` it carries the
-one-time credentials.
+The browser does not report completion. Poll the payment result on your server in the job you
+started in step 1, not in the request handler: it can wait up to 15 minutes. Keep polling while the status is `pending` or `processing`. When it reaches
+`awaiting_result`, the line item carries the one-time credentials. Stop on `failed`, and stop when
+the session's 15 minutes run out.
 
 ```typescript
-// Poll until the credentials are ready (they arrive right after card entry completes)
 async function getCredentials(sessionId: string) {
-  const r = await fetch(
-    `https://sandbox.api.prava.space/v1/sessions/${sessionId}/payment-result`,
-    { headers: { Authorization: `Bearer ${process.env.PRAVA_SECRET_KEY}` } },
-  );
-  const result = await r.json();
+  const deadline = Date.now() + 15 * 60_000; // sessions expire after 15 minutes
 
-  if (result.status !== 'awaiting_result') return null; // keep polling ('pending')
+  while (Date.now() < deadline) {
+    const r = await fetch(
+      `https://sandbox.api.prava.space/v1/sessions/${sessionId}/payment-result`,
+      { headers: { Authorization: `Bearer ${process.env.PRAVA_SECRET_KEY}` } },
+    );
+    if (!r.ok) throw new Error(`payment-result returned ${r.status}`);
+    const result = await r.json();
 
-  const transaction = result.transactions[0];
-  const li = transaction.line_items[0];
-  return {
-    cardId: transaction.card_id, // source-of-truth card bound to this transaction
-    txnRefId: li.txn_ref_id,
-    cardNumber: li.token,        // one-time virtual card number
-    cvv: li.dynamic_cvv,         // single-use CVV
-    expMonth: li.expiry_month,
-    expYear: li.expiry_year,
-  };
+    if (result.status === 'failed') throw new Error('Session failed before credentials were issued');
+
+    if (result.status === 'awaiting_result') {
+      const transaction = result.transactions[0];
+      const li = transaction.line_items[0];
+      return {
+        cardId: transaction.card_id, // source-of-truth card bound to this transaction
+        txnRefId: li.txn_ref_id,
+        cardNumber: li.token,        // one-time virtual card number
+        cvv: li.dynamic_cvv,         // single-use CVV
+        expMonth: li.expiry_month,
+        expYear: li.expiry_year,
+      };
+    }
+
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+  }
+  throw new Error('Session expired before the cardholder finished');
+}
+
+// The background job started in step 1
+async function completePayment(sessionId: string) {
+  const credentials = await getCredentials(sessionId);
+  // check out at the merchant with these credentials, then report (step 4)
 }
 ```
+
+Never write these credentials to logs. With [webhooks](/webhooks/overview) enabled, the
+`payment.credentials_ready` event tells you when to make this call, so you can skip the loop.
 
 Use these exactly like normal card details at the merchant's checkout: your agent fills the payment
 form, or your backend calls the merchant's payment API. They're **single-use, merchant-locked, and
@@ -228,7 +261,9 @@ amount-scoped**, so use them promptly.
 
 ## Step 4 — Backend: report the outcome
 
-Always close the loop, whether the checkout succeeded or failed:
+Always close the loop, whether the checkout succeeded or failed. Run it in the same job; `credentials` is the value returned
+by `getCredentials` in step 3. If you cannot tell whether the merchant took the payment, check with
+the merchant before you report; do not report `DECLINED` on a guess.
 
 ```typescript
 await fetch(
@@ -261,7 +296,7 @@ Run the whole flow in sandbox with a [test card](/api-reference/test-cards). See
 <Card title="Go-live checklist" icon="rocket" href="/guides/go-live-checklist">
   Swap to live keys and what needs Prava's sign-off.
 </Card>
-<Card title="Errors reference" icon="triangle-exclamation" href="/api-reference/errors">
+<Card title="Errors reference" icon="triangle-alert" href="/api-reference/errors">
   Every code you might hit along this flow, with recovery steps.
 </Card>
 </CardGroup>

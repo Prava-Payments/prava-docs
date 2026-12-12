@@ -1,9 +1,10 @@
 ---
 title: "Webhooks"
+icon: "webhook"
 description: "Receive signed payment, card-enrollment, mandate-setup and quote-request failure notifications."
 ---
 
-<Info>Webhooks must be enabled for your environment before you can configure endpoints and receive events. While they're disabled, you can still read event and delivery history, but you can't change configuration, send tests or replay.</Info>
+Prava enables webhooks for each environment; you can't switch them on from the dashboard. Until then, you receive no events. You can read event and delivery history, but configuration, test and replay requests return `503` with the code `WEBHOOKS_DISABLED`.
 
 Webhooks notify your server about card-enrollment results, mandate-setup results, payment credential issuance, and the recorded outcomes of credentialed payment attempts. Sandbox and production are separate: each has its own endpoints, event history and signing secrets.
 

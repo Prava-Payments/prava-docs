@@ -1,7 +1,7 @@
 ---
 title: 'Payments'
 description: 'Understand the payment lifecycle — from session creation to settlement.'
-icon: 'money-bill'
+icon: 'circle-dollar-sign'
 ---
 
 import NeedsPrava from '/snippets/needs-prava.mdx';
@@ -27,26 +27,23 @@ flowchart LR
 | **4. Checkout** | Use the credentials like a normal card at the merchant | Your app / AI agent |
 | **5. Report status** | Tell Prava the outcome (`APPROVED` / `DECLINED`) | Your backend ([Report Status](/api-reference/report-status)) |
 
-<Note>
-  In a quote-backed checkout, Prava performs the merchant checkout. Poll the same payment-result
-  endpoint for the normalized top-level `status`, `error`, and `transactions[].card_id`.
-  When merchant lifecycle data exists, `merchant_res` adds its status and optional merchant order ID;
-  token, CVV, expiry, and line-item credentials are not returned, and quote callers
-  do not call the public Report Status endpoint.
-</Note>
+In a quote-backed checkout, Prava performs the merchant checkout. Poll the same payment-result
+endpoint for the normalized top-level `status`, `error`, and `transactions[].card_id`.
+When merchant lifecycle data exists, `merchant_res` adds its status and optional merchant order ID;
+token, CVV, expiry, and line-item credentials are not returned, and quote callers
+do not call the public Report Status endpoint.
 
 ### How a payment starts: two examples
 
-**Human-in-the-loop (how every payment works today).** A user tells their agent "buy this $34
+**Human-in-the-loop.** A user tells their agent "buy this $34
 book from Bookshop". The agent (or your backend) creates a session for exactly $34 at Bookshop.
 The user gets Prava's secure surface, enters or picks their card, and approves with a passkey.
-Only then does a one-time credential exist, and it works only for $34 at Bookshop. No approval,
-no credential, no charge.
+Only then does a one-time credential exist, and it works only for $34 at Bookshop.
 
 **Recurring.** The same shape, approved once: a user approves "up to $12/month at this merchant" a
 single time, and the agent charges monthly within the limits without a fresh passkey per charge.
-This ships today as a [mandate](/concepts/mandates). *Scheduled* subscriptions — where Prava
-auto-charges each cycle — are coming next; for now the agent initiates each charge within the cycle.
+This ships today as a [mandate](/concepts/mandates). *Scheduled* subscriptions, where Prava
+auto-charges each cycle, are coming next. For now the agent initiates each charge within the cycle.
 
 ### 1. Session
 
@@ -63,9 +60,9 @@ The session returns a `session_token` and `iframe_url` used to initialize the SD
 
 ## What Prava does for you in the middle
 
-Between card entry (step 2) and the payment result (step 3), Prava runs the secure machinery below.
-**None of it requires an API call from you.** It's described here so you can interpret the states you
-see in [payment results](/api-reference/get-payment-result) and understand the guarantees.
+Prava runs the steps below between card entry (step 2) and the payment result (step 3). **None of it
+requires an API call from you.** Use it to interpret the states you see in
+[payment results](/api-reference/get-payment-result).
 
 ### Transactions
 
@@ -76,8 +73,9 @@ A **transaction** represents a single payment attempt within a session. It can b
 | `addCard` | User enrolls a new card and pays in one flow |
 | `savedCard` | User pays with a previously enrolled card |
 
-Each transaction is deduplicated using a deterministic idempotency key derived from the order, flow
-type, and card fingerprint, so retrying the same request cannot cause a double charge.
+Each transaction is deduplicated using a key derived from the order, flow type, and card. Repeating a
+payment attempt in the same session with the same card returns the existing attempt instead of starting
+a new one. A failed attempt does not block a retry.
 
 **Top-level payment-result statuses:**
 
@@ -93,7 +91,7 @@ In a quote-backed result, `transactions[].status` can remain `awaiting_result` w
 status is `processing`, `completed`, or `failed`; the top-level status is the normalized checkout
 outcome.
 
-### Authentication (FIDO / Passkey)
+### Authentication with passkeys
 
 Before a payment can be authorized, the user authenticates via **Passkey** (WebAuthn) on Prava's
 surface: Prava's backend generates a challenge, and the user confirms via biometric (Touch ID,
@@ -107,13 +105,13 @@ registers a mandate with the card network that specifies:
 *   **Merchant**: who can charge the card
 *   **Amount threshold**: maximum per-transaction amount
 *   **Frequency**: `one_time`, or recurring `weekly` / `monthly` / `yearly`
-*   **Effective duration**: how long the mandate remains active (`effective_until_minutes`, default 15)
+*   **Effective duration**: how long the mandate remains active. For a one-time checkout, `effective_until_minutes` (default 15). Standing mandates use the windows in [Mandates](/concepts/mandates).
 
 Each mandate also carries **line items** (product IDs, descriptions, unit prices, quantities) that
 break down the purchase at a product level; the amount threshold and quantity limit apply at the
 **mandate level**, not per line item.
 
-For **standing** mandates — approve once, then charge repeatedly within caps — see
+For **standing** mandates, which are approved once and charged repeatedly within caps, see
 [Mandates](/concepts/mandates).
 
 **Mandate statuses** (surfaced in payment results and status reports):
@@ -136,11 +134,6 @@ and CVV, scoped to the mandate constraints. These are what step 3 hands back for
 *   **Merchant-locked & amount-scoped**: enforced at the network level and by Prava; transactions
     outside the mandate are declined
 *   **Short-lived**: use tokens promptly after they're issued
-
-<Tip>
-  Same credential, different names: the API calls these `token` + `dynamic_cvv`; the Prava Pay CLI
-  prints `Token` + `Cryptogram`. See the [Glossary](/concepts/glossary).
-</Tip>
 
 ## Merchant Network & Shopify App
 

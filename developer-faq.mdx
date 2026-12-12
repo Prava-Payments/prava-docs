@@ -1,7 +1,7 @@
 ---
 title: 'Developer FAQ'
 description: 'Common SDK and REST API integration questions, answered.'
-icon: 'circle-question'
+icon: 'circle-question-mark'
 ---
 
 _Questions about agentic commerce, merchants, or refunds? See the
@@ -25,18 +25,18 @@ see the [Quickstart](/quickstart). No invite or waiting.
 **How long does a session last?** 15 minutes (`expires_at` in the create response). Create sessions
 when the user is ready to pay; once expired, create a new one rather than reusing it.
 
-**The checkout page says "Authentication Failed" out of nowhere.** Check `expires_at` first — a
-session that expires mid-flow can surface as a generic authentication error instead of a
-"Session Expired" screen. If the session is past its 15 minutes, it isn't an auth problem:
-create a fresh session and retry before debugging keys or passkeys.
+**The checkout page says "Authentication Failed" out of nowhere.** Check `expires_at` first. A
+session that expires mid-flow can show a generic authentication error instead of a
+"Session Expired" screen. If the session is past its 15 minutes, create a fresh session and retry
+before debugging keys or passkeys.
 
 **Can I create multiple sessions per user?** Technically yes, but create one per checkout flow and
 complete or [revoke](/api-reference/revoke-session) it before starting another.
 
 **Does the session `currency` have to match the card's country?** No. `currency` is your pricing
-currency and is independent of where the card was issued — a US-issued card can pay an INR-denominated
+currency and is independent of where the card was issued. A US-issued card can pay an INR-denominated
 session, and the network settles the conversion. `country_code_iso2` on the session is the
-**merchant's** location, not the cardholder's. Price in your own currency; no re-denomination needed.
+**merchant's** location, not the cardholder's.
 
 **`payment-result` stays `pending` forever.** The cardholder hasn't completed card entry + passkey
 approval (Touch ID / Face ID) on the Prava surface. Confirm they opened the `iframe_url` (hosted) or that
@@ -48,9 +48,9 @@ approval (Touch ID / Face ID) on the Prava surface. Confirm they opened the `ifr
 response verbatim.
 
 **`Session preview failed: 404`.** The `?session=` value in the iframe URL isn't a valid `session_id`.
-Two causes: (a) you rebuilt the URL and passed the `session_token` (JWT) instead of using `iframe_url`
-verbatim — the identifier in `?session=` must be the `session_id` (`sess_…`); (b) environment mismatch,
-e.g. a **sandbox** session opened on the **prod** collect host (or vice-versa).
+Two causes: (a) you rebuilt the URL with the `session_token` (JWT) instead of using `iframe_url`
+verbatim; `?session=` must be the `session_id` (`sess_…`). (b) Environment mismatch, such as a
+**sandbox** session opened on the **prod** collect host, or the reverse.
 
 **Can I style the card form?** The card fields live inside Prava's PCI-scoped iframe and aren't
 arbitrarily styleable from your page. Position and size the container; the iframe handles the rest.
@@ -61,21 +61,24 @@ security compliance that applies once you handle card data.
 
 ## Tokens & checkout
 
-**Can I reuse a token?** No — payment tokens are single-use, merchant-locked, amount-scoped, and
-short-lived. If a checkout fails, report `DECLINED` and start a new session.
+**Can I reuse a token?** No. Payment tokens are single-use, merchant-locked, amount-scoped, and
+short-lived. If the merchant declines the payment, report `DECLINED` and start a new session. If you
+cannot tell whether the payment went through, read
+[Get Payment Result](/api-reference/get-payment-result) before you report anything or start again.
 
 **What's a `dynamic_cvv`?** The single-use CVV paired with the token (the CLI calls it a
 `Cryptogram`). Terminology map: [Glossary](/concepts/glossary).
 
-**Do I have to call report-status?** Yes, always — `APPROVED` or `DECLINED`. It closes the loop with
+**Do I have to call report-status?** Yes. Report `APPROVED` or `DECLINED`. It closes the loop with
 transaction records and the card network. Unreported checkouts leave the transaction in
 `awaiting_result`.
 
 ## Going further
 
-**Webhooks?** Coming soon: configuration exists today, delivery is rolling out. Poll
-[Get Payment Result](/api-reference/get-payment-result) meanwhile. See
-[Authentication → Webhooks](/authentication#webhooks).
+**Webhooks?** Available once enabled for your environment. Create an endpoint in the dashboard,
+verify the `Prava-Signature` header, and subscribe to the events you need. If webhooks are not
+enabled, poll [Get Payment Result](/api-reference/get-payment-result). See the
+[Webhooks overview](/webhooks/overview).
 
 **Test cards?** Published on [Test Cards](/api-reference/test-cards), together with the test OTP,
 organized by card network. Sandbox only.

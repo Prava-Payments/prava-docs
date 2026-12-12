@@ -1,110 +1,119 @@
 ---
 title: 'Introduction'
-description: 'An overview of the Prava Payments API'
+description: 'Prava lets AI agents pay with a real card, without ever holding it.'
 icon: 'house'
 mode: 'wide'
 ---
 
-![Prava — the payment stack for agentic checkout](/images/brand-banner.png)
+export const LandingCard = ({ href, icon, title, text }) => (
+  <a className="pv-card" href={href}>
+    <span className="pv-card-icon"><Icon icon={icon} size={18} /></span>
+    <span className="pv-card-title">{title}</span>
+    <span className="pv-card-text">{text}</span>
+  </a>
+);
 
-Prava turns a user's permission into a one-time, merchant-scoped card credential, so your agent can check out anywhere without ever touching raw card data. In-chat, in-voice, or any AI-native interface.
+export const LandingRow = ({ href, icon, title, text }) => (
+  <a className="pv-row" href={href}>
+    <span className="pv-row-icon"><Icon icon={icon} size={16} /></span>
+    <span><span className="pv-row-title">{title}</span><span className="pv-row-text">{text}</span></span>
+  </a>
+);
 
-<Card title="Start building" icon="rocket" href="/quickstart" horizontal>
-  Go from zero to a working session in minutes.
-</Card>
+export const LandingDemo = ({ href, video, title, text }) => (
+  <a className="pv-demo" href={href}>
+    <span className="pv-demo-media">
+      <video src={video} autoPlay muted loop playsInline preload="metadata" />
+    </span>
+    <span className="pv-demo-body">
+      <span className="pv-card-title">{title}</span>
+      <span className="pv-card-text">{text}</span>
+    </span>
+  </a>
+);
 
-## What do you want to do?
+<div className="pv-landing">
 
-<CardGroup cols={2}>
-  <Card title="Let an agent pay with my card" icon="terminal" href="/prava-pay/overview">
-    The interface is an AI agent (OpenClaw, Hermes, ChatGPT). Connect Prava Pay via MCP (Model Context Protocol) or the CLI. No card data, no crypto.
-  </Card>
-  <Card title="Add payments to my app" icon="code" href="/choosing-your-integration">
-    You own the interface. Embed the card UI in your page (SDK) or redirect to a Prava-hosted page (API). Pick your integration path.
-  </Card>
-  <Card title="Sell to AI shoppers" icon="cart-shopping" href="/integration/overview">
-    You're a merchant or marketplace. Let agents discover, quote, and check out, with network-level enforcement. See Agentic Commerce.
-  </Card>
-  <Card title="Control what my agent spends" icon="wallet" href="/prava-pay/your-wallet">
-    Your agent pays with your card. See exactly what it can and can't do, and the controls that keep you in charge. No code required.
-  </Card>
-</CardGroup>
+<section className="pv-hero">
+  <div className="pv-hero-inner">
+    <h1 className="pv-hero-title">Prava Documentation</h1>
+    <p className="pv-hero-lede">Prava is the payment stack for agentic checkout. Let an agent pay with a user's own card, take card payments inside your AI app, or sell to AI shoppers, without handling raw card data.</p>
+    <div className="pv-hero-actions">
+      <a className="pv-hero-btn" href="/quickstart">Start building</a>
+      <button type="button" className="pv-hero-btn pv-hero-btn-ghost" data-pv-copy-prompt aria-live="polite"><Icon icon="copy" size={16} /><span className="pv-copy-idle">Copy AI prompt</span><span className="pv-copy-done">Copied</span><span className="pv-copy-failed">Copy failed</span></button>
+      <span hidden data-pv-prompt>{`Help me integrate Prava, the payment stack for agentic checkout, into this project.
 
-<Card title="Try the Interactive Playground" icon="play" href="https://playground.prava.space/">
-  See how Prava works in a live demo. No setup required.
-</Card>
+Read the Prava docs before you write any code:
+- Page index: https://docs.prava.space/llms.txt
+- Full docs in one file: https://docs.prava.space/llms-full.txt
+- If you support MCP, connect the docs server and search it: https://docs.prava.space/mcp
 
-## The core ideas in 60 seconds
+Then work in this order:
+1. Read https://docs.prava.space/choosing-your-integration and pick the path that fits this project. Use Prava MCP or the Prava CLI when an AI agent pays with the user's own card. Use the SDK (embedded card form) or hosted checkout when my app collects the card. Ask me if the choice is unclear.
+2. Follow the quickstart for that path, step by step, against the sandbox (https://sandbox.api.prava.space) with the documented test cards.
+3. Keep the secret key on the server only, never in client-side code or version control, and never handle raw card numbers.
+4. Take every endpoint, field and command from the docs, not from memory. If the docs do not cover something, tell me instead of guessing.`}</span>
+    </div>
+  </div>
+</section>
 
-Think of Prava as a **programmable payment proxy**.
+<section className="pv-section pv-section-first">
+  <h2 className="pv-h2">Get started</h2>
+  <div className="pv-grid-3">
+    <LandingCard href="/quickstart" icon="rocket" title="Quickstart" text="Create a sandbox session and collect a test card in minutes." />
+    <LandingCard href="/mcp/overview" icon="plug" title="Prava MCP server" text="Give any MCP-capable agent payments. No CLI, no SDK, no card data." />
+    <LandingCard href="/ai" icon="sparkles" title="Use with AI tools" text="Feed these docs to your coding agent with llms.txt, skills and the docs MCP." />
+  </div>
+  <p className="pv-hero-alt">Not sure which fits? <a href="/choosing-your-integration">Choose your integration</a>, or see <a href="/concepts/how-it-works">how Prava works</a>.</p>
+</section>
 
-Instead of your AI agent handling raw credit card numbers (which creates massive compliance and security risks), it handles **permissions to spend**: approved by the user with a passkey and exchanged for a one-time, scoped credential.
+<section className="pv-section">
+  <h2 className="pv-h2">Explore by product</h2>
+  <div className="pv-grid-3 pv-explore">
+    <div className="pv-column">
+      <p className="pv-column-label"><span className="pv-dot pv-dot-1" />Agent payments</p>
+      <LandingRow href="/prava-pay/overview" icon="terminal" title="Prava CLI" text="Let an agent pay with the user's own card" />
+      <LandingRow href="/mcp/overview" icon="plug" title="Prava MCP" text="Payments from any MCP agent" />
+      <LandingRow href="/prava-pay/mandates" icon="repeat" title="Mandates" text="Approve once, charge within caps" />
+      <LandingRow href="/prava-pay/shopping" icon="shopping-bag" title="Shopping" text="Search, quote and buy across merchants" />
+    </div>
+    <div className="pv-column">
+      <p className="pv-column-label"><span className="pv-dot pv-dot-2" />Payments in your app</p>
+      <LandingRow href="/sdk/overview" icon="code" title="Prava SDK" text="Embed the secure card form in your page" />
+      <LandingRow href="/sdk/integration-modes" icon="app-window" title="Hosted checkout" text="Redirect to a Prava-hosted page" />
+      <LandingRow href="/api-reference/overview" icon="server" title="Sessions API" text="Create sessions and read payment results" />
+      <LandingRow href="/webhooks/overview" icon="bell" title="Webhooks" text="Get payment and card events on your server" />
+    </div>
+    <div className="pv-column">
+      <p className="pv-column-label"><span className="pv-dot pv-dot-3" />Agentic commerce</p>
+      <LandingRow href="/integration/overview" icon="shopping-cart" title="Overview" text="Discover, quote, check out and pay" />
+      <LandingRow href="/integration/ucp" icon="workflow" title="UCP" text="Checkout at UCP-enabled merchants" />
+      <LandingRow href="/integration/browser-harness" icon="globe" title="Browser harness" text="Checkout at merchants without an API" />
+      <LandingRow href="/integration/faqs" icon="circle-question-mark" title="FAQs" text="Common questions on agentic checkout" />
+    </div>
+  </div>
+</section>
 
-<Steps>
-  <Step title="The agent requests permission">
-    It asks to buy a specific thing: merchant, amount, constraints.
-  </Step>
-  <Step title="The user grants it">
-    The user approves on their device with a **Passkey** (Touch ID / Face ID).
-  </Step>
-  <Step title="Prava exchanges it for a credential">
-    Prava trades that permission with the **card network** for a one-time, merchant-specific credential.
-  </Step>
-  <Step title="The agent checks out">
-    The agent uses that ephemeral credential to complete the checkout at the merchant.
-  </Step>
-</Steps>
+<section className="pv-section">
+  <div className="pv-section-head">
+    <h2 className="pv-h2">See it in action</h2>
+    <a className="pv-link" href="/use-cases">All use cases →</a>
+  </div>
+  <div className="pv-grid-3">
+    <LandingDemo href="/use-cases#an-agent-buys-something-for-you" video="/videos/agent-purchase-shoes-face-id.mp4" title="An agent buys something for you" text="The agent finds the product, the user approves with a passkey, the order is placed." />
+    <LandingDemo href="/use-cases#human-in-the-loop-by-design" video="/videos/over-cap-approval.mp4" title="Human-in-the-loop, by design" text="The agent proposes, the user approves on their own device, Prava executes." />
+    <LandingDemo href="/use-cases#recurring-payments" video="/videos/flight-mandate.mp4" title="Recurring payments" text="The user approves a mandate with Face ID; the agent books within its limit." />
+  </div>
+  <p className="pv-note">Illustrations of example flows.</p>
+</section>
 
-This decouples the *agent's ability to buy* from the *user's sensitive data*.
+<section className="pv-section">
+  <h2 className="pv-h2">Other resources</h2>
+  <div className="pv-grid-3">
+    <LandingCard href="https://playground.prava.space/" icon="play" title="Interactive playground" text="See a payment end to end in a live demo. No setup." />
+    <LandingCard href="/changelog" icon="history" title="Changelog" text="What changed in the API, SDK, CLI and webhooks." />
+    <LandingCard href="/developer-faq" icon="circle-question-mark" title="Developer FAQ" text="Test cards, webhooks, limits and the questions that come up first." />
+  </div>
+</section>
 
-Four terms carry the whole system. A **session** is the workspace for one payment. A **passkey** is
-the user's biometric approval (Touch ID / Face ID). A **mandate** is the resulting permission:
-this merchant, up to this amount, for this long. A **payment token** is the single-use card
-credential issued against it. Deeper reading: [How Prava Works](/concepts/how-it-works) ·
-[Payments](/concepts/payments) · [Glossary](/concepts/glossary).
-
-## What Prava provides
-
-<CardGroup cols={2}>
-  <Card title="Zero PCI scope" icon="shield-check">
-    PCI scope is the security compliance you take on when handling card data. No sensitive card data exposure. Your agent never sees real card numbers.
-  </Card>
-  <Card title="Passkey-approved payments" icon="fingerprint">
-    Users authorize specific purchases via Passkey authentication.
-  </Card>
-  <Card title="Network-level security" icon="lock">
-    Merchant-specific, amount-scoped credentials enforced at the card network level.
-  </Card>
-  <Card title="Agentic commerce" icon="robot">
-    Cards can be enrolled for AI-agent-initiated transactions with network-level enforcement.
-  </Card>
-  <Card title="Universal compatibility" icon="plug">
-    Works with any merchant checkout: Stripe, Braintree, Adyen, or custom PSPs.
-  </Card>
-  <Card title="One SDK" icon="cube">
-    A single SDK for complex payment orchestration.
-  </Card>
-</CardGroup>
-
-## Who benefits
-
-This documentation is for **developers building AI-powered applications** that need to make purchases on behalf of users. For the commerce capabilities behind that (discovery, quoting, and checkout), see [Agentic Commerce](/integration/overview).
-
-- AI shopping/stylist apps (in-chat discovery → buy)
-- Travel and booking agents (flight/hotel reservations)
-- Personal assistant apps (scheduling, recurring purchases)
-- Marketplaces and merchants who want to accept purchases triggered by LLMs or agents
-
-## Start here
-
-<CardGroup cols={3}>
-  <Card title="Choose your integration" icon="signs-post" href="/choosing-your-integration">
-    Three paths, decided in 10 seconds.
-  </Card>
-  <Card title="Quickstart" icon="rocket" href="/quickstart">
-    Go from zero to a working session.
-  </Card>
-  <Card title="How Prava works" icon="diagram-project" href="/concepts/how-it-works">
-    The full flow, end to end.
-  </Card>
-</CardGroup>
+</div>

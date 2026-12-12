@@ -1,13 +1,10 @@
 ---
 title: 'Connect Your Agent'
 description: 'Add the Prava MCP to your client, sign in once, and your agent can pay.'
-icon: 'link'
+icon: 'plug-zap'
 ---
 
-Connecting takes about a minute. You add the server URL to your MCP client, the client opens a
-browser window, and you sign in to approve. No API keys, no manual registration: the server supports
-automatic client registration (OAuth 2.1 dynamic client registration with PKCE), so any standard MCP
-client can connect itself.
+Add the server URL to your MCP client. The client opens a browser window, and you sign in to approve. You need no API keys or manual registration: the server supports OAuth 2.1 dynamic client registration with PKCE, so a standard MCP client registers itself.
 
 ## Add the server
 
@@ -44,11 +41,9 @@ Auth:        OAuth (automatic — the client discovers and registers itself)
 
 Ask your agent to call the `ping` tool to confirm the connection.
 
-<Tip>
-  First time with Prava? You'll also add a card and a delivery address. Your agent can walk you
-  through both: card entry happens on Prava's secure page (via a `payment_url`), and addresses via
-  the `shop_add_address` tool. The agent never sees the card.
-</Tip>
+First time with Prava? You'll also add a card and a delivery address. Your agent can walk you
+through both: card entry happens on Prava's secure page (via a `payment_url`), and addresses via
+the `shop_add_address` tool. The agent never sees the card.
 
 ## Staying connected
 

@@ -1,22 +1,18 @@
 ---
 title: 'Charge a Mandate'
 description: 'Mint single-use card credentials against an active mandate — no passkey.'
-icon: 'bolt'
+icon: 'badge-dollar-sign'
 openapi: '/api-reference/openapi.json POST /v1/mandates/{id}/charge'
 playground: 'interactive'
 ---
 
-Mint fresh single-use card credentials against an active mandate — **no passkey**. Merchant callers receive plaintext `credentials`; agent callers receive an `encrypted_payload` (credentials encrypted to the agent's public key).
+No passkey is required. Merchant callers receive plaintext `credentials`. Agent callers receive an `encrypted_payload`, encrypted to the agent's public key.
 
 `POST /v1/mandates/{id}/charge` · Authenticated with your secret key (merchants) or Ed25519 signature (agents).
 
-Need to **create** a mandate first? Mandate creation is part of the Session APIs — [create a mandate](/api-reference/create-session#mandate-setup) with a `mandate_setup` block on Create Session.
+To create a mandate, send a `mandate_setup` block on [Create Session](/api-reference/create-session#mandate-setup).
 
-<Note>
-  Charging is available to **merchants** (secret key) and **agents** (Ed25519
-  signature). It is deliberately **not** exposed over [MCP](/mcp/tools#mandates).
-  See [Mandates](/concepts/mandates) for the model.
-</Note>
+Charging is not exposed over [MCP](/mcp/tools#mandates). See [Mandates](/concepts/mandates) for the model.
 
 ## Path parameters
 
@@ -25,10 +21,10 @@ Need to **create** a mandate first? Mandate creation is part of the Session APIs
 ## Body
 
 <ParamField body="amount" type="string" required>
-  Charge amount as a decimal string with up to 2 decimals, e.g. `"40.00"`. The per-charge cap is enforced by the card network — an over-cap charge is declined.
+  Charge amount as a decimal string with up to 2 decimals, e.g. `"40.00"`. The card network enforces the per-charge cap and declines an over-cap charge.
 </ParamField>
 <ParamField body="reference" type="string">
-  Idempotency key (max 255). The same mandate id + `reference` returns the original charge (`deduplicated: true`) instead of minting again. Omit it and every call is a distinct charge. A *failed* charge clears its key, so a retry after failure is not deduplicated.
+  Idempotency key (max 255). The same mandate id + `reference` returns the original charge (`deduplicated: true`) instead of minting again. Omit it and every call is a distinct charge. If Prava could not issue credentials for the charge (`status: "failed"` in this response), the key is cleared and a retry with the same `reference` creates a new charge. A charge that issued credentials and was later reported `DECLINED` keeps its key: the same `reference` returns that failed charge, so use a new `reference` to charge again.
 </ParamField>
 <ParamField body="purchase_context" type="object[]">
   Optional per-charge product details (exactly one entry, same shape as the `purchase_context.custom` entries in [Create Session](/api-reference/create-session)). Omit to reuse the mandate's setup context. Currency always comes from the mandate, never the charge.
@@ -44,16 +40,13 @@ Need to **create** a mandate first? Mandate creation is part of the Session APIs
 <ResponseField name="fetchStatus" type="string">`SUCCESS` or `FAILURE`.</ResponseField>
 <ResponseField name="credentials" type="object">Merchant callers: `{ token, dynamicCvv, expiryMonth, expiryYear }`.</ResponseField>
 <ResponseField name="encrypted_payload" type="object">Agent callers: `{ ephemeral_public_key, iv, auth_tag, data }`, decrypted client-side.</ResponseField>
-<ResponseField name="errorCode" type="string">The existing public failure code. Use this field to select your error handler; see the [error catalog](/webhooks/errors).</ResponseField>
+<ResponseField name="errorCode" type="string">Public failure code. Use it to select your error handler; see the [error catalog](/webhooks/errors).</ResponseField>
 <ResponseField name="errorMessage" type="string">Fixed, safe text from the error catalog. Raw provider diagnostics are not returned. Do not parse this message for an upstream reason.</ResponseField>
 <ResponseField name="deduplicated" type="boolean">True when a prior charge with the same `reference` was returned.</ResponseField>
 
 ## Notes
 
-- The mandate must be `active`. Charging a non-active mandate returns `409 MANDATE_NOT_ACTIVE`.
-- An over-cap rejection is a normal outcome: `status: "failed"`, typically `errorCode: "DECLINED"`, with a fixed safe message. The amount cap is enforced at the card-network level; the response does not expose its raw threshold diagnostic.
-- A charge outside a `listed` mandate's merchant returns `403 MANDATE_MERCHANT_NOT_ALLOWED`.
-- After checkout, settle the outcome with [Report a Mandate Charge](/api-reference/mandate-report).
+- An over-cap rejection is a normal outcome: `status: "failed"`, typically `errorCode: "DECLINED"`, with a fixed safe message. The raw threshold is not returned.
 
 ## Error responses
 

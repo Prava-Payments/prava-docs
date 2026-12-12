@@ -6,7 +6,7 @@ icon: 'shield'
 
 ## Guardrails
 
-**Guardrails** are rule-based controls enforced at multiple levels to ensure AI agents cannot exceed their authorized scope. They operate across four enforcement layers:
+Prava enforces guardrails in four layers so AI agents stay within their authorized scope:
 
 ### 0. Owner-Set Account Controls
 
@@ -32,7 +32,15 @@ Every payment intent creates a **mandate**, a spending permission registered at 
 | **Effective duration** | When the mandate expires (`expiresAt`) |
 | **Product scope** | The products in the purchase (via mandate line items) |
 
-The mandate's **amount** is enforced at the card-network level through the tokenized credential (the substitute card number issued for the purchase): a transaction outside the mandate amount is declined. The remaining constraints are applied by Prava.
+Who enforces each constraint:
+
+| Constraint | Who enforces it |
+|---|---|
+| **Merchant** | Prava refuses a standing-mandate charge at a merchant outside a `listed` scope, before any credential is issued. An `any`-scope mandate has no merchant lock. |
+| **Amount** | The card network declines a charge over the approved amount. For quote-backed charges Prava also checks the budget first. |
+| **Frequency** | The card network allows one charge per cycle. For quote-backed charges Prava also refuses a second charge in a cycle. |
+| **Effective duration** | The card network. Prava also marks a mandate expired when you call Get Payment Result or Report Status. |
+| **Product scope** | Fixed by the session for a one-time checkout. Checked by Prava for quote-backed mandates locked to one product variant. Not checked for other standing-mandate charges. |
 
 ### 2. Session-Level Controls
 
@@ -40,11 +48,11 @@ Each session is scoped to:
 
 *   A specific **merchant** and **order**
 *   A **time limit**: sessions expire and cannot be reused
-*   **Idempotency**: duplicate transactions within a session are detected and rejected
+*   **Duplicate attempts**: a repeated payment attempt in the same session with the same card returns the existing attempt instead of starting a new one. If that attempt failed, a retry starts a new attempt.
 
 ### 3. Authentication Controls
 
-*   **Passkey (WebAuthn)**: a biometric or security-key approval on the user's device, required for every intent mutation (register, update, delete). Prevents unauthorized agents from creating mandates.
+*   **Passkey (WebAuthn)**: a biometric or security-key approval on the user's device, required to approve a payment and to set up a mandate. Prevents unauthorized agents from creating mandates. Pausing, resuming or cancelling a mandate does not need a passkey: the owner can do it from the dashboard, and the agent or merchant with its API credentials.
 *   **Device binding**: passkeys are registered per browser, so a passkey on one device cannot be used on another.
 *   **WebAuthn required**: if the user's device does not support WebAuthn (passkeys), transactions cannot be performed. There is no fallback mechanism; this ensures the highest level of authentication security.
 
@@ -54,4 +62,4 @@ Each session is scoped to:
 Owner controls (quota, approval) → User approval (Passkey) → Mandate (amount-scoped) → Session (time-scoped) → one-time credential
 ```
 
-Every layer must pass for a payment to succeed. An AI agent with a valid mandate but an expired session is blocked; a transaction outside the mandate amount is declined. This layered approach ensures no single point of failure.
+Every layer must pass for a payment to succeed. An AI agent with a valid mandate but an expired session is blocked; a transaction outside the mandate amount is declined.

@@ -1,11 +1,12 @@
 ---
 title: "Test your integration"
+icon: "flask-conical"
 description: "Verify your receiver, test event delivery, and check retries and secret rotation in sandbox."
 ---
 
 Use sandbox to test your receiver before you activate production delivery. You can use your existing backend or the [optional receiver examples](/webhooks/receiver-examples).
 
-<Tip>A temporary HTTPS tunnel can forward requests to a local receiver. Keep the tunnel running, and update the endpoint if its public URL changes.</Tip>
+A temporary HTTPS tunnel can forward requests to a local receiver. Keep the tunnel running, and update the endpoint if its public URL changes.
 
 ## What each test proves
 
@@ -30,7 +31,7 @@ Synthetic events have `test: true`. Accept them to validate delivery, but don't 
 
 ## Test automatic retries and replay
 
-The dashboard's **Send test event** goes directly to your receiver. To exercise queued delivery and its automatic retries, activate the verified endpoint and call `POST /v1/webhook-endpoints/{endpointId}/test` with the application's sandbox secret API key:
+To exercise queued delivery and its automatic retries, activate the verified endpoint and call `POST /v1/webhook-endpoints/{endpointId}/test` with the application's sandbox secret API key:
 
 ```json
 {
@@ -66,7 +67,6 @@ Run the supported sandbox payment, full card-enrollment or mandate-setup flow wi
 - Test completion, failure, cancellation and expiry as separate cases.
 - Check that removing a subscription stops new automatic deliveries for that event type.
 - Creating a session alone doesn't necessarily produce an event.
-- Explicit sandbox payment-success simulation produces the payment events described below.
 
 ### Test payment simulation
 
@@ -87,8 +87,7 @@ mandate charge:
 5. Match receiver events with delivery history using the event ID. Group payment
    attempts by `resource.id`, with `session_id`, `order_id` or `mandate_id` for correlation.
 
-These are lifecycle events from the test flow, so they are not marked `test: true`.
-The endpoint's **Send test** action creates synthetic catalog events instead; it
+Unlike these lifecycle events, the endpoint's **Send test** action creates synthetic catalog events; it
 checks delivery without exercising checkout or simulation capture. Before testing,
 refresh pinned event schemas or enum validators for `sandbox_simulated` under
 schema version `2026-10-08`. Earlier missing events are not reconstructed; start
@@ -102,15 +101,11 @@ a fresh flow after the update is deployed.
 4. Delete it using the [Delete Card API](/api-reference/delete-card), supplying your original external user identifier and the Card ID. Check `card.deleted` for the same card with `resource.version: 2`.
 5. Replay a retained event to verify event-ID deduplication. Your receiver must also ignore a late version `1` save after processing version `2` deletion.
 
-These events describe stored-card state, independently of payment or full-enrollment results. Synthetic **Send test** events have `test: true` and do not save or delete a card. Historical card saves are not reconstructed.
-
 ## Test mandate charge card identity
 
 1. Create a mandate using a known saved card, then issue a fresh regular or quote-backed charge.
 2. Check that its payment events share the charge transaction ID and identify the authorized card in `data.card_id`.
 3. Retry the same charge with the same idempotency anchor. It should retain the same transaction. Replaying a captured event preserves its original Card ID.
-
-Missing or ambiguous legacy setup links can still produce `card_id: null`. This update does not rewrite charge transactions or backfill earlier retained events.
 
 ## Advanced: automated sandbox receiver
 
@@ -127,5 +122,4 @@ Setting both enables authenticated `/e2e/config` configuration and restricts rec
 - Keep the control key separate from application API keys and webhook signing secrets.
 - Keep proxy request bodies and authorization headers out of logs, and use private durable storage.
 - The test runner can configure temporary signing secrets, exercise test events and retries, then delete its test endpoint and clear the receiver configuration.
-- Leave these options unset on ordinary customer receivers.
 </Accordion>

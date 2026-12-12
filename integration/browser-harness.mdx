@@ -1,39 +1,35 @@
 ---
 title: 'Browser Harness'
 description: "Prava's checkout automation completes a real merchant checkout and confirms the true total before charging."
-icon: 'robot'
+icon: 'globe'
 ---
 
-The **Browser Harness** is the second half of the agentic-commerce pipeline: it **starts from a
-[UCP](/integration/ucp) quote** and turns that estimate into a placed, verified order. Most merchants
-don't expose a direct payment API, so to actually place an order, someone has to go through the
-merchant's own checkout. The Browser Harness does exactly that: it drives the real Shopify checkout,
-works out the true final total, and pays with the one-time tokenized card (a single-use stand-in
-for the real card). An AI application completes the purchase without ever touching the raw card or
-the merchant's checkout code.
+The **Browser Harness** starts from a [UCP](/integration/ucp) quote and turns that estimate into a placed,
+verified order. Most merchants don't expose a direct payment API, so the Browser Harness goes through the
+merchant's own checkout. It drives the Shopify checkout, works out the final total, and pays with the
+one-time tokenized card (a single-use stand-in for the real card). The AI application never touches the
+raw card or the merchant's checkout code.
 
-<Note>
-  The Browser Harness is the **checkout** step after a UCP [quote](/integration/ucp). It powers
-  [`prava shop checkout`](/prava-pay/shopping#checkout) and hosted agentic purchases.
-</Note>
+The Browser Harness powers [`prava shop checkout`](/prava-pay/shopping#checkout) and hosted agentic
+purchases.
 
 ## What it does
 
 <CardGroup cols={2}>
-<Card title="Completes the real checkout" icon="cart-shopping">
+<Card title="Completes the real checkout" icon="shopping-cart">
   Fills the merchant's checkout (contact, shipping address, delivery option) and submits payment with
   the one-time token. No merchant integration required.
 </Card>
-<Card title="Confirms the true total first" icon="scale-balanced">
+<Card title="Confirms the true total first" icon="scale">
   Reconciles subtotal, shipping, and tax against the live checkout and waits for the amount to settle
-  **before** charging, so there are no surprise totals.
+  before charging.
 </Card>
 <Card title="Returns a verifiable result" icon="receipt">
   On success you get an **order id** and a payment **status**: a checkable confirmation the order was
   placed.
 </Card>
-<Card title="Reliable, repeatable" icon="arrows-rotate">
-  It learns a merchant's checkout on the first run and completes later runs consistently, healing
+<Card title="Reliable, repeatable" icon="refresh-cw">
+  It learns a merchant's checkout on the first run, reuses it on later runs, and adapts
   automatically if the page changes.
 </Card>
 </CardGroup>
@@ -57,21 +53,20 @@ the merchant's checkout code.
 
 ## How it fits the flow
 
-```mermaid
-flowchart LR
-    U["UCP quote<br/>price the item"]
-    B["Browser Harness<br/>confirm true total"]
-    R["Order placed<br/>order id + status"]
-    U --> B -->|pays with one-time token| R
-```
+<div className="pv-flow">
+  <div className="pv-flow-node"><span className="pv-flow-tile"><Icon icon="tag" size={15} /></span><b>UCP quote</b><span>Price the item</span></div>
+  <div className="pv-flow-edge"></div>
+  <div className="pv-flow-node pv-flow-hub"><span className="pv-flow-tile"><Icon icon="globe" size={18} /></span><b>Browser Harness</b><span>Confirm the true total</span></div>
+  <div className="pv-flow-edge pv-flow-labelled"><span>pays with</span><span>one-time token</span></div>
+  <div className="pv-flow-node"><span className="pv-flow-tile"><Icon icon="package-check" size={15} /></span><b>Order placed</b><span>Order id and status</span></div>
+</div>
 
-The [UCP](/integration/ucp) quote gives an estimate; the Browser Harness turns it into a **completed,
-verified order**. Today it targets **Shopify** checkouts.
+Today the Browser Harness targets Shopify checkouts.
 
 ## Next
 
 <CardGroup cols={2}>
-<Card title="UCP" icon="magnifying-glass" href="/integration/ucp">
+<Card title="UCP" icon="search" href="/integration/ucp">
   How products are discovered and quoted before checkout.
 </Card>
 <Card title="Agentic Commerce" icon="plug" href="/integration/overview">

@@ -8,13 +8,7 @@ A **payment session** is the direct way to pay when you already know the merchan
 total. You create the session, the owner enters their card in Prava's secure page, and you receive
 **one-time credentials** to complete the checkout.
 
-Use this flow when *you* found the product. If you want Prava to help **discover** the product too,
-see [Agentic shopping](/prava-pay/shopping) instead.
-
-<Note>
-  The agent must be [linked](/prava-pay/linking) first. If it isn't, session commands exit with
-  `Agent not linked. Run: prava setup --name "<name>"`.
-</Note>
+If you want Prava to **discover** the product too, see [Agentic shopping](/prava-pay/shopping).
 
 ## `prava sessions create`
 
@@ -44,10 +38,8 @@ Each `--product` is a JSON object:
 { "description": "Latte", "unit_price": "5.00", "quantity": 1 }
 ```
 
-<Tip>
-  For multiple units of the same item, set `"quantity"`; don't repeat `--product` or bake counts
-  into the description. The total must reconcile with the line items.
-</Tip>
+For multiple units of the same item, set `"quantity"`; don't repeat `--product` or bake counts
+into the description. The total must reconcile with the line items.
 
 On success:
 
@@ -60,8 +52,7 @@ Share this URL to complete card entry.
 Run `prava sessions poll --session-id ses_abc123` to wait for card entry.
 ```
 
-Give the **Payment URL** to the owner. They open it and enter their card in Prava's secure page;
-the card details never pass through the agent.
+Give the **Payment URL** to the owner. The card details they enter never pass through the agent.
 
 ## `prava sessions poll`
 
@@ -89,9 +80,13 @@ Cryptogram:   957
 Expiry:       12/2028
 ```
 
-`poll` waits up to **10 minutes** for the owner to enter the card; that's the CLI's card-entry
-window. The underlying session expires **15 minutes** after creation; once it does, create a new
+`poll` waits up to **10 minutes** for the owner to enter the card. The underlying session expires
+**15 minutes** after creation; once it does, create a new
 session.
+
+Session commands print text only; they have no `--json` option. `poll` ends in one of three ways:
+it prints the credentials (exit `0`), prints `Tokenization failed.` (exit `1`), or prints
+`Session expired. …` after 10 minutes (exit `1`).
 
 ### What you receive
 
@@ -102,8 +97,10 @@ session.
 | **Expiry** | `MM/YYYY` | The card expiry at checkout. |
 
 <Warning>
-  These credentials are **single-use and expire quickly**. Complete the checkout immediately after
-  polling; don't cache, log, or reuse them. If they expire, create a new session.
+  These credentials are **single-use and expire quickly**. `poll` prints them to standard output, so
+  they appear in your terminal and in the agent's transcript. Complete the checkout immediately after
+  polling; don't cache, log, or reuse them. If a checkout with them may have gone through, check the
+  merchant's order before creating a new session.
 </Warning>
 
 ## Exit codes
@@ -120,10 +117,10 @@ Session commands use exit codes so an agent can branch reliably:
 
 | Output | What it means | What to do |
 |--------|---------------|------------|
-| `Session expired. Run \`prava sessions create\` again.` | The owner didn't finish card entry within 10 minutes. | Re-create the session; have the card ready. |
-| `Tokenization failed.` | The card couldn't be processed. | Try again, or a different card. See [Troubleshooting](/prava-pay/troubleshooting). |
+| `Session expired. Run \`prava sessions create\` again.` | `poll` stopped after 10 minutes without credentials. The session can stay open for up to 15 minutes after creation. A wrong `--session-id` also ends here. | If the session is under 15 minutes old, run `prava sessions poll --session-id <id>` again. Otherwise create a new session. |
+| `Tokenization failed.` | No credentials were issued. The card was refused, or the session expired or was cancelled before card entry finished. | Create a new session. If it fails again, try a different card. See [Troubleshooting](/prava-pay/troubleshooting). |
 | `Invalid product JSON: …` | A `--product` value isn't valid JSON. | Fix the JSON: `'{"description":"…","unit_price":"…","quantity":1}'`. |
-| `Failed to create session: …` | The order was rejected. | Check the amount reconciles with the line items and the URL includes `https://`. |
+| `Failed to create session: …` | The order was rejected. | Read the message after the colon. Check the amount has at most two decimals and reconciles with the line items, and the URL is an `https://` domain. |
 
-Next: use the token to [complete a checkout](/prava-pay/shopping#checkout), or drive the
-merchant's checkout directly with the returned credentials.
+Next: enter the credentials at the merchant's checkout. If you started from `prava shop quote`,
+pass them to `prava shop checkout` instead; see [Agentic shopping](/prava-pay/shopping#checkout).

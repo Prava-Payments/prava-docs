@@ -1,18 +1,16 @@
 ---
 title: 'Report Status'
 description: 'Report payment execution outcome back to Prava'
-icon: 'flag'
+icon: 'clipboard-check'
 openapi: '/api-reference/openapi.json POST /v1/sessions/{sessionId}/report-status'
 playground: 'interactive'
 ---
 
-Report the payment execution outcome back to Prava. Always report after you attempt the charge with the credentials — it updates transaction records and relays the outcome to the card network.
+Report the outcome after you attempt the charge with the credentials. This updates transaction records and relays the outcome to the card network.
 
 `POST /v1/sessions/{sessionId}/report-status` · Authenticated with your secret key.
 
-<Note>
-  **Always report status** after checkout execution. Report `DECLINED` if a payment token was used but checkout failed.
-</Note>
+Report `DECLINED` if a payment token was used but checkout failed.
 
 ## Path parameters
 
@@ -46,7 +44,6 @@ Report the payment execution outcome back to Prava. Always report after you atte
 ## Notes
 
 - A mandate is the spending permission created when the cardholder approved the payment. Reporting a **one-time** mandate charge as `APPROVED` consumes the mandate (it can't be reused); a **recurring** mandate stays `active` for future charges. See [Mandates](/concepts/mandates).
-- `product_statuses` is optional and informational; the overall mandate status follows `txn_status`.
 
 ## Error responses
 

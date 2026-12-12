@@ -4,9 +4,8 @@ description: 'Connect an agent to a Prava account with a one-time, owner-approve
 icon: 'link'
 ---
 
-Before an agent can pay, its owner has to **link and approve** it. Linking establishes a secure
-identity for the agent on this machine, and approval happens in the owner's browser, so nothing can
-spend money without a human explicitly allowing it.
+Before an agent can pay, its owner has to **link and approve** it. Linking creates an identity for
+the agent on this machine; approval happens in the owner's browser.
 
 ## The linking lifecycle
 
@@ -45,10 +44,8 @@ Link expires in 15 minutes.
 Run `prava setup poll` to wait for approval.
 ```
 
-<Tip>
-  Give the agent a **specific** name and platform (`"Claude Code"`, `claude-code`) rather than a
-  generic `"My Agent"`. The owner sees this when deciding whether to approve.
-</Tip>
+Give the agent a **specific** name and platform (`"Claude Code"`, `claude-code`) rather than a
+generic `"My Agent"`. The owner sees this when deciding whether to approve.
 
 <Accordion title="Supported platform identifiers">
 Use the identifier that matches the agent's runtime. If none fits, use `custom`.
@@ -64,7 +61,7 @@ Use the identifier that matches the agent's runtime. If none fits, use `custom`.
 ## Approve in the browser
 
 The owner opens the printed URL, signs in at [pay.prava.space](https://pay.prava.space), and clicks
-**Approve**. The link is valid for **15 minutes**. If it lapses, run `prava setup` again.
+**Approve**. If the 15-minute link lapses, run `prava setup` again.
 
 ## `prava setup poll`
 
@@ -140,14 +137,12 @@ directory and is what proves requests come from *this* approved agent.
 - Keep the identity private: anyone who can read it can act as this agent (within the owner's
   guardrails).
 
-<Note>
-  Prefer a non-default location for the identity file? Set `PRAVA_STATE_DIR` to a directory you
-  control before running `prava setup`.
-</Note>
+Prefer a non-default location for the identity file? Set `PRAVA_STATE_DIR` to a directory you
+control before running `prava setup`.
 
 ## Owner controls
 
-Approval isn't the end of the owner's control. From the Prava dashboard, an owner can **revoke** any
-agent (after which its requests stop working immediately) or suspend their whole account. Spending
+From the Prava dashboard, an owner can **revoke** any agent, which stops its requests immediately,
+or suspend their whole account. Spending
 limits and saved addresses are configured there too, and Prava enforces them on every purchase. See
 [Guardrails](/concepts/guardrails).
