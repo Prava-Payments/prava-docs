@@ -252,20 +252,24 @@ each transaction as `transactions[].card_id`.
 | 400 | `VAL_2001` | Validation error (missing/invalid fields; `user_id`/`user_email` missing on a merchant session; `quote: true` without a `quote_id`; `custom` missing when `quote` is not true). `details` names the fields. |
 | 400 | `CARD_NOT_FOUND` | Pre-selected `card_id` does not exist for this customer + merchant |
 | 400 | `CARD_INACTIVE` | Pre-selected card is not active |
-| 400 | `PAYMENT_PROVIDER_UNSUPPORTED` | The pre-selected card's network isn't supported for this session |
+| 400 | `PAYMENT_PROVIDER_UNSUPPORTED` | The `vault_ref_id` card's network isn't supported for this session |
 | 400 | `MANDATE_RECURRING_MUST_BE_SCOPED` | Recurring frequency sent with `merchant_scope: "any"` |
 | 400 | `SANDBOX_SIMULATION_NOT_ALLOWED` | Simulation requested outside sandbox, for a custom checkout, or for mandate setup |
 | 401 | `AUTH_1001` | Invalid API key |
 | 401 | `AUTH_1002` | Missing or invalid Authorization header |
 | 409 | `QUOTE_SESSION_MISMATCH` | Session amount or currency differs from the quote's final total |
-| 409 | `MASTERCARD_PAYMENT_CONTEXT_INCOMPLETE` | The pre-selected card is a Mastercard and the session lacks details Mastercard needs, such as `billing_address` |
-| 409 | `MASTERCARD_MANDATE_UNSUPPORTED` | The pre-selected card is a Mastercard and the session sets up a mandate. Mandates are Visa only for now |
+| 409 | `MASTERCARD_PAYMENT_CONTEXT_INCOMPLETE` | The `vault_ref_id` card is a Mastercard and the session lacks details Mastercard needs, such as `billing_address` |
+| 409 | `MASTERCARD_MANDATE_UNSUPPORTED` | The `vault_ref_id` card is a Mastercard and the session sets up a mandate. Mandates are Visa only for now |
 | 410 | `QUOTE_EXPIRED` | The quote expired before session creation |
 | 429 | `TRIES_EXHAUSTED` | Sandbox test-transaction limit reached for this merchant |
 | 500 | `MERCHANT_LOOKUP_ERROR` | Failed to load the merchant account for the key |
 | 500 | `CONFIG_ERROR` | Server-side configuration issue |
-| 503 | `MASTERCARD_AUTHENTICATION_UNAVAILABLE` | The pre-selected card is a Mastercard and Mastercard is unavailable for this session. Retry later or use another card |
-| 503 | `CARD_NETWORK_LOOKUP_UNAVAILABLE` | The pre-selected card's network could not be determined. Retry |
+| 503 | `MASTERCARD_AUTHENTICATION_UNAVAILABLE` | The `vault_ref_id` card is a Mastercard and Mastercard is unavailable for this session. Retry later or use another card |
+| 503 | `CARD_NETWORK_LOOKUP_UNAVAILABLE` | The `vault_ref_id` card's network could not be determined. Retry |
+
+The Mastercard and card-network errors above are checked at creation only for `card.vault_ref_id`.
+A saved Mastercard pre-selected with `card.card_id` is checked in the checkout instead: if
+Mastercard can't be used for the payment, the checkout shows the card as unavailable.
 
 <RequestExample>
 ```bash cURL

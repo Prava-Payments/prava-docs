@@ -284,9 +284,12 @@ window.location.href = session.iframe_url;
 | 400 | `VAL_2001` | Missing, incompatible, unknown, or invalid request field | Correct the request using the mode rules above |
 | 400 | `ENROLL_USER_EMAIL_REQUIRED` | No email was supplied or previously stored for this `user_id` | Supply `user_email` |
 | 400 | `BIN_COUNTRY_NOT_ALLOWED` / `BIN_ISSUER_NOT_ALLOWED` | Card is not eligible for provisioning | Ask the cardholder for another eligible card |
+| 400 | `PAYMENT_PROVIDER_UNSUPPORTED` | The card's network isn't supported | Use a Visa or Mastercard card |
 | 401 | `AUTH_1001` / `AUTH_1002` | Missing or invalid secret key | Use the correct environment's secret key |
 | 429 | Rate limited | Too many enrollment requests | Back off before retrying |
 | 500 | `MERCHANT_LOOKUP_ERROR` / `CONFIG_ERROR` | Merchant configuration could not be resolved | Contact support with the `X-Response-ID` |
+| 503 | `MASTERCARD_AUTHENTICATION_UNAVAILABLE` | The card is a Mastercard and Mastercard is unavailable for your application | Retry later or use another card |
+| 503 | `CARD_NETWORK_LOOKUP_UNAVAILABLE` | The card's network could not be determined | Retry |
 
 Full-enrollment failures that occur after the session is created are returned through the status
 resource, not by changing this create response.

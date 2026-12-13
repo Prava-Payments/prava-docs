@@ -42,11 +42,11 @@ These can occur on **any** endpoint:
 | 500 | `CONFIG_ERROR` | Merchant account is missing payment configuration | Contact support; this is an account-setup issue, not a request problem |
 | 400 | `CARD_NOT_FOUND` | A pre-selected card doesn't exist | Verify via [List Cards](/api-reference/list-cards) |
 | 400 | `CARD_INACTIVE` | A pre-selected card is not active | Choose an active card |
-| 400 | `PAYMENT_PROVIDER_UNSUPPORTED` | The pre-selected card's network isn't supported for this session | Use a Visa or Mastercard card |
-| 409 | `MASTERCARD_PAYMENT_CONTEXT_INCOMPLETE` | A pre-selected Mastercard, and the session lacks details Mastercard needs | Create a new session with `billing_address` |
-| 409 | `MASTERCARD_MANDATE_UNSUPPORTED` | A pre-selected Mastercard for mandate setup | Mandates are Visa only for now; use a Visa card |
-| 503 | `MASTERCARD_AUTHENTICATION_UNAVAILABLE` | A pre-selected Mastercard, and Mastercard is unavailable for this session | Retry later or use another card |
-| 503 | `CARD_NETWORK_LOOKUP_UNAVAILABLE` | The pre-selected card's network could not be determined | Retry |
+| 400 | `PAYMENT_PROVIDER_UNSUPPORTED` | The `vault_ref_id` card's network isn't supported for this session | Use a Visa or Mastercard card |
+| 409 | `MASTERCARD_PAYMENT_CONTEXT_INCOMPLETE` | The `vault_ref_id` card is a Mastercard, and the session lacks details Mastercard needs | Create a new session with `billing_address` |
+| 409 | `MASTERCARD_MANDATE_UNSUPPORTED` | The `vault_ref_id` card is a Mastercard, for mandate setup | Mandates are Visa only for now; use a Visa card |
+| 503 | `MASTERCARD_AUTHENTICATION_UNAVAILABLE` | The `vault_ref_id` card is a Mastercard, and Mastercard is unavailable for this session | Retry later or use another card |
+| 503 | `CARD_NETWORK_LOOKUP_UNAVAILABLE` | The `vault_ref_id` card's network could not be determined | Retry |
 | 500 | `SESSION_CREATE_ERROR` | Internal failure creating the session | Retry; then support |
 
 ## Payment Result — `GET /v1/sessions/{sessionId}/payment-result`
@@ -78,6 +78,10 @@ Mastercard failures can also carry `reason`, `retryable` and `remediation`; see
 | 200 | `MASTERCARD_ISSUER_DECLINED` | The card issuer declined the payment credential. | Follow the message |
 | 200 | `MASTERCARD_CARD_UNAVAILABLE` | This card can't be used for this payment. | Follow the message |
 | 200 | `MASTERCARD_ISSUER_UNAVAILABLE` | The card issuer didn't respond; no payment credential was created. | Follow the message |
+| 200 | `PAYMENT_ABANDONED` | The customer left card verification before it finished. Ask them to retry or use another card. | Ask the cardholder to retry or use another card |
+| 200 | `CARD_VERIFICATION_FAILED` | Your bank couldn't verify this card. Check the card number, expiry date and CVV, then try again. | Ask the cardholder to check the card details |
+| 200 | `ORDER_NOT_PAYABLE` | This payment can't continue. Please return to the application and start again. | Create a new session |
+| 200 | `CARD_NOT_USABLE_FOR_ORDER` | This card can't be used for this payment. Please choose another card. | Use another card |
 | 200 | `SESSION_EXPIRED` | The session expired before a payment succeeded | Create a new session if the shopper still wants to pay |
 | 200 | `SESSION_CANCELLED` | The session was cancelled before a payment succeeded | Create a new session if the shopper still wants to pay |
 | 404 | `NOT_FOUND` | Session not found, or it belongs to another merchant | Verify the session ID and which key created it |

@@ -2125,6 +2125,8 @@
           "status",
           "outcome",
           "card_id",
+          "card_brand",
+          "card_last4",
           "passkey",
           "consent_status",
           "error"
@@ -2812,7 +2814,7 @@
                 "type": "string",
                 "format": "uri",
                 "pattern": "^https://",
-                "description": "Merchant website URL. Must use https - the URL is forwarded to Visa."
+                "description": "Merchant website URL. Must use https - the URL is forwarded to the card network."
               },
               "country_code_iso2": {
                 "type": "string",
