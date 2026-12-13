@@ -47,10 +47,10 @@ prava.collectPAN(options: CollectPANOptions): Promise<CollectPANResult>
     </ParamField>
 
     <ParamField path="onEnrollmentComplete" type="(payload: CardEnrollmentCompletePayload) => void">
-      Called only for an enrollment-only session after the card and passkey are ready. The payload
-      contains `session_id`, `card_id`, `status: "completed"`,
-      `outcome: "fully_enrolled"`, `passkey: "registered" | "existing"`, and
-      `callback_url`.
+      Called only for an enrollment-only session after the card is saved and set up. The payload
+      contains `session_id`, `card_id`, `card_brand`, `card_last4`, `status: "completed"`,
+      `outcome` (`fully_enrolled`, `card_verified` or `card_already_saved`),
+      `passkey: "registered" | "existing" | null`, and `callback_url`.
     </ParamField>
 
     <ParamField path="onEnrollmentCancelled" type="(payload: { session_id: string; card_id: string | null }) => void">

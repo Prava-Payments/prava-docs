@@ -39,12 +39,21 @@ expiry.
 </ResponseField>
 
 <ResponseField name="outcome" type="string">
-  Durable work completed: `not_started`, `card_provisioned`, or `fully_enrolled`.
+  Durable work completed: `not_started`, `card_provisioned`, `fully_enrolled`, `card_verified`,
+  or `card_already_saved`. The last three mean success; see the table below.
 </ResponseField>
 
 <ResponseField name="card_id" type="string | null">
   Merchant-scoped card identifier. It becomes non-null after card provisioning succeeds, even if
   later passkey work is incomplete or fails.
+</ResponseField>
+
+<ResponseField name="card_brand" type="string | null">
+  The saved card's network, `visa` or `mastercard`. `null` until `card_id` is set.
+</ResponseField>
+
+<ResponseField name="card_last4" type="string | null">
+  The saved card's last four digits. `null` until `card_id` is set.
 </ResponseField>
 
 <ResponseField name="passkey" type="string | null">
@@ -70,13 +79,15 @@ expiry.
 | `requires_action` | `card_provisioned` | The card is saved; passkey work still needs user action | Keep the same iframe and card |
 | `processing` | `not_started` or `card_provisioned` | Prava or the card network is processing | Continue polling |
 | `completed` | `fully_enrolled` | Card enrollment and passkey readiness are complete | Stop polling and store `card_id` |
+| `completed` | `card_verified` | Mastercard verified the cardholder and saved the card; no passkey was created in this flow | Stop polling and store `card_id` |
+| `completed` | `card_already_saved` | The card was already saved and set up; nothing new was needed | Stop polling and store `card_id` |
 | `failed` | `not_started` or `card_provisioned` | A non-recoverable step failed | Stop polling; inspect how much completed |
 | `cancelled` | `not_started` or `card_provisioned` | The cardholder cancelled | Stop polling |
 | `expired` | `not_started` or `card_provisioned` | The session expired before completion | Stop polling and create a new session if the user wants to continue |
 
-Enrollment success is exactly `status: "completed"` together with
-`outcome: "fully_enrolled"`. Do not infer full enrollment from a non-null `card_id`:
-`card_id` proves only that card provisioning completed.
+Enrollment success is `status: "completed"` with `outcome` `fully_enrolled`, `card_verified`, or
+`card_already_saved`. Do not infer success from a non-null `card_id`: `card_id` proves only that
+card provisioning completed.
 
 ## Retry behavior
 
@@ -130,6 +141,8 @@ const enrollment = await response.json();
   "status": "requires_action",
   "outcome": "not_started",
   "card_id": null,
+  "card_brand": null,
+  "card_last4": null,
   "passkey": null,
   "consent_status": "not_provided",
   "error": null
@@ -142,6 +155,8 @@ const enrollment = await response.json();
   "status": "requires_action",
   "outcome": "card_provisioned",
   "card_id": "card_123",
+  "card_brand": "visa",
+  "card_last4": "2520",
   "passkey": null,
   "consent_status": "provided",
   "error": {
@@ -158,6 +173,8 @@ const enrollment = await response.json();
   "status": "completed",
   "outcome": "fully_enrolled",
   "card_id": "card_123",
+  "card_brand": "visa",
+  "card_last4": "2520",
   "passkey": "registered",
   "consent_status": "provided",
   "error": null
@@ -170,7 +187,23 @@ const enrollment = await response.json();
   "status": "completed",
   "outcome": "fully_enrolled",
   "card_id": "card_456",
+  "card_brand": "visa",
+  "card_last4": "2520",
   "passkey": "existing",
+  "consent_status": "not_provided",
+  "error": null
+}
+```
+
+```json 200 Completed · Mastercard verified
+{
+  "session_id": "ses_654",
+  "status": "completed",
+  "outcome": "card_verified",
+  "card_id": "card_654",
+  "card_brand": "mastercard",
+  "card_last4": "5081",
+  "passkey": null,
   "consent_status": "not_provided",
   "error": null
 }
@@ -182,6 +215,8 @@ const enrollment = await response.json();
   "status": "failed",
   "outcome": "not_started",
   "card_id": null,
+  "card_brand": null,
+  "card_last4": null,
   "passkey": null,
   "consent_status": "not_provided",
   "error": {

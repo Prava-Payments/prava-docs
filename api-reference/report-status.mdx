@@ -39,11 +39,12 @@ Report `DECLINED` if a payment token was used but checkout failed.
 <ResponseField name="status" type="string">Always `"confirmed"`.</ResponseField>
 <ResponseField name="txn_ref_id" type="string" />
 <ResponseField name="txn_status" type="string">`APPROVED` or `DECLINED`.</ResponseField>
-<ResponseField name="visa_confirmation" type="string">`SUCCESS` or `FAILURE`.</ResponseField>
+<ResponseField name="visa_confirmation" type="string">`SUCCESS` or `FAILURE`. Visa credentials only; omitted for Mastercard.</ResponseField>
 
 ## Notes
 
 - A mandate is the spending permission created when the cardholder approved the payment. Reporting a **one-time** mandate charge as `APPROVED` consumes the mandate (it can't be reused); a **recurring** mandate stays `active` for future charges. See [Mandates](/concepts/mandates).
+- The request is the same for Visa and Mastercard credentials. For Mastercard, the response has no `visa_confirmation`, and `MANDATE_EXPIRED` and `VISA_CONFIRMATION_FAILED` do not apply.
 
 ## Error responses
 
@@ -54,6 +55,7 @@ Report `DECLINED` if a payment token was used but checkout failed.
 | 404 | `NOT_FOUND` | Session / order / transaction reference not found | Verify the session ID and `txn_ref_id` |
 | 400 | `INVALID_STATE` | No transaction awaiting payment result | May already be reported, or not yet ready |
 | 400 | `MANDATE_EXPIRED` | Mandate has expired | Register a new intent |
+| 409 | `INVALID_STATE` | Mastercard only: the report conflicts with the transaction's current state, for example `APPROVED` after it was reported `DECLINED` | Read [Get Payment Result](/api-reference/get-payment-result) for the current state |
 | 400 | `PRODUCT_NOT_FOUND` | Product not found by the given ID | Verify `product_id` or `product_ref_id` |
 | 502 | `VISA_CONFIRMATION_FAILED` | Card network confirmation failed | Retry or contact support |
 | 500 | `REPORT_STATUS_ERROR` | Internal error | Contact support with the `X-Response-ID` header |
@@ -101,6 +103,10 @@ const resp = await fetch("https://sandbox.api.prava.space/v1/sessions/ses_123/re
 <ResponseExample>
 ```json 200 Success
 { "status": "confirmed", "txn_ref_id": "tli_1", "txn_status": "APPROVED", "visa_confirmation": "SUCCESS" }
+```
+
+```json 200 Success · Mastercard
+{ "status": "confirmed", "txn_ref_id": "tli_1", "txn_status": "APPROVED" }
 ```
 
 ```json 400 Invalid State

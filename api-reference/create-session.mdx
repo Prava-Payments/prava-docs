@@ -79,13 +79,13 @@ each transaction as `transactions[].card_id`.
         <ParamField body="merchant_details" type="object" required>
           The **destination merchant** — the business the cardholder is buying from, **not your
           application**. The `name` renders as the header on the checkout page and is forwarded to
-          Visa as the merchant of record for the token.
+          the card network as the merchant of record for the token.
           <Expandable title="merchant_details properties">
             <ParamField body="name" type="string" required>
-              Merchant display name. Sanitized to a Visa-safe character set (e.g. `H&M` → `HM`); must contain at least one usable character.
+              Merchant display name. Sanitized to a card-network-safe character set (e.g. `H&M` → `HM`); must contain at least one usable character.
             </ParamField>
             <ParamField body="url" type="string" required>
-              Merchant website URL. **Must use `https`** — the URL is forwarded to Visa.
+              Merchant website URL. **Must use `https`** — the URL is forwarded to the card network.
             </ParamField>
             <ParamField body="country_code_iso2" type="string" required>
               Merchant country — 2 uppercase ISO 3166-1 letters, e.g. `"US"`.
@@ -145,6 +145,38 @@ each transaction as `transactions[].card_id`.
   </Expandable>
 </ParamField>
 
+<ParamField body="billing_address" type="object">
+  The cardholder's billing address. **Required to accept Mastercard.** Without it the checkout
+  accepts Visa cards only. Visa payments do not use it.
+
+  For a session [from a quote](#body), you can leave it out: Prava uses the address the shopper
+  gave on the quote. A billing address with an unknown field or an empty value is not used; the
+  session is still created and the response carries a [warning](#response).
+  <Expandable title="billing_address properties">
+    <ParamField body="line1" type="string" required>
+      First address line, max 75 characters.
+    </ParamField>
+    <ParamField body="line2" type="string">
+      Second address line, max 75 characters.
+    </ParamField>
+    <ParamField body="city" type="string">
+      City, max 50 characters.
+    </ParamField>
+    <ParamField body="state" type="string">
+      State or region, max 30 characters.
+    </ParamField>
+    <ParamField body="postal_code" type="string" required>
+      Postal code, max 16 characters.
+    </ParamField>
+    <ParamField body="country_code" type="string" required>
+      Country — 2 uppercase ISO 3166-1 letters, e.g. `"US"`.
+    </ParamField>
+    <ParamField body="name" type="string">
+      Cardholder name, max 255 characters.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
 <ParamField body="mandate_setup" type="object">
   Turns the session into mandate setup (authorize-only). See the Mandate setup tab above.
   <Expandable title="mandate_setup properties">
@@ -198,6 +230,16 @@ each transaction as `transactions[].card_id`.
 <ResponseField name="iframe_url" type="string">Secure card-collection (or, for mandate setup, passkey-approval) surface.</ResponseField>
 <ResponseField name="order_id" type="string">Internal order identifier.</ResponseField>
 <ResponseField name="expires_at" type="string">ISO 8601 timestamp when the session expires.</ResponseField>
+<ResponseField name="warnings" type="object[]">
+  Present only when Mastercard is available to your application but can't be used for this
+  payment. The session still works and the
+  checkout accepts Visa cards only. Omitted otherwise, and never returned for mandate setup.
+  <Expandable title="warnings[] properties">
+    <ResponseField name="code" type="string">`MASTERCARD_UNAVAILABLE`.</ResponseField>
+    <ResponseField name="message" type="string">What happened, for example "Mastercard can't be used for this payment until the missing fields are sent. The checkout accepts Visa only."</ResponseField>
+    <ResponseField name="missing" type="string[]">The request fields to send in a new session to accept Mastercard, for example `["billing_address"]`. Empty when there is nothing for you to fix.</ResponseField>
+  </Expandable>
+</ResponseField>
 
 ## Notes
 
@@ -210,15 +252,20 @@ each transaction as `transactions[].card_id`.
 | 400 | `VAL_2001` | Validation error (missing/invalid fields; `user_id`/`user_email` missing on a merchant session; `quote: true` without a `quote_id`; `custom` missing when `quote` is not true). `details` names the fields. |
 | 400 | `CARD_NOT_FOUND` | Pre-selected `card_id` does not exist for this customer + merchant |
 | 400 | `CARD_INACTIVE` | Pre-selected card is not active |
+| 400 | `PAYMENT_PROVIDER_UNSUPPORTED` | The pre-selected card's network isn't supported for this session |
 | 400 | `MANDATE_RECURRING_MUST_BE_SCOPED` | Recurring frequency sent with `merchant_scope: "any"` |
 | 400 | `SANDBOX_SIMULATION_NOT_ALLOWED` | Simulation requested outside sandbox, for a custom checkout, or for mandate setup |
 | 401 | `AUTH_1001` | Invalid API key |
 | 401 | `AUTH_1002` | Missing or invalid Authorization header |
 | 409 | `QUOTE_SESSION_MISMATCH` | Session amount or currency differs from the quote's final total |
+| 409 | `MASTERCARD_PAYMENT_CONTEXT_INCOMPLETE` | The pre-selected card is a Mastercard and the session lacks details Mastercard needs, such as `billing_address` |
+| 409 | `MASTERCARD_MANDATE_UNSUPPORTED` | The pre-selected card is a Mastercard and the session sets up a mandate. Mandates are Visa only for now |
 | 410 | `QUOTE_EXPIRED` | The quote expired before session creation |
 | 429 | `TRIES_EXHAUSTED` | Sandbox test-transaction limit reached for this merchant |
 | 500 | `MERCHANT_LOOKUP_ERROR` | Failed to load the merchant account for the key |
-| 500 | `CONFIG_ERROR` | Server-side configuration issue (Visa or Skyflow not configured) |
+| 500 | `CONFIG_ERROR` | Server-side configuration issue |
+| 503 | `MASTERCARD_AUTHENTICATION_UNAVAILABLE` | The pre-selected card is a Mastercard and Mastercard is unavailable for this session. Retry later or use another card |
+| 503 | `CARD_NETWORK_LOOKUP_UNAVAILABLE` | The pre-selected card's network could not be determined. Retry |
 
 <RequestExample>
 ```bash cURL
@@ -238,6 +285,32 @@ curl -X POST https://sandbox.api.prava.space/v1/sessions \
     },
     "integration_type": "full_checkout",
     "callback_url": "https://acme.example.com/return"
+  }'
+```
+
+```bash cURL · With billing address
+curl -X POST https://sandbox.api.prava.space/v1/sessions \
+  -H "Authorization: Bearer sk_test_..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "user_id": "user_123",
+    "user_email": "jane@example.com",
+    "total_amount": "49.99",
+    "currency": "USD",
+    "purchase_context": {
+      "custom": [{
+        "merchant_details": { "name": "Acme Store", "url": "https://acme.example.com", "country_code_iso2": "US" },
+        "product_details": [{ "description": "Widget", "unit_price": "24.99", "quantity": 2 }]
+      }]
+    },
+    "billing_address": {
+      "name": "Jane Doe",
+      "line1": "123 Market Street",
+      "city": "San Francisco",
+      "state": "CA",
+      "postal_code": "94105",
+      "country_code": "US"
+    }
   }'
 ```
 
@@ -337,6 +410,23 @@ curl -X POST https://sandbox.api.prava.space/v1/sessions \
   "iframe_url": "https://checkout.prava.space/s/ses_9f2c...",
   "order_id": "ord_4a1b...",
   "expires_at": "2026-07-26T12:15:00Z"
+}
+```
+
+```json 201 Mastercard unavailable
+{
+  "session_id": "ses_3b8e...",
+  "session_token": "eyJhbGciOi...",
+  "iframe_url": "https://checkout.prava.space/s/ses_3b8e...",
+  "order_id": "ord_6f0d...",
+  "expires_at": "2026-07-26T12:15:00Z",
+  "warnings": [
+    {
+      "code": "MASTERCARD_UNAVAILABLE",
+      "message": "Mastercard can't be used for this payment until the missing fields are sent. The checkout accepts Visa only.",
+      "missing": ["billing_address"]
+    }
+  ]
 }
 ```
 

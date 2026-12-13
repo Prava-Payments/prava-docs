@@ -6,6 +6,30 @@ rss: true
 ---
 
 <Update
+  label="December 13, 2026 - Mastercard"
+  tags={["New", "API"]}
+  rss={{
+    title: "Accept Mastercard",
+    description: "Prava now accepts Mastercard alongside Visa. Send billing_address when you create a session to accept Mastercard; without it the checkout accepts Visa only."
+  }}
+>
+  ## Accept Mastercard
+
+  Prava now accepts Mastercard alongside Visa, with the same flow, endpoints and credentials.
+
+  - **Create Session:** send the new [`billing_address`](/api-reference/create-session) to accept
+    Mastercard. Without it the checkout accepts Visa only, and the response carries a
+    `MASTERCARD_UNAVAILABLE` warning naming the missing fields.
+  - **Card enrollment:** the status, the `card_enrollment.completed` webhook and the SDK event can
+    report `card_verified` or `card_already_saved`. Both are successful outcomes. Status responses
+    now include `card_brand` and `card_last4`.
+  - **Get Payment Result:** Mastercard failures can carry `reason`, `retryable` and `remediation`.
+  - **Report Status:** `visa_confirmation` is returned for Visa credentials only.
+  - **Mandates** stay Visa only for now.
+  - New [error codes](/api-reference/errors) and a Mastercard [test card](/api-reference/test-cards).
+</Update>
+
+<Update
   label="December 9, 2026 - Checkout branding"
   tags={["Improvements"]}
   rss={{

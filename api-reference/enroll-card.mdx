@@ -272,8 +272,8 @@ window.location.href = session.iframe_url;
     Poll `GET /v1/sessions/{sessionId}/status`.
   </Step>
   <Step title="Accept the terminal result">
-    Enrollment succeeded only when `status` is `completed` and `outcome` is
-    `fully_enrolled`.
+    Enrollment succeeded when `status` is `completed` and `outcome` is `fully_enrolled`,
+    `card_verified` (Mastercard), or `card_already_saved`.
   </Step>
 </Steps>
 

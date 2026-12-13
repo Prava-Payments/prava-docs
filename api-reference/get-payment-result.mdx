@@ -32,8 +32,8 @@ A polling endpoint: after the cardholder completes card entry and passkey approv
         <ResponseField name="merchant_url" type="string | null" />
         <ResponseField name="total_amount" type="string" />
         <ResponseField name="status" type="string">`pending` | `credentials_generated` | `completed` | `failed`.</ResponseField>
-        <ResponseField name="token" type="string | null">Virtual card number (network token) your agent uses at checkout. Non-null after credentials are generated.</ResponseField>
-        <ResponseField name="dynamic_cvv" type="string | null">Single-use CVV. Non-null after credentials are generated.</ResponseField>
+        <ResponseField name="token" type="string | null">Virtual card number (network token) your agent uses at checkout, for Visa and Mastercard alike. Non-null after credentials are generated.</ResponseField>
+        <ResponseField name="dynamic_cvv" type="string | null">Single-use security code. Enter it in the merchant's CVV field, for Visa and Mastercard alike. Non-null after credentials are generated.</ResponseField>
         <ResponseField name="expiry_month" type="string | null" />
         <ResponseField name="expiry_year" type="string | null" />
         <ResponseField name="products" type="object[]">
@@ -47,7 +47,7 @@ A polling endpoint: after the cardholder completes card entry and passkey approv
         </ResponseField>
       </Expandable>
     </ResponseField>
-    <ResponseField name="error" type="object">Present only when the transaction failed: `{ code, message }`.</ResponseField>
+    <ResponseField name="error" type="object">Present only when the transaction failed: `{ code, message }`, plus the optional fields described under the top-level `error`.</ResponseField>
   </Expandable>
 </ResponseField>
 <ResponseField name="merchant_res" type="object">
@@ -68,7 +68,16 @@ A polling endpoint: after the cardholder completes card entry and passkey approv
     <ResponseField name="error" type="object">Present when the observed payment failed: canonical `{ code, message }`.</ResponseField>
   </Expandable>
 </ResponseField>
-<ResponseField name="error" type="object">Present whenever the top-level `status` is `failed`: `{ code, message }`. Confirmed payment failures use canonical codes such as `CARD_DECLINED`, `INSUFFICIENT_FUNDS`, or the fallback `PAYMENT_FAILED`. A session that ended without a successful payment uses `SESSION_EXPIRED` or `SESSION_CANCELLED`. See [Errors](/api-reference/errors).</ResponseField>
+<ResponseField name="error" type="object">
+  Present whenever the top-level `status` is `failed`: `{ code, message }`. Confirmed payment failures use canonical codes such as `CARD_DECLINED`, `INSUFFICIENT_FUNDS`, or the fallback `PAYMENT_FAILED`. A session that ended without a successful payment uses `SESSION_EXPIRED` or `SESSION_CANCELLED`. See [Errors](/api-reference/errors).
+
+  A Mastercard failure can also carry:
+  <Expandable title="additional error properties">
+    <ResponseField name="reason" type="string">Why it failed, in snake_case, for example `missing_billing_address`.</ResponseField>
+    <ResponseField name="retryable" type="boolean">`true` when trying again can succeed.</ResponseField>
+    <ResponseField name="remediation" type="string">What to do next, in snake_case, for example `create_new_session_with_billing_address`.</ResponseField>
+  </Expandable>
+</ResponseField>
 
 ## Notes
 

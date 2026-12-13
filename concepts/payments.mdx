@@ -91,6 +91,18 @@ In a quote-backed result, `transactions[].status` can remain `awaiting_result` w
 status is `processing`, `completed`, or `failed`; the top-level status is the normalized checkout
 outcome.
 
+### Card networks
+
+Prava accepts Visa and Mastercard. The flow, the endpoints and the credentials you receive are
+the same for both. For Mastercard only:
+
+- **Send `billing_address`** in [Create Session](/api-reference/create-session). Without it the
+  checkout accepts Visa cards only, and the response carries a `MASTERCARD_UNAVAILABLE` warning
+  that names the missing fields.
+- **Mandates are Visa only** for now.
+- A card enrollment can finish as `card_verified`: Mastercard verified the cardholder without a
+  new passkey. Treat it as success, like `fully_enrolled`.
+
 ### Authentication with passkeys
 
 Before a payment can be authorized, the user authenticates via **Passkey** (WebAuthn) on Prava's

@@ -382,7 +382,8 @@
                       "enum": [
                         "SUCCESS",
                         "FAILURE"
-                      ]
+                      ],
+                      "description": "Visa credentials only; omitted for Mastercard."
                     }
                   }
                 }
@@ -2149,7 +2150,9 @@
             "enum": [
               "not_started",
               "card_provisioned",
-              "fully_enrolled"
+              "fully_enrolled",
+              "card_verified",
+              "card_already_saved"
             ],
             "description": "The durable enrollment work that has completed."
           },
@@ -2207,6 +2210,20 @@
                 }
               }
             ]
+          },
+          "card_brand": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The saved card's network, visa or mastercard. Null until card_id is set."
+          },
+          "card_last4": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The saved card's last four digits. Null until card_id is set."
           }
         }
       },
@@ -2677,6 +2694,47 @@
                 "const": "success"
               }
             }
+          },
+          "billing_address": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "The cardholder's billing address. Required to accept Mastercard; without it the checkout accepts Visa cards only. Quote sessions can leave it out.",
+            "required": [
+              "line1",
+              "postal_code",
+              "country_code"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 255
+              },
+              "line1": {
+                "type": "string",
+                "maxLength": 75
+              },
+              "line2": {
+                "type": "string",
+                "maxLength": 75
+              },
+              "city": {
+                "type": "string",
+                "maxLength": 50
+              },
+              "state": {
+                "type": "string",
+                "maxLength": 30
+              },
+              "postal_code": {
+                "type": "string",
+                "maxLength": 16
+              },
+              "country_code": {
+                "type": "string",
+                "pattern": "^[A-Z]{2}$",
+                "example": "US"
+              }
+            }
           }
         }
       },
@@ -2840,6 +2898,31 @@
             "type": "string",
             "format": "date-time",
             "description": "ISO 8601 timestamp when the session expires"
+          },
+          "warnings": {
+            "type": "array",
+            "description": "Present only when Mastercard is available to your application but can't be used for this payment. The checkout accepts Visa cards only.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "enum": [
+                    "MASTERCARD_UNAVAILABLE"
+                  ]
+                },
+                "message": {
+                  "type": "string"
+                },
+                "missing": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Request fields to send in a new session to accept Mastercard."
+                }
+              }
+            }
           }
         }
       },
@@ -3086,6 +3169,18 @@
               },
               "message": {
                 "type": "string"
+              },
+              "reason": {
+                "type": "string",
+                "description": "Mastercard failures: why it failed, in snake_case, e.g. missing_billing_address."
+              },
+              "retryable": {
+                "type": "boolean",
+                "description": "Mastercard failures: true when trying again can succeed."
+              },
+              "remediation": {
+                "type": "string",
+                "description": "Mastercard failures: what to do next, in snake_case, e.g. create_new_session_with_billing_address."
               }
             }
           },

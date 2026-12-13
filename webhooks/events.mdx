@@ -299,7 +299,7 @@ The API can retain its stored `status`. Compare `valid_until` with the current t
 
 | Event | Meaning |
 | --- | --- |
-| `card_enrollment.completed` | A stored card, VIC enrollment and the confirmed passkey result were persisted during standalone enrollment or checkout. Includes `card_id`, last four digits, normalized brand and expiry, passkey result and consent state. |
+| `card_enrollment.completed` | A stored card and its setup result were persisted during standalone enrollment or checkout. Includes `card_id`, last four digits, normalized brand (`visa` or `mastercard`) and expiry, passkey result and consent state. `outcome` is `fully_enrolled` (passkey ready), `card_verified` (Mastercard verified the cardholder; `passkey` is `null`) or `card_already_saved`. |
 | `card_enrollment.failed` | Enrollment failed; `outcome` distinguishes `not_started` from `card_provisioned`. |
 | `card_enrollment.cancelled` | The action or session was cancelled. |
 | `card_enrollment.expired` | The unfinished session expired. |

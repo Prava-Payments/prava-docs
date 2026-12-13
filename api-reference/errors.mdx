@@ -42,6 +42,11 @@ These can occur on **any** endpoint:
 | 500 | `CONFIG_ERROR` | Merchant account is missing payment configuration | Contact support; this is an account-setup issue, not a request problem |
 | 400 | `CARD_NOT_FOUND` | A pre-selected card doesn't exist | Verify via [List Cards](/api-reference/list-cards) |
 | 400 | `CARD_INACTIVE` | A pre-selected card is not active | Choose an active card |
+| 400 | `PAYMENT_PROVIDER_UNSUPPORTED` | The pre-selected card's network isn't supported for this session | Use a Visa or Mastercard card |
+| 409 | `MASTERCARD_PAYMENT_CONTEXT_INCOMPLETE` | A pre-selected Mastercard, and the session lacks details Mastercard needs | Create a new session with `billing_address` |
+| 409 | `MASTERCARD_MANDATE_UNSUPPORTED` | A pre-selected Mastercard for mandate setup | Mandates are Visa only for now; use a Visa card |
+| 503 | `MASTERCARD_AUTHENTICATION_UNAVAILABLE` | A pre-selected Mastercard, and Mastercard is unavailable for this session | Retry later or use another card |
+| 503 | `CARD_NETWORK_LOOKUP_UNAVAILABLE` | The pre-selected card's network could not be determined | Retry |
 | 500 | `SESSION_CREATE_ERROR` | Internal failure creating the session | Retry; then support |
 
 ## Payment Result — `GET /v1/sessions/{sessionId}/payment-result`
@@ -49,6 +54,8 @@ These can occur on **any** endpoint:
 Payment failures are polling outcomes, so the endpoint still returns HTTP `200` with
 top-level `status: "failed"` and an `error`, usually with one of these `error.code` values.
 `failed` is final for the session: "use another card" below means in a new session.
+Mastercard failures can also carry `reason`, `retryable` and `remediation`; see
+[Get Payment Result](/api-reference/get-payment-result).
 
 | Status | Code | Cause | Recovery |
 |--------|------|-------|----------|
@@ -63,6 +70,14 @@ top-level `status: "failed"` and an `error`, usually with one of these `error.co
 | 200 | `PAYMENT_DECLINED` | You reported the payment as declined | Check the payment status with your processor before starting a new session |
 | 200 | `MERCHANT_PREPARE_FAILED` | The merchant checkout could not be prepared | Create a fresh quote and session |
 | 200 | `MERCHANT_ACTION_REQUIRED` | The merchant requires additional verification | Contact support or complete the required merchant action |
+| 200 | `MASTERCARD_AUTHENTICATION_INCOMPLETE` | The customer could not be verified for this payment. Ask them to retry or use another card. | Follow the message |
+| 200 | `MASTERCARD_AUTHENTICATION_EXPIRED` | The customer's card verification timed out. Start a new payment to try again. | Follow the message |
+| 200 | `MASTERCARD_PAYMENT_CONTEXT_INCOMPLETE` | This payment is missing details needed to verify a Mastercard. Create a new session with complete payment details or use another card. | Create a new session with `billing_address`, or use another card |
+| 200 | `MASTERCARD_CONFIGURATION_ERROR` | This payment method is temporarily unavailable. Retry later or use another card. | Follow the message |
+| 200 | `MASTERCARD_PROVIDER_UNAVAILABLE` | Mastercard is temporarily unavailable. Retry later or use another card. | Follow the message |
+| 200 | `MASTERCARD_ISSUER_DECLINED` | The card issuer declined the payment credential. | Follow the message |
+| 200 | `MASTERCARD_CARD_UNAVAILABLE` | This card can't be used for this payment. | Follow the message |
+| 200 | `MASTERCARD_ISSUER_UNAVAILABLE` | The card issuer didn't respond; no payment credential was created. | Follow the message |
 | 200 | `SESSION_EXPIRED` | The session expired before a payment succeeded | Create a new session if the shopper still wants to pay |
 | 200 | `SESSION_CANCELLED` | The session was cancelled before a payment succeeded | Create a new session if the shopper still wants to pay |
 | 404 | `NOT_FOUND` | Session not found, or it belongs to another merchant | Verify the session ID and which key created it |
@@ -113,6 +128,7 @@ merchant does not call another API or create another session.
 | 400 | `INVALID_STATE` | No transaction awaiting a result | It may already be reported, or the cardholder hasn't finished |
 | 400 | `MANDATE_EXPIRED` | The mandate has expired | Create a new session |
 | 400 | `PRODUCT_NOT_FOUND` | Product not found by the given ID | Verify `product_id` / `product_ref_id` |
+| 409 | `INVALID_STATE` | Mastercard only: the report conflicts with the transaction's current state | Read the current state from Get Payment Result |
 | 409 | `PAYMENT_AMOUNT_MISMATCH` | The reported total or product amount differs from the amount stored for the transaction | Report the exact persisted amount; decimal-equivalent values such as `25` and `25.00` are accepted |
 | 409 | `QUOTE_PAYMENT_CONFLICT` | The report conflicts with the payment attempt or outcome already bound to the quote | Stop submitting the conflicting report and retrieve the authoritative payment result |
 | 502 | `VISA_CONFIRMATION_PENDING` | The payment outcome is saved, but card-network confirmation has not completed | Preserve the saved outcome and retry according to your normal reporting policy |
