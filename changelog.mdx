@@ -18,8 +18,8 @@ rss: true
   Prava now accepts Mastercard alongside Visa, with the same flow, endpoints and credentials.
 
   - **Create Session:** send the new [`billing_address`](/api-reference/create-session) to accept
-    Mastercard. Without it the checkout accepts Visa only, and the response carries a
-    `MASTERCARD_UNAVAILABLE` warning naming the missing fields.
+    Mastercard. Without it the checkout accepts Visa only. If Mastercard is set up for your
+    application, the response carries a `MASTERCARD_UNAVAILABLE` warning naming the missing fields.
   - **Card enrollment:** the status, the `card_enrollment.completed` webhook and the SDK event can
     report `card_verified` or `card_already_saved`. Both are successful outcomes. Status responses
     now include `card_brand` and `card_last4`.
