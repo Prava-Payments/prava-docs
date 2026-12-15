@@ -6,9 +6,9 @@ openapi: '/api-reference/openapi.json POST /v1/mandates/{id}/charge'
 playground: 'interactive'
 ---
 
-No passkey is required. Merchant callers receive plaintext `credentials`. Agent callers receive an `encrypted_payload`, encrypted to the agent's public key.
+No passkey is required. Application callers receive plaintext `credentials`. Agent callers receive an `encrypted_payload`, encrypted to the agent's public key.
 
-`POST /v1/mandates/{id}/charge` · Authenticated with your secret key (merchants) or Ed25519 signature (agents).
+`POST /v1/mandates/{id}/charge` · Authenticated with your secret key (applications) or Ed25519 signature (agents).
 
 To create a mandate, send a `mandate_setup` block on [Create Session](/api-reference/create-session#mandate-setup).
 
@@ -38,7 +38,7 @@ Charging is not exposed over [MCP](/mcp/tools#mandates). See [Mandates](/concept
 <ResponseField name="orderId" type="string" />
 <ResponseField name="status" type="string">`awaiting_result` or `failed`.</ResponseField>
 <ResponseField name="fetchStatus" type="string">`SUCCESS` or `FAILURE`.</ResponseField>
-<ResponseField name="credentials" type="object">Merchant callers: `{ token, dynamicCvv, expiryMonth, expiryYear }`.</ResponseField>
+<ResponseField name="credentials" type="object">Application callers: `{ token, dynamicCvv, expiryMonth, expiryYear }`.</ResponseField>
 <ResponseField name="encrypted_payload" type="object">Agent callers: `{ ephemeral_public_key, iv, auth_tag, data }`, decrypted client-side.</ResponseField>
 <ResponseField name="errorCode" type="string">Public failure code. Use it to select your error handler; see the [error catalog](/webhooks/errors).</ResponseField>
 <ResponseField name="errorMessage" type="string">Fixed, safe text from the error catalog. Raw provider diagnostics are not returned. Do not parse this message for an upstream reason.</ResponseField>

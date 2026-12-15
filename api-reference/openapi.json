@@ -543,7 +543,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "The card to make the default (card_id from List Cards). Must be an active card saved through your merchant account."
+            "description": "The card to make the default (card_id from List Cards). Must be an active card saved through your application."
           }
         ],
         "responses": {
@@ -577,7 +577,7 @@
             }
           },
           "404": {
-            "description": "Card not found, deleted, or not saved through your merchant account (NOT_FOUND)",
+            "description": "Card not found, deleted, or not saved through your application (NOT_FOUND)",
             "content": {
               "application/json": {
                 "schema": {
@@ -592,7 +592,7 @@
     "/v1/mandates/{id}/charge": {
       "post": {
         "summary": "Charge a Mandate",
-        "description": "Mint fresh single-use card credentials against an active mandate — no passkey. Available to merchants (secret key) and agents (Ed25519 signature); not exposed over MCP. For agent callers the credentials are returned as an encrypted_payload.",
+        "description": "Mint fresh single-use card credentials against an active mandate — no passkey. Available to applications (secret key) and agents (Ed25519 signature); not exposed over MCP. For agent callers the credentials are returned as an encrypted_payload.",
         "operationId": "chargeMandate",
         "parameters": [
           {
@@ -736,14 +736,14 @@
     "/v1/mandates": {
       "get": {
         "summary": "List Mandates",
-        "description": "List the caller's mandates. Merchant keys pass customer_id; control-plane callers pass dashboard_user_id (+ agent_id). Set standing_only=true to exclude transient per-checkout mandates.",
+        "description": "List the caller's mandates. Application secret keys pass customer_id; control-plane callers pass dashboard_user_id (+ agent_id). Set standing_only=true to exclude transient per-checkout mandates.",
         "operationId": "listMandates",
         "parameters": [
           {
             "name": "customer_id",
             "in": "query",
             "required": false,
-            "description": "Filter to one customer (merchant keys): the external_user_id or a cus_ id.",
+            "description": "Filter to one customer (application secret keys): the external_user_id or a cus_ id.",
             "schema": {
               "type": "string"
             }
@@ -1987,19 +1987,19 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 255,
-            "description": "The merchant's stable identifier for this customer."
+            "description": "Your stable identifier for this customer."
           },
           "user_email": {
             "type": "string",
             "format": "email",
             "maxLength": 320,
-            "description": "Required when Prava does not already have an email for this merchant-scoped user."
+            "description": "Required when Prava does not already have an email for this user in your application."
           },
           "consent_id": {
             "type": "string",
             "minLength": 1,
             "maxLength": 255,
-            "description": "Optional reference to the merchant's consent record."
+            "description": "Optional reference to your consent record."
           },
           "enrollment_mode": {
             "type": "string",
@@ -2029,19 +2029,19 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 255,
-            "description": "The merchant's stable identifier for this customer."
+            "description": "Your stable identifier for this customer."
           },
           "user_email": {
             "type": "string",
             "format": "email",
             "maxLength": 320,
-            "description": "Required when Prava does not already have an email for this merchant-scoped user."
+            "description": "Required when Prava does not already have an email for this user in your application."
           },
           "consent_id": {
             "type": "string",
             "minLength": 1,
             "maxLength": 255,
-            "description": "Optional reference to the merchant's consent record."
+            "description": "Optional reference to your consent record."
           },
           "enrollment_mode": {
             "type": "string",
@@ -2082,7 +2082,7 @@
         "properties": {
           "card_id": {
             "type": "string",
-            "description": "Merchant-scoped identifier for the provisioned card."
+            "description": "Identifier for the provisioned card, scoped to your application."
           }
         }
       },
@@ -2163,7 +2163,7 @@
               "string",
               "null"
             ],
-            "description": "Merchant-scoped card identifier after provisioning."
+            "description": "Card identifier after provisioning, scoped to your application."
           },
           "passkey": {
             "type": [
@@ -2443,7 +2443,7 @@
           },
           "credentials": {
             "type": "object",
-            "description": "Present for merchant callers: single-use card credentials.",
+            "description": "Present for application callers: single-use card credentials.",
             "properties": {
               "token": {
                 "type": "string"

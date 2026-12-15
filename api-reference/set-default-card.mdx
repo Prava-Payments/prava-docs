@@ -17,7 +17,7 @@ If no default has been set, or the default card is deleted, the customer's oldes
 ## Path parameters
 
 <ParamField path="id" type="string" required>
-  The card to make the default (`card_id` from [List Cards](/api-reference/list-cards)). It must be an active card saved through your merchant account.
+  The card to make the default (`card_id` from [List Cards](/api-reference/list-cards)). It must be an active card saved through your application.
 </ParamField>
 
 ## Response
@@ -30,7 +30,7 @@ If no default has been set, or the default card is deleted, the customer's oldes
 | Status | Code | Cause | Resolution |
 |--------|------|-------|------------|
 | 401 | `AUTH_1001` | Invalid API key | Check your secret key |
-| 404 | `NOT_FOUND` | Card doesn't exist, is deleted, or wasn't saved through your merchant account | Verify `id` via [List Cards](/api-reference/list-cards) |
+| 404 | `NOT_FOUND` | Card doesn't exist, is deleted, or wasn't saved through your application | Verify `id` via [List Cards](/api-reference/list-cards) |
 
 <RequestExample>
 ```bash cURL

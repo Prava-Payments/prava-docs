@@ -10,7 +10,7 @@ Retrieve a customer's enrolled cards. Only non-sensitive card metadata is return
 
 `GET /v1/listCards` · Authenticated with your secret key.
 
-Cards are scoped by `merchant_id` (derived from your secret key) and the `customer_id` query
+Cards are scoped to your application (identified by your secret key) and the `customer_id` query
 parameter.
 
 ## Query parameters
