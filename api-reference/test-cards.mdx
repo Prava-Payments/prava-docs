@@ -29,13 +29,24 @@ Use these values to test the payment flow in sandbox. They never move money.
 | `4622 9431 2326 2652` | `177` | `12/30` |
 | `4622 9431 2326 2660` | `251` | `12/30` |
 
+## Mastercard
+
+| Card number | CVV | Expiry |
+|-------------|-----|--------|
+| `5520 9400 3465 5081` | `142` | `02/30` |
+| `2223 0018 7006 4586` | `123` | `12/28` |
+
+To accept Mastercard, send `billing_address` when you create the session. See
+[Card networks](/concepts/payments#card-networks).
+
 ## Test OTP
 
-When card verification asks for a one-time code (OTP), enter:
+When card verification asks for a one-time code (OTP), enter the code for the card's network:
 
-```
-456789
-```
+| Network | OTP |
+|---------|-----|
+| Visa | `456789` |
+| Mastercard | `123456` |
 
 ## Next
 

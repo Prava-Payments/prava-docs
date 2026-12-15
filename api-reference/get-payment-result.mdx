@@ -23,6 +23,7 @@ A polling endpoint: after the cardholder completes card entry and passkey approv
   <Expandable title="transaction properties">
     <ResponseField name="txn_id" type="string" />
     <ResponseField name="card_id" type="string | null">The card bound to this transaction. It is the source of truth whether the card was preselected, selected, or entered on the collection surface. `null` when no card is bound.</ResponseField>
+    <ResponseField name="card" type="object">The card used for this transaction: `{ network, last4 }`. `network` is `visa` or `mastercard`. Omitted until a card is bound to the transaction.</ResponseField>
     <ResponseField name="status" type="string">`initiated` | `awaiting_result` | `completed` | `failed`.</ResponseField>
     <ResponseField name="line_items" type="object[]">
       Omitted from credential-free quote-backed results.
@@ -32,8 +33,8 @@ A polling endpoint: after the cardholder completes card entry and passkey approv
         <ResponseField name="merchant_url" type="string | null" />
         <ResponseField name="total_amount" type="string" />
         <ResponseField name="status" type="string">`pending` | `credentials_generated` | `completed` | `failed`.</ResponseField>
-        <ResponseField name="token" type="string | null">Virtual card number (network token) your agent uses at checkout. Non-null after credentials are generated.</ResponseField>
-        <ResponseField name="dynamic_cvv" type="string | null">Single-use CVV. Non-null after credentials are generated.</ResponseField>
+        <ResponseField name="token" type="string | null">Virtual card number (network token) your agent uses at checkout, for Visa and Mastercard alike. Non-null after credentials are generated.</ResponseField>
+        <ResponseField name="dynamic_cvv" type="string | null">Single-use security code. Enter it in the merchant's CVV field, for Visa and Mastercard alike. Non-null after credentials are generated.</ResponseField>
         <ResponseField name="expiry_month" type="string | null" />
         <ResponseField name="expiry_year" type="string | null" />
         <ResponseField name="products" type="object[]">
@@ -47,7 +48,7 @@ A polling endpoint: after the cardholder completes card entry and passkey approv
         </ResponseField>
       </Expandable>
     </ResponseField>
-    <ResponseField name="error" type="object">Present only when the transaction failed: `{ code, message }`.</ResponseField>
+    <ResponseField name="error" type="object">Present only when the transaction failed: `{ code, message }`, plus the optional fields described under the top-level `error`.</ResponseField>
   </Expandable>
 </ResponseField>
 <ResponseField name="merchant_res" type="object">
@@ -68,7 +69,16 @@ A polling endpoint: after the cardholder completes card entry and passkey approv
     <ResponseField name="error" type="object">Present when the observed payment failed: canonical `{ code, message }`.</ResponseField>
   </Expandable>
 </ResponseField>
-<ResponseField name="error" type="object">Present whenever the top-level `status` is `failed`: `{ code, message }`. Confirmed payment failures use canonical codes such as `CARD_DECLINED`, `INSUFFICIENT_FUNDS`, or the fallback `PAYMENT_FAILED`. A session that ended without a successful payment uses `SESSION_EXPIRED` or `SESSION_CANCELLED`. See [Errors](/api-reference/errors).</ResponseField>
+<ResponseField name="error" type="object">
+  Present whenever the top-level `status` is `failed`: `{ code, message }`. Confirmed payment failures use canonical codes such as `CARD_DECLINED`, `INSUFFICIENT_FUNDS`, or the fallback `PAYMENT_FAILED`. A session that ended without a successful payment uses `SESSION_EXPIRED` or `SESSION_CANCELLED`. See [Errors](/api-reference/errors).
+
+  A Mastercard failure can also carry:
+  <Expandable title="additional error properties">
+    <ResponseField name="reason" type="string">Why it failed, in snake_case, for example `missing_billing_address`.</ResponseField>
+    <ResponseField name="retryable" type="boolean">`true` when trying again can succeed.</ResponseField>
+    <ResponseField name="remediation" type="string">What to do next, in snake_case, for example `create_new_session_with_billing_address`.</ResponseField>
+  </Expandable>
+</ResponseField>
 
 ## Notes
 
@@ -120,6 +130,7 @@ const resp = await fetch("https://sandbox.api.prava.space/v1/sessions/ses_123/pa
     {
       "txn_id": "txn_1",
       "card_id": "card_42",
+      "card": { "network": "visa", "last4": "4242" },
       "status": "awaiting_result",
       "line_items": [
         {
@@ -148,6 +159,7 @@ const resp = await fetch("https://sandbox.api.prava.space/v1/sessions/ses_123/pa
     {
       "txn_id": "txn_1",
       "card_id": "card_42",
+      "card": { "network": "visa", "last4": "4242" },
       "status": "awaiting_result"
     }
   ],
@@ -164,6 +176,7 @@ const resp = await fetch("https://sandbox.api.prava.space/v1/sessions/ses_123/pa
     {
       "txn_id": "txn_1",
       "card_id": "card_42",
+      "card": { "network": "visa", "last4": "4242" },
       "status": "awaiting_result"
     }
   ],
@@ -183,6 +196,7 @@ const resp = await fetch("https://sandbox.api.prava.space/v1/sessions/ses_123/pa
     {
       "txn_id": "txn_1",
       "card_id": "card_42",
+      "card": { "network": "visa", "last4": "4242" },
       "status": "awaiting_result"
     }
   ],
@@ -190,6 +204,65 @@ const resp = await fetch("https://sandbox.api.prava.space/v1/sessions/ses_123/pa
   "error": {
     "code": "CARD_DECLINED",
     "message": "The payment was declined by the card issuer."
+  }
+}
+```
+
+```json 200 Mastercard credentials issued
+{
+  "session_id": "ses_123",
+  "order_id": "ord_4a1b",
+  "status": "awaiting_result",
+  "transactions": [
+    {
+      "txn_id": "txn_1",
+      "card_id": "card_77",
+      "card": { "network": "mastercard", "last4": "4586" },
+      "status": "awaiting_result",
+      "line_items": [
+        {
+          "txn_ref_id": "tli_1",
+          "merchant_name": "Acme Store",
+          "total_amount": "49.99",
+          "status": "credentials_generated",
+          "token": "5555555555554444",
+          "dynamic_cvv": "456",
+          "expiry_month": "12",
+          "expiry_year": "2030",
+          "products": []
+        }
+      ]
+    }
+  ]
+}
+```
+
+```json 200 Mastercard payment failed
+{
+  "session_id": "ses_123",
+  "order_id": "ord_4a1b",
+  "status": "failed",
+  "transactions": [
+    {
+      "txn_id": "txn_1",
+      "card_id": "card_77",
+      "card": { "network": "mastercard", "last4": "4586" },
+      "status": "failed",
+      "error": {
+        "code": "MASTERCARD_PAYMENT_CONTEXT_INCOMPLETE",
+        "message": "This payment is missing details needed to verify a Mastercard. Create a new session with complete payment details or use another card.",
+        "reason": "missing_billing_address",
+        "retryable": false,
+        "remediation": "create_new_session_with_billing_address"
+      }
+    }
+  ],
+  "error": {
+    "code": "MASTERCARD_PAYMENT_CONTEXT_INCOMPLETE",
+    "message": "This payment is missing details needed to verify a Mastercard. Create a new session with complete payment details or use another card.",
+    "reason": "missing_billing_address",
+    "retryable": false,
+    "remediation": "create_new_session_with_billing_address"
   }
 }
 ```

@@ -214,6 +214,18 @@ Payment attempts and mandate setup share most codes. **Used by** shows whether a
 | `MANDATE_NOT_ACTIVE` | The mandate is not active. Check its status or create a new mandate before trying again. | Payment attempts |
 | `VISA_SERVICE_ERROR`, `VISA_SERVICE_NETWORK_ERROR`, `VISA_NETWORK_ERROR`, `FETCH_AGENTIC_CREDS_ERROR`, `INVALID_JWS_FORMAT`, `PAYLOAD_NOT_PRESENT`, `PENDING`, `UNKNOWN_STATUS` | Payment credentials could not be confirmed. Check the payment status before trying again. | Both |
 | `VISA_PROVISION_TIMEOUT` | Payment setup could not be confirmed in time. Check the payment status before trying again. | Both |
+| `PAYMENT_ABANDONED` | The customer left card verification before it finished. Ask them to retry or use another card. | Payment attempts |
+| `CARD_VERIFICATION_FAILED` | Your bank couldn't verify this card. Check the card number, expiry date and CVV, then try again. | Both |
+| `ORDER_NOT_PAYABLE` | This payment can't continue. Please return to the application and start again. | Both |
+| `CARD_NOT_USABLE_FOR_ORDER` | This card can't be used for this payment. Please choose another card. | Both |
+| `MASTERCARD_AUTHENTICATION_INCOMPLETE` | The customer could not be verified for this payment. Ask them to retry or use another card. | Payment attempts |
+| `MASTERCARD_AUTHENTICATION_EXPIRED` | The customer's card verification timed out. Start a new payment to try again. | Payment attempts |
+| `MASTERCARD_PAYMENT_CONTEXT_INCOMPLETE` | This payment is missing details needed to verify a Mastercard. Create a new session with complete payment details or use another card. | Payment attempts |
+| `MASTERCARD_CONFIGURATION_ERROR` | This payment method is temporarily unavailable. Retry later or use another card. | Payment attempts |
+| `MASTERCARD_PROVIDER_UNAVAILABLE` | Mastercard is temporarily unavailable. Retry later or use another card. | Payment attempts |
+| `MASTERCARD_ISSUER_DECLINED` | The card issuer declined the payment credential. | Payment attempts |
+| `MASTERCARD_CARD_UNAVAILABLE` | This card can't be used for this payment. | Payment attempts |
+| `MASTERCARD_ISSUER_UNAVAILABLE` | The card issuer didn't respond; no payment credential was created. | Payment attempts |
 
 ### Full card enrollment
 

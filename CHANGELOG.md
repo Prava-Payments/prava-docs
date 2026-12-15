@@ -1,5 +1,18 @@
 # Changelog
 
+## [Unreleased] — 2026-12-15-1
+
+### Added
+
+- Document Mastercard (PRA-396): `billing_address` and the `MASTERCARD_UNAVAILABLE` warning on Create Session, a "Card networks" section on Payments, two Mastercard test cards and an OTP per network, Mastercard error codes, a `card_enrollment.completed` payload example, and a December 15 public changelog entry.
+
+### Changed
+
+- Card enrollment success is `completed` with `fully_enrolled`, `card_verified` or `card_already_saved` (Enrollment Status, Enroll Card, SDK `collectPAN`, webhook events); Enrollment Status lists `card_brand` and `card_last4`.
+- Get Payment Result documents each transaction's `card` (`network`, `last4`), adds Mastercard credentials and failure examples, and describes `token` / `dynamic_cvv` for both networks and the Mastercard `reason`, `retryable` and `remediation` error fields. Report Status returns `visa_confirmation` for Visa credentials only.
+- Errors pages list `PAYMENT_ABANDONED`, `CARD_VERIFICATION_FAILED`, `ORDER_NOT_PAYABLE` and `CARD_NOT_USABLE_FOR_ORDER`; Enroll Card lists its card-network errors. Mandates are documented as Visa only for now.
+- `openapi.json` matches these pages, and the merchant URL is described as forwarded to the card network.
+
 ## [Unreleased] — 2026-12-13-1
 
 ### Changed

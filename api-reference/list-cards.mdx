@@ -31,7 +31,7 @@ parameter.
   <Expandable title="card properties">
     <ResponseField name="card_id" type="string">Card id — the same identifier as the SDK `enrollmentId` from [`collectPAN()`](/sdk/cards/collect-pan).</ResponseField>
     <ResponseField name="card_last4" type="string">Last 4 digits.</ResponseField>
-    <ResponseField name="card_brand" type="string | null">e.g. `"visa"`, or null if unknown.</ResponseField>
+    <ResponseField name="card_brand" type="string | null">`"visa"` or `"mastercard"`, or null if unknown.</ResponseField>
     <ResponseField name="card_exp_month" type="number | null">1–12.</ResponseField>
     <ResponseField name="card_exp_year" type="number | null">4-digit year.</ResponseField>
     <ResponseField name="masked_card_number" type="string | null">Masked PAN, or null.</ResponseField>
