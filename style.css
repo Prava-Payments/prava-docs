@@ -137,11 +137,6 @@ html:not(.dark) #content .callout :not(pre) > code:not(.pv-flow-grid code) {
 [data-layout-item="content"]:has(.pv-landing) [data-layout-item="page-header"] { display: none; }
 #content-container:has(.pv-landing) { max-width: none; }
 .pv-landing a { font-weight: 400; text-decoration: none; border-bottom: 0; color: inherit; }
-@container (max-width: 940px) {
-  .pv-landing .pv-hero,
-  .dark .pv-landing .pv-hero { background: var(--pv-hero-wash); }
-}
-
 .pv-hero {
   --pv-hero-fg: var(--prava-ink);
   --pv-hero-fg-2: var(--prava-ink-2);
@@ -152,12 +147,22 @@ html:not(.dark) #content .callout :not(pre) > code:not(.pv-flow-grid code) {
   --pv-hero-ghost-hover: var(--prava-airy-1);
   --pv-hero-ghost-line: rgba(13, 148, 136, 0.40);
   --pv-hero-wash: linear-gradient(135deg, var(--prava-airy-2) 0%, var(--prava-airy-1) 70%);
+  position: relative;
   border-radius: 20px;
-  background:
-    url("/images/hero-bird-dots-light.svg") right 8px center / auto 104% no-repeat,
-    var(--pv-hero-wash);
+  background: var(--pv-hero-wash);
   box-shadow: inset 0 0 0 1px rgba(13, 148, 136, 0.22);
   overflow: hidden;
+}
+.pv-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/images/hero-bird-dots-light.svg") right 8px center / auto 104% no-repeat;
+  pointer-events: none;
+}
+.dark .pv-hero::before { background-image: url("/images/hero-bird-dots.svg"); }
+@container (max-width: 700px) {
+  .pv-landing .pv-hero::before { background-position: right -24px center; opacity: 0.22; }
 }
 .dark .pv-hero {
   --pv-hero-fg: var(--prava-white);
@@ -169,12 +174,10 @@ html:not(.dark) #content .callout :not(pre) > code:not(.pv-flow-grid code) {
   --pv-hero-ghost-hover: rgba(255, 255, 255, 0.14);
   --pv-hero-ghost-line: rgba(255, 255, 255, 0.16);
   --pv-hero-wash: linear-gradient(rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.04));
-  background:
-    url("/images/hero-bird-dots.svg") right 8px center / auto 104% no-repeat,
-    var(--pv-hero-wash);
+  background: var(--pv-hero-wash);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
-.pv-hero-inner { max-width: 520px; padding: 40px 48px; }
+.pv-hero-inner { position: relative; max-width: 520px; padding: 40px 48px; }
 .pv-landing .pv-hero-title {
   margin: 0;
   font-size: 40px;
