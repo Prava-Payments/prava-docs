@@ -288,7 +288,7 @@ curl -X POST https://sandbox.api.prava.space/v1/sessions \
       }]
     },
     "integration_type": "full_checkout",
-    "callback_url": "https://acme.example.com/return"
+    "callback_url": "https://app.example.com/return"
   }'
 ```
 
@@ -352,7 +352,7 @@ resp = requests.post(
             }],
         },
         "integration_type": "full_checkout",
-        "callback_url": "https://acme.example.com/return",
+        "callback_url": "https://app.example.com/return",
     },
 )
 ```
@@ -376,7 +376,7 @@ const resp = await fetch("https://sandbox.api.prava.space/v1/sessions", {
       }],
     },
     integration_type: "full_checkout",
-    callback_url: "https://acme.example.com/return",
+    callback_url: "https://app.example.com/return",
   }),
 });
 ```
