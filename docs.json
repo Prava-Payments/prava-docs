@@ -75,12 +75,12 @@
             "pages": [
               "index",
               "quickstart",
-              "concepts/how-it-works",
+              "how-it-works",
               "use-cases",
               "choosing-your-integration",
               "authentication",
               "dashboard",
-              "guides/compliance"
+              "compliance"
             ]
           },
           {
@@ -93,13 +93,13 @@
                 "expanded": true,
                 "pages": [
                   "sdk/integration-modes",
-                  "guides/add-payments-to-your-ai-app",
-                  "guides/rest-checkout-walkthrough",
-                  "guides/recurring-payments"
+                  "sdk/embedded-checkout",
+                  "sdk/hosted-checkout",
+                  "sdk/mandates"
                 ]
               },
               "sdk/cards/collect-pan",
-              "guides/go-live-checklist"
+              "sdk/go-live-checklist"
             ]
           },
           {
@@ -321,5 +321,37 @@
       "github": "https://github.com/Prava-Payments",
       "linkedin": "https://www.linkedin.com/company/prava-payments/"
     }
-  }
+  },
+  "redirects": [
+    {
+      "source": "/guides/rest-checkout-walkthrough",
+      "destination": "/sdk/hosted-checkout",
+      "permanent": true
+    },
+    {
+      "source": "/guides/add-payments-to-your-ai-app",
+      "destination": "/sdk/embedded-checkout",
+      "permanent": true
+    },
+    {
+      "source": "/guides/recurring-payments",
+      "destination": "/sdk/mandates",
+      "permanent": true
+    },
+    {
+      "source": "/guides/go-live-checklist",
+      "destination": "/sdk/go-live-checklist",
+      "permanent": true
+    },
+    {
+      "source": "/concepts/how-it-works",
+      "destination": "/how-it-works",
+      "permanent": true
+    },
+    {
+      "source": "/guides/compliance",
+      "destination": "/compliance",
+      "permanent": true
+    }
+  ]
 }

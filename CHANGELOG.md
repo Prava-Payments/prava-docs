@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased] — 2026-12-15-2
+
+### Changed
+
+- Prava SDK pages move under `/sdk/`: Embedded Checkout (`/sdk/embedded-checkout`), Hosted Checkout (`/sdk/hosted-checkout`), Mandates (`/sdk/mandates`) and Go-Live Checklist (`/sdk/go-live-checklist`). How Prava Works moves to `/how-it-works` and Compliance & Verification to `/compliance`, both in Getting Started. Every old URL redirects permanently.
+- Navigating These Docs and the Introduction's AI prompt point to the guide for each integration path.
+
 ## [Unreleased] — 2026-12-15-1
 
 ### Added

@@ -38,8 +38,8 @@ Sources: [Moesif Stripe teardown](https://www.moesif.com/blog/best-practices/api
 - [x] **OpenAPI spec → interactive API Reference** (P0) — `api-reference/openapi.json` wired into the
       nav; sandbox/prod servers; `POST /v1/deleteCard` added (verified vs core `external.ts`).
 - [x] **Changelog page** (was P1) — `changelog.mdx` with `<Update>` components.
-- [x] **Task-titled how-to guides** (was P2) — `guides/add-payments-to-your-ai-app`,
-      `guides/rest-checkout-walkthrough`, `guides/go-live-checklist`.
+- [x] **Task-titled how-to guides** (was P2) — `sdk/embedded-checkout`,
+      `sdk/hosted-checkout`, `sdk/go-live-checklist`.
 - [x] **Canonical errors reference** — `api-reference/errors.mdx`, codes verified against core.
 - [x] **Sandbox testing page** — `api-reference/testing.mdx` (honest: test cards are team-provisioned).
 - [x] **Audience journeys completed** — `prava-pay/your-wallet` (agent owners),
