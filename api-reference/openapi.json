@@ -3052,14 +3052,14 @@
                 "card": {
                   "type": "object",
                   "description": "The card used for this transaction. Omitted until a card is bound to the transaction.",
+                  "required": ["network", "last4"],
                   "properties": {
                     "network": {
                       "type": ["string", "null"],
                       "enum": ["visa", "mastercard", null]
                     },
                     "last4": {
-                      "type": ["string", "null"]
-                    }
+                      "type": "string"}
                   }
                 },
                 "status": {
@@ -3169,6 +3169,18 @@
                     },
                     "message": {
                       "type": "string"
+                    },
+                    "reason": {
+                      "type": "string",
+                      "description": "Mastercard only: why it failed, in snake_case."
+                    },
+                    "retryable": {
+                      "type": "boolean",
+                      "description": "Mastercard only: true when trying again can succeed."
+                    },
+                    "remediation": {
+                      "type": "string",
+                      "description": "Mastercard only: what to do next, in snake_case."
                     }
                   }
                 }
