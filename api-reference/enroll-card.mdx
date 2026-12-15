@@ -6,7 +6,7 @@ openapi: '/api-reference/openapi.json POST /v1/sessions/enroll-card'
 playground: 'interactive'
 ---
 
-Register a card for a merchant-scoped customer without creating an order, transaction, mandate, cryptogram, or payment credential.
+Register a card for one of your application's customers without creating an order, transaction, mandate, cryptogram, or payment credential.
 
 `POST /v1/sessions/enroll-card` · Authenticated with your secret key.
 
@@ -77,7 +77,7 @@ curl -X POST https://sandbox.api.prava.space/v1/sessions/enroll-card \
     "user_id": "customer_123",
     "user_email": "customer@example.com",
     "integration_type": "full_checkout",
-    "callback_url": "https://merchant.example/card-setup/complete",
+    "callback_url": "https://app.example.com/card-setup/complete",
     "consent_id": "consent_123"
   }'
 ```
@@ -92,7 +92,7 @@ curl -X POST https://sandbox.api.prava.space/v1/sessions/enroll-card \
     "user_email": "customer@example.com",
     "vault_ref_id": "0b92f9d9-16ca-4a8e-ae75-2a4061cda90c",
     "integration_type": "full_checkout",
-    "callback_url": "https://merchant.example/card-setup/complete",
+    "callback_url": "https://app.example.com/card-setup/complete",
     "consent_id": "consent_123"
   }'
 ```
@@ -120,13 +120,13 @@ curl -X POST https://sandbox.api.prava.space/v1/sessions/enroll-card \
 ### Common fields
 
 <ParamField body="user_id" type="string" required>
-  Your stable identifier for this customer. It is scoped to the merchant account authenticated by
+  Your stable identifier for this customer. It is scoped to the application authenticated by
   your secret key. Must be non-blank and no longer than 255 characters.
 </ParamField>
 
 <ParamField body="user_email" type="string">
   Customer email, maximum 320 characters. It is optional only when Prava already has an email for
-  this merchant's `user_id`; otherwise the request returns `400 ENROLL_USER_EMAIL_REQUIRED`.
+  this `user_id` in your application; otherwise the request returns `400 ENROLL_USER_EMAIL_REQUIRED`.
 </ParamField>
 
 <ParamField body="consent_id" type="string">
@@ -162,7 +162,7 @@ curl -X POST https://sandbox.api.prava.space/v1/sessions/enroll-card \
 ## Provision only
 
 Use this mode when you already have a valid `vault_ref_id` and only need the card provisioned.
-The call completes synchronously and returns the merchant-scoped card identifier.
+The call completes synchronously and returns the card identifier, scoped to your application.
 
 Do not call the enrollment-status endpoint for this mode. The `201` response is the result.
 
@@ -205,7 +205,7 @@ response.
   "user_email": "customer@example.com",
   "vault_ref_id": "0b92f9d9-16ca-4a8e-ae75-2a4061cda90c",
   "integration_type": "full_checkout",
-  "callback_url": "https://merchant.example/card-setup/complete"
+  "callback_url": "https://app.example.com/card-setup/complete"
 }
 ```
   </Tab>
@@ -287,7 +287,7 @@ window.location.href = session.iframe_url;
 | 400 | `PAYMENT_PROVIDER_UNSUPPORTED` | The card's network isn't supported | Use a Visa or Mastercard card |
 | 401 | `AUTH_1001` / `AUTH_1002` | Missing or invalid secret key | Use the correct environment's secret key |
 | 429 | Rate limited | Too many enrollment requests | Back off before retrying |
-| 500 | `MERCHANT_LOOKUP_ERROR` / `CONFIG_ERROR` | Merchant configuration could not be resolved | Contact support with the `X-Response-ID` |
+| 500 | `MERCHANT_LOOKUP_ERROR` / `CONFIG_ERROR` | Your application's configuration could not be resolved | Contact support with the `X-Response-ID` |
 | 503 | `MASTERCARD_AUTHENTICATION_UNAVAILABLE` | The card is a Mastercard and Mastercard is unavailable for your application | Retry later or use another card |
 | 503 | `CARD_NETWORK_LOOKUP_UNAVAILABLE` | The card's network could not be determined | Retry |
 

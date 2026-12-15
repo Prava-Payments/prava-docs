@@ -37,9 +37,9 @@ These can occur on **any** endpoint:
 
 | Status | Code | Cause | Recovery |
 |--------|------|-------|----------|
-| 429 | `TRIES_EXHAUSTED` | The merchant account has used its sandbox transaction limit | Contact [support@prava.space](mailto:support@prava.space) for more |
-| 500 | `MERCHANT_LOOKUP_ERROR` | Your merchant account couldn't be resolved | Retry; if persistent, contact support with the `X-Response-ID` |
-| 500 | `CONFIG_ERROR` | Merchant account is missing payment configuration | Contact support; this is an account-setup issue, not a request problem |
+| 429 | `TRIES_EXHAUSTED` | Your application has used its sandbox transaction limit | Contact [support@prava.space](mailto:support@prava.space) for more |
+| 500 | `MERCHANT_LOOKUP_ERROR` | Your application couldn't be resolved | Retry; if persistent, contact support with the `X-Response-ID` |
+| 500 | `CONFIG_ERROR` | Your application is missing payment configuration | Contact support; this is an account-setup issue, not a request problem |
 | 400 | `CARD_NOT_FOUND` | A pre-selected card doesn't exist | Verify via [List Cards](/api-reference/list-cards) |
 | 400 | `CARD_INACTIVE` | A pre-selected card is not active | Choose an active card |
 | 400 | `PAYMENT_PROVIDER_UNSUPPORTED` | The `vault_ref_id` card's network isn't supported for this session | Use a Visa or Mastercard card |
@@ -84,7 +84,7 @@ Mastercard failures can also carry `reason`, `retryable` and `remediation`; see
 | 200 | `CARD_NOT_USABLE_FOR_ORDER` | This card can't be used for this payment. Please choose another card. | Use another card |
 | 200 | `SESSION_EXPIRED` | The session expired before a payment succeeded | Create a new session if the shopper still wants to pay |
 | 200 | `SESSION_CANCELLED` | The session was cancelled before a payment succeeded | Create a new session if the shopper still wants to pay |
-| 404 | `NOT_FOUND` | Session not found, or it belongs to another merchant | Verify the session ID and which key created it |
+| 404 | `NOT_FOUND` | Session not found, or it belongs to another application | Verify the session ID and which key created it |
 | 409 | `PAYMENT_RESULT_UNSUPPORTED` | The session is an enrollment-only flow | Use [Get Card Enrollment Status](/api-reference/get-card-enrollment-status) |
 
 At session creation, `400 SANDBOX_SIMULATION_NOT_ALLOWED` means simulation was requested for
@@ -114,15 +114,15 @@ unit number while keeping the quote usable.
 
 | Status | Code | Cause | Recovery |
 |--------|------|-------|----------|
-| 400 | `ENROLL_USER_EMAIL_REQUIRED` | No email was supplied or previously stored for this merchant's `user_id` | Supply `user_email` |
+| 400 | `ENROLL_USER_EMAIL_REQUIRED` | No email was supplied or previously stored for this `user_id` in your application | Supply `user_email` |
 | 400 | `BIN_COUNTRY_NOT_ALLOWED` / `BIN_ISSUER_NOT_ALLOWED` | The card is not eligible for provisioning | Ask the cardholder for another eligible card |
-| 404 | `NOT_FOUND` | Session not found, or it belongs to another merchant | Verify the session ID, environment, and key |
+| 404 | `NOT_FOUND` | Session not found, or it belongs to another application | Verify the session ID, environment, and key |
 | 409 | `SESSION_STATUS_UNSUPPORTED` | The status endpoint received a payment or another unsupported session | Use that flow's result endpoint |
 | 409 | `ENROLLMENT_ACTION_NOT_FOUND` | The enrollment session is missing its linked action | Contact support with the `X-Response-ID` |
 
 Failures after a `full_enrollment` session is created normally use HTTP `200` with the stable
-status body. When `error.retryable` is true, the cardholder retries inside the same iframe; the
-merchant does not call another API or create another session.
+status body. When `error.retryable` is true, the cardholder retries inside the same iframe; your
+application does not call another API or create another session.
 
 ## Report Status — `POST /v1/sessions/{sessionId}/report-status`
 
@@ -146,7 +146,7 @@ merchant does not call another API or create another session.
 |--------|------|-------|----------|
 | 404 | `CUSTOMER_NOT_FOUND` | No customer for the given identifier (list, delete) | Verify `customer_id` (the `user_id` you used at session creation) |
 | 404 | `NOT_FOUND` | Card not found (delete) | Verify `card_id` via [List Cards](/api-reference/list-cards) |
-| 404 | `NOT_FOUND` | Card not found, deleted, or not saved through your merchant account (set default) | Verify the card ID via [List Cards](/api-reference/list-cards) |
+| 404 | `NOT_FOUND` | Card not found, deleted, or not saved through your application (set default) | Verify the card ID via [List Cards](/api-reference/list-cards) |
 | 502 | `NETWORK_DELETE_FAILED` | Card-network deletion failed (delete) | Retry |
 
 ## Revoke Session — `POST /v1/sessions/{id}/revoke`
@@ -163,7 +163,7 @@ Mandate routes authenticate with a secret key or an agent Ed25519 signature.
 | Status | Code | Cause | Recovery |
 |--------|------|-------|----------|
 | 401 | `AUTH_REQUIRED` | Missing or invalid credentials | Send a valid secret key or agent signature |
-| 403 | `MANDATE_FORBIDDEN` | The caller doesn't own this mandate | Act only on mandates owned by the calling agent/merchant |
+| 403 | `MANDATE_FORBIDDEN` | The caller doesn't own this mandate | Act only on mandates owned by the calling agent or application |
 | 403 | `MANDATE_MERCHANT_NOT_ALLOWED` | A charge fell outside a `listed` mandate's merchant | Charge only at the mandate's merchant, or use an `any`-scope mandate |
 | 404 | `MANDATE_NOT_FOUND` | No mandate with that id for the caller | Verify the mandate id via [List Mandates](/api-reference/mandate-list) |
 | 409 | `MANDATE_NOT_ACTIVE` | Charged a mandate that isn't `active` (e.g. paused, consumed, expired) | Resume it, or set up a new mandate |
@@ -175,7 +175,7 @@ Mandate routes authenticate with a secret key or an agent Ed25519 signature.
 | 500 | `CHARGE_ORDER_CREATE_FAILED` | The charge order could not be created | Contact support with the `X-Response-ID` |
 | 500 | `AGENT_NOT_FOUND` | The calling agent could not be loaded to encrypt credentials | Contact support with the `X-Response-ID` |
 
-[List Mandates](/api-reference/mandate-list) can also return `400 DASHBOARD_USER_REQUIRED`, `400 CUSTOMER_FILTER_NOT_SUPPORTED` (the `customer_id` filter works only with merchant keys) and `404 CUSTOMER_NOT_FOUND`.
+[List Mandates](/api-reference/mandate-list) can also return `400 DASHBOARD_USER_REQUIRED`, `400 CUSTOMER_FILTER_NOT_SUPPORTED` (the `customer_id` filter works only with application secret keys) and `404 CUSTOMER_NOT_FOUND`.
 
 Reporting a charge (`/charges/{txnId}/report`) can also return `404 CHARGE_NOT_FOUND`, `409 CHARGE_NOT_REPORTABLE` (the charge is no longer awaiting a result), `409 PAYMENT_AMOUNT_MISMATCH` (`amount_paid` is not the charge amount for `APPROVED`, or not `0` for `DECLINED`), `409 CHARGE_NO_TLI`, `502 VISA_CONFIRMATION_FAILED`, or `500 MANDATE_CHARGE_REPORT_DB_FAILED`. After `VISA_CONFIRMATION_FAILED` the charge is still awaiting a result, so the same report can be sent again. After `MANDATE_CHARGE_REPORT_DB_FAILED` the outcome reached Visa but was not saved; contact support with the `X-Response-ID` instead of reporting again.
 

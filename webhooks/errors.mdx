@@ -56,7 +56,7 @@ Some outcomes have limited or no webhook coverage.
 | More specific merchant causes | Some APIs return a broad checkout code plus a buyer-safe correction message. Webhooks use the code's fixed text and can be less specific. `VARIANT_UNAVAILABLE` has a second fixed text for a quantity limit, used only when the merchant reports that cause in a supported structured form; otherwise the webhook carries the code's default text. Shipping and stock details are included only when the merchant supplies a supported structured code. Prava doesn't infer them from text. |
 | Before credentials are issued | A definite failure recorded by Prava can emit `payment.failed`. See [Before credentials are issued](#before-credentials-are-issued). |
 | Before a durable attempt | Authentication, request validation, eligibility/budget checks, unknown resource IDs and errors before a durable payment attempt are returned by the API. They aren't financial lifecycle events. |
-| Other resources | Standalone provision-only card flows, later card lifecycle changes, mandate budget/consumption/terms changes, refunds/reversals/disputes, inventory/fulfillment after checkout and agent-account resources don't have these merchant webhook families. Don't infer any order-fulfillment claim from payment success. |
+| Other resources | Standalone provision-only card flows, later card lifecycle changes, mandate budget/consumption/terms changes, refunds/reversals/disputes, inventory/fulfillment after checkout and agent-account resources don't have these webhook families. Don't infer any order-fulfillment claim from payment success. |
 | Delivery errors | Receiver HTTP rejection, signature problems, delivery timeout/exhaustion and delivery problems on Prava's side belong to delivery history and incidents. They never change `data.error` or create a payment failure. |
 
 ### Before credentials are issued
@@ -123,12 +123,12 @@ The same recorded failure uses the **same public `error.code`** in the detailed 
 
 ### Where the shared contract applies
 
-This shared contract applies to detailed outcome responses and newly created events. The hosted checkout request and the merchant payment-result API both keep their existing contracts:
+This shared contract applies to detailed outcome responses and newly created events. The hosted checkout request and the payment-result API both keep their existing contracts:
 
 | API | Behavior |
 | --- | --- |
 | Hosted checkout request | Uses a separate HTTP error envelope. Network failures can return `VISA_PROVISION_FAILED` or `VISA_PROVISION_TIMEOUT`. |
-| Merchant payment-result API | Contains the specific stored cause. The webhook matches this detailed payment-result code. |
+| Payment-result API | Contains the specific stored cause. The webhook matches this detailed payment-result code. |
 
 - Other operation wrappers/admission errors without a recorded outcome remain synchronous API errors.
 - Retained events and replay bytes are never rewritten.

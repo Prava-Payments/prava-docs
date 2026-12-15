@@ -52,7 +52,7 @@ Each session is scoped to:
 
 ### 3. Authentication Controls
 
-*   **Passkey (WebAuthn)**: a biometric or security-key approval on the user's device, required to approve a payment and to set up a mandate. Prevents unauthorized agents from creating mandates. Pausing, resuming or cancelling a mandate does not need a passkey: the owner can do it from the dashboard, and the agent or merchant with its API credentials.
+*   **Passkey (WebAuthn)**: a biometric or security-key approval on the user's device, required to approve a payment and to set up a mandate. Prevents unauthorized agents from creating mandates. Pausing, resuming or cancelling a mandate does not need a passkey: the owner can do it from the dashboard, and the agent or application with its API credentials.
 *   **Device binding**: passkeys are registered per browser, so a passkey on one device cannot be used on another.
 *   **WebAuthn required**: if the user's device does not support WebAuthn (passkeys), transactions cannot be performed. There is no fallback mechanism; this ensures the highest level of authentication security.
 

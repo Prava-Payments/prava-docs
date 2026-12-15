@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased] — 2026-12-15-3
+
+### Changed
+
+- Call the developer's integration "your application", not "merchant": "merchant" now always means the store where the purchase happens. Covers the API reference (sessions, card enrollment, cards, mandates, errors), `openapi.json` descriptions, Payments, Guardrails, Quickstart, Dashboard, Collect PAN, the support snippet, webhook events and errors, and the sample callback URLs on Create Session and Enroll Card (now `app.example.com`, apart from the sample store's `acme.example.com`). API field names and error codes are unchanged.
+
 ## [Unreleased] — 2026-12-15-2
 
 ### Changed

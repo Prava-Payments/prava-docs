@@ -32,11 +32,11 @@ each transaction as `transactions[].card_id`.
 ## Body
 
 <ParamField body="user_id" type="string" required>
-  Unique identifier for the customer in your system (1–255 chars). Required for merchant (secret-key) sessions — omitting it returns `400 VAL_2001`.
+  Unique identifier for the customer in your system (1–255 chars). Required for sessions created with your secret key — omitting it returns `400 VAL_2001`.
 </ParamField>
 
 <ParamField body="user_email" type="string" required>
-  Customer email. Required for merchant sessions. Must be a valid email address.
+  Customer email. Required for sessions created with your secret key. Must be a valid email address.
 </ParamField>
 
 <ParamField body="total_amount" type="string" required>
@@ -137,7 +137,7 @@ each transaction as `transactions[].card_id`.
   Pre-select a card. Send one of the two fields below (see the note above).
   <Expandable title="card properties">
     <ParamField body="card_id" type="string">
-      An enrolled card id (the `enrollmentId` from the SDK's [`collectPAN()`](/sdk/cards/collect-pan), or a `card_id` from [List Cards](/api-reference/list-cards)). Scoped to this customer + merchant.
+      An enrolled card id (the `enrollmentId` from the SDK's [`collectPAN()`](/sdk/cards/collect-pan), or a `card_id` from [List Cards](/api-reference/list-cards)). Scoped to this customer and your application.
     </ParamField>
     <ParamField body="vault_ref_id" type="string">
       A Skyflow vault reference UUID. Triggers provisioning at session-create.
@@ -249,8 +249,8 @@ each transaction as `transactions[].card_id`.
 
 | Status | Code | Cause |
 |--------|------|-------|
-| 400 | `VAL_2001` | Validation error (missing/invalid fields; `user_id`/`user_email` missing on a merchant session; `quote: true` without a `quote_id`; `custom` missing when `quote` is not true). `details` names the fields. |
-| 400 | `CARD_NOT_FOUND` | Pre-selected `card_id` does not exist for this customer + merchant |
+| 400 | `VAL_2001` | Validation error (missing/invalid fields; `user_id`/`user_email` missing on a secret-key session; `quote: true` without a `quote_id`; `custom` missing when `quote` is not true). `details` names the fields. |
+| 400 | `CARD_NOT_FOUND` | Pre-selected `card_id` does not exist for this customer and your application |
 | 400 | `CARD_INACTIVE` | Pre-selected card is not active |
 | 400 | `PAYMENT_PROVIDER_UNSUPPORTED` | The `vault_ref_id` card's network isn't supported for this session |
 | 400 | `MANDATE_RECURRING_MUST_BE_SCOPED` | Recurring frequency sent with `merchant_scope: "any"` |
@@ -261,8 +261,8 @@ each transaction as `transactions[].card_id`.
 | 409 | `MASTERCARD_PAYMENT_CONTEXT_INCOMPLETE` | The `vault_ref_id` card is a Mastercard and the session lacks details Mastercard needs, such as `billing_address` |
 | 409 | `MASTERCARD_MANDATE_UNSUPPORTED` | The `vault_ref_id` card is a Mastercard and the session sets up a mandate. Mandates are Visa only for now |
 | 410 | `QUOTE_EXPIRED` | The quote expired before session creation |
-| 429 | `TRIES_EXHAUSTED` | Sandbox test-transaction limit reached for this merchant |
-| 500 | `MERCHANT_LOOKUP_ERROR` | Failed to load the merchant account for the key |
+| 429 | `TRIES_EXHAUSTED` | Sandbox test-transaction limit reached for your application |
+| 500 | `MERCHANT_LOOKUP_ERROR` | Failed to load the application for the key |
 | 500 | `CONFIG_ERROR` | Server-side configuration issue |
 | 503 | `MASTERCARD_AUTHENTICATION_UNAVAILABLE` | The `vault_ref_id` card is a Mastercard and Mastercard is unavailable for this session. Retry later or use another card |
 | 503 | `CARD_NETWORK_LOOKUP_UNAVAILABLE` | The `vault_ref_id` card's network could not be determined. Retry |
@@ -288,7 +288,7 @@ curl -X POST https://sandbox.api.prava.space/v1/sessions \
       }]
     },
     "integration_type": "full_checkout",
-    "callback_url": "https://acme.example.com/return"
+    "callback_url": "https://app.example.com/return"
   }'
 ```
 
@@ -352,7 +352,7 @@ resp = requests.post(
             }],
         },
         "integration_type": "full_checkout",
-        "callback_url": "https://acme.example.com/return",
+        "callback_url": "https://app.example.com/return",
     },
 )
 ```
@@ -376,7 +376,7 @@ const resp = await fetch("https://sandbox.api.prava.space/v1/sessions", {
       }],
     },
     integration_type: "full_checkout",
-    callback_url: "https://acme.example.com/return",
+    callback_url: "https://app.example.com/return",
   }),
 });
 ```

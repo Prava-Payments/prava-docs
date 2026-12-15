@@ -378,7 +378,7 @@ Raw provider errors, consent references, customer PII, instruction IDs and card 
 
 ## Quote request failures
 
-Subscribe explicitly to `quote.request_failed` to receive errors from admitted merchant-owned `POST /v1/shop/quote` requests. A quote ID may never have been created, so the resource is a **quote request**, identified by `qreq_...`.
+Subscribe explicitly to `quote.request_failed` to receive errors from admitted application-owned `POST /v1/shop/quote` requests. A quote ID may never have been created, so the resource is a **quote request**, identified by `qreq_...`.
 
 This event reports the **failure of the quote API request**, not the lifecycle of an existing quote or a payment.
 
@@ -431,7 +431,7 @@ Once an event is saved, it follows the normal [delivery and retry rules](/webhoo
 | Case | Why |
 | --- | --- |
 | Authentication, schema validation, rate-limit and invalid-idempotency-key rejections | They are synchronous admission errors. |
-| Agent-owned requests | They are outside merchant webhook coverage. |
+| Agent-owned requests | They are outside application webhook coverage. |
 | Product selection or address confirmation returned successfully | It is not a quote failure. |
 
 No request body, address/contact data, product URL, access grant or unverified quote ID is included.

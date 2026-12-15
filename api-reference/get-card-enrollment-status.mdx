@@ -10,7 +10,7 @@ Poll the lifecycle of a `full_enrollment` session created by
 [Enroll Card](/api-reference/enroll-card). This endpoint is server-to-server and returns no payment
 token, dynamic CVV, cryptogram, order, or transaction.
 
-`GET /v1/sessions/{sessionId}/status` · Authenticated with the same merchant secret key that
+`GET /v1/sessions/{sessionId}/status` · Authenticated with the same secret key that
 created the session.
 
 This endpoint supports only `full_enrollment` card sessions. Payment sessions must use
@@ -44,7 +44,7 @@ expiry.
 </ResponseField>
 
 <ResponseField name="card_id" type="string | null">
-  Merchant-scoped card identifier. It becomes non-null after card provisioning succeeds, even if
+  Card identifier, scoped to your application. It becomes non-null after card provisioning succeeds, even if
   later passkey work is incomplete or fails.
 </ResponseField>
 
@@ -99,8 +99,8 @@ When `error.retryable` is `true`, the cardholder retries inside the existing ifr
 - Keep polling this same `session_id` while the cardholder selects **Try again**.
 
 Prava retains the selected/provisioned card and restarts only the recoverable enrollment step.
-Incorrect OTP attempts remain inside the card-network experience and do not require merchant-side
-state.
+Incorrect OTP attempts remain inside the card-network experience and do not require any state on
+your side.
 
 ## Examples
 
@@ -269,7 +269,7 @@ status request itself could not be served.
 | Status | Code | Cause | Recovery |
 |---|---|---|---|
 | 401 | `AUTH_1001` / `AUTH_1002` | Missing or invalid secret key | Use the key that created the session |
-| 404 | `NOT_FOUND` | Session not found or owned by another merchant | Verify the session and environment |
+| 404 | `NOT_FOUND` | Session not found or owned by another application | Verify the session and environment |
 | 409 | `SESSION_STATUS_UNSUPPORTED` | The session is a payment or another unsupported flow | Use that flow's result endpoint |
 | 409 | `ENROLLMENT_ACTION_NOT_FOUND` | Enrollment action is not linked correctly | Contact support with the `X-Response-ID` |
 | 429 | Rate limited | Polling exceeded the endpoint limit | Back off before retrying |
