@@ -1,5 +1,6 @@
 ---
 title: "Webhook errors and coverage"
+icon: "triangle-alert"
 description: "Interpret webhook error codes, tell request errors from business outcomes, and see what webhooks cover."
 ---
 
@@ -60,7 +61,7 @@ Some outcomes have limited or no webhook coverage.
 
 ### Before credentials are issued
 
-A definite failure recorded by Prava can emit `payment.failed` with `failure_stage: credential_issuance` and `outcome_source: prava_observed`. Supported cases include those marked **Yes**:
+Cases marked **Yes** can emit `payment.failed` with `failure_stage: credential_issuance` and `outcome_source: prava_observed`:
 
 | Case | Emits `payment.failed` |
 | --- | --- |
@@ -98,18 +99,16 @@ The same recorded failure uses the **same public `error.code`** in the detailed 
 
 ### Code names and messages
 
-- Existing codes are preserved, including previously exposed names that mention a card network. This release doesn't rename, remove or collapse them.
-- Historical codes that include a card-network name remain documented for compatibility, because existing integrations already receive them.
-- Any future public-code rename, including for those historical codes, needs an explicitly versioned API release. There's no calendar cutover or automatic switch.
+- Existing codes are preserved, including names that mention a card network. They stay documented because existing integrations receive them. This release doesn't rename, remove or collapse them.
+- Any future public-code rename needs an explicitly versioned API release. There's no calendar cutover or automatic switch.
 - Messages come from fixed safe copy. Raw provider text is excluded.
 - Unknown codes use the family's generic fallback.
-- Branch on codes, tolerate future codes and absent additive fields, and don't parse messages.
 
 ### Shopper reports and legacy claims
 
 - `PAYMENT_DECLINED`, `USER_CANCELLED`, `AUTH_CANCELLED` and `AUTH_INCOMPLETE` remain distinct.
 - Session-user reports can describe authentication or cancellation, or a generic `PAYMENT_FAILED`.
-- A browser-supplied issuer reason is never returned as an attested financial result. It never creates `payment.failed` and never supplies an issuer reason in any event.
+- A browser-supplied issuer reason is never returned as an attested financial result, never creates `payment.failed`, and never appears in any event.
 - Legacy financial claims with caller-controlled diagnostic metadata are also generic.
 - Known non-issuer legacy setup/provisioning aliases stay compatible. Stored diagnostics are unchanged.
 
@@ -157,8 +156,6 @@ In [Charge a Mandate](/api-reference/mandate-charge) responses:
 | `errorCode` | Keeps existing known values, including on a deduplicated response. Match `errorCode` in your handler. |
 | `errorMessage` | Now uses fixed, safe text from this catalog instead of raw provider diagnostics. Don't parse it for upstream threshold or validation details. |
 
-Unknown codes use the safe family fallback.
-
 ## Error codes
 
 Each table lists codes with their fixed messages. A code can have more than one fixed message; its row lists each. Keep these limits in mind:
@@ -168,7 +165,7 @@ Each table lists codes with their fixed messages. A code can have more than one 
 - A listed code doesn't mean every upstream processor can supply it.
 - Raw processor diagnostics and customer data are excluded.
 
-<Warning>Timeout, pending, malformed-response and unknown-issuance codes never produce `payment.failed`.</Warning>
+Timeout, pending, malformed-response and unknown-issuance codes never produce `payment.failed`.
 
 ### Payment attempts and mandate setup
 

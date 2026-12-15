@@ -1,13 +1,13 @@
 ---
 title: 'Go-Live Checklist'
-description: 'Everything between a working sandbox integration and live payments — and exactly which steps need Prava.'
+description: 'The steps from a working sandbox integration to live payments, and which ones need Prava.'
 icon: 'rocket'
 ---
 
 import NeedsPrava from '/snippets/needs-prava.mdx';
 
 You've completed the flow in sandbox ([tutorial](/guides/add-payments-to-your-ai-app) ·
-[REST walkthrough](/guides/rest-checkout-walkthrough)). Here's the full path to production.
+[hosted checkout](/guides/rest-checkout-walkthrough)). These are the steps to production.
 
 ## The checklist
 
@@ -19,9 +19,10 @@ You've completed the flow in sandbox ([tutorial](/guides/add-payments-to-your-ai
 </Step>
 <Step title="Switch to production from the dashboard">
   Production is a separate environment you enable at
-  [dashboard.prava.space](https://dashboard.prava.space) (the [developer dashboard](/dashboard)).
+  [dashboard.prava.space](https://dashboard.prava.space).
   Going live may require additional
-  verification of your entity:
+  verification of your entity (KYB). See
+  [what KYB asks for](/guides/compliance#sdk-/-api-integrators-kyb) so you can have it ready:
 
   <NeedsPrava />
 </Step>
@@ -33,25 +34,32 @@ You've completed the flow in sandbox ([tutorial](/guides/add-payments-to-your-ai
 
   Keys are environment-bound: a `sk_test_*` key against the production host fails with `AUTH_1001`.
 </Step>
-<Step title="Lock down your secret key">
+<Step title="Generate your secret key">
   `sk_live_*` lives only in server-side env/secret storage, never in client code, version control,
   or logs. Rotate immediately if exposed.
 </Step>
-<Step title="Wire up failure handling">
-  - Report **every** outcome via [Report Status](/api-reference/report-status), including `DECLINED`.
-  - Handle session expiry (15 min): create sessions late, and re-create rather than reuse.
-  - Log the `X-Response-ID` header from every Prava response; it's how support traces issues.
+<Step title="Start your transactions">
+  You're live. Start taking payments by creating sessions with your `sk_live_*` key against
+  `https://api.prava.space`, the same way as in sandbox.
 </Step>
 </Steps>
 
-## Quick self-audit
-
-| Check | Where |
-|-------|-------|
-| One full sandbox payment reached `completed` | [Testing in Sandbox](/api-reference/testing) |
-| Production enabled + entity verified | dashboard.prava.space |
-| Live keys deployed server-side only | your infra |
-| Declines and expiry handled + reported | your code |
-
 Questions at any step: [support@prava.space](mailto:support@prava.space). Include the
 `X-Response-ID` of any failing request.
+
+## Next steps
+
+<CardGroup cols={2}>
+<Card title="Webhooks" icon="webhook" href="/webhooks/overview">
+  Get the payment result pushed to you instead of polling.
+</Card>
+<Card title="Errors reference" icon="triangle-alert" href="/api-reference/errors">
+  Every code you might hit, with recovery steps.
+</Card>
+<Card title="Compliance & Verification" icon="shield-check" href="/guides/compliance">
+  What KYB asks for and how verification works.
+</Card>
+<Card title="API Reference" icon="server" href="/api-reference/overview">
+  Create sessions, read payment results, and report status server-side.
+</Card>
+</CardGroup>

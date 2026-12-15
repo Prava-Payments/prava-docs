@@ -6,11 +6,9 @@ openapi: '/api-reference/openapi.json POST /v1/mandates/{id}/charges/{txnId}/rep
 playground: 'interactive'
 ---
 
-Reconcile a mandate charge outcome and settle it with the card network. Call this after checking out with the credentials from [Charge a Mandate](/api-reference/mandate-charge).
+Call this after checking out with the credentials from [Charge a Mandate](/api-reference/mandate-charge).
 
 `POST /v1/mandates/{id}/charges/{txnId}/report` · Authenticated with your secret key (merchants) or Ed25519 signature (agents).
-
-Need to **create** a mandate? Mandate creation is part of the Session APIs — [create a mandate](/api-reference/create-session#mandate-setup) with a `mandate_setup` block on Create Session.
 
 ## Path parameters
 
@@ -37,7 +35,6 @@ Need to **create** a mandate? Mandate creation is part of the Session APIs — [
 ## Notes
 
 - Reporting a one-time mandate charge as `APPROVED` moves the mandate to `consumed`; recurring mandates stay `active`.
-- `authorization_code`, `response_code`, and `amount_paid` are optional and recorded when supplied.
 
 ## Error responses
 

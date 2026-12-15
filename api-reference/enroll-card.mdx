@@ -10,11 +10,9 @@ Register a card for a merchant-scoped customer without creating an order, transa
 
 `POST /v1/sessions/enroll-card` · Authenticated with your secret key.
 
-<Note>
-  This endpoint has two deliberately different contracts. `provision_only` is a synchronous,
-  server-to-server operation. `full_enrollment` creates an interactive session that the cardholder
-  completes on Prava's secure surface.
-</Note>
+This endpoint has two different contracts. `provision_only` is a synchronous,
+server-to-server operation. `full_enrollment` creates an interactive session that the cardholder
+completes on Prava's secure surface.
 
 ## Choose the request shape
 
@@ -24,16 +22,11 @@ Register a card for a merchant-scoped customer without creating an order, transa
 | Full enrollment with card entry | `full_enrollment` | Omit | Embedded or hosted | Session artifacts | Yes |
 | Full enrollment with an already-vaulted card | `full_enrollment` | Include | Embedded or hosted passkey flow | Session artifacts | Yes |
 
-<Warning>
-  Do not send iframe-only fields with `provision_only`. The request schemas are strict:
-  `integration_type` and `callback_url` are accepted only with `full_enrollment`, and unknown
-  fields return `400 VAL_2001`.
-</Warning>
+Do not send iframe-only fields with `provision_only`. The request schemas are strict:
+`integration_type` and `callback_url` are accepted only with `full_enrollment`, and unknown
+fields return `400 VAL_2001`.
 
 ## Request examples by use case
-
-Choose the example that matches both where the card comes from and how Prava's secure surface
-should open.
 
 <RequestExample>
 ```bash Provision only
@@ -235,9 +228,6 @@ void prava.collectPAN({
   iframeUrl: session.iframe_url,
   container: '#card-setup',
 
-  // Card provisioning completed. Full enrollment may still be in progress.
-  onSuccess: (card) => console.log(card.enrollmentId),
-
   // Card provisioning and passkey readiness are both complete.
   onEnrollmentComplete: (result) => {
     console.log(result.card_id, result.passkey);
@@ -251,8 +241,8 @@ void prava.collectPAN({
 });
 ```
 
-    Keep the SDK mounted after `onSuccess`. For a full-enrollment session, completion is signaled by
-    `onEnrollmentComplete`, and your backend should confirm it through
+    Keep the SDK mounted until `onEnrollmentComplete` or `onEnrollmentCancelled`. After
+    `onEnrollmentComplete`, confirm the result from your backend with
     [Get Card Enrollment Status](/api-reference/get-card-enrollment-status).
   </Tab>
   <Tab title="Hosted">
@@ -263,9 +253,8 @@ void prava.collectPAN({
 window.location.href = session.iframe_url;
 ```
 
-    With `callback_url`, Prava redirects after completion. Without one, Prava keeps the completion
-    result visible and tells the cardholder they can safely close the window. In both cases your
-    backend determines the result by polling the status endpoint.
+    With `callback_url`, Prava redirects after completion; without one, the final screen stays
+    visible. In both cases your backend determines the result by polling the status endpoint.
   </Tab>
 </Tabs>
 
@@ -280,20 +269,13 @@ window.location.href = session.iframe_url;
     `session_id`.
   </Step>
   <Step title="Poll from your backend">
-    Poll `GET /v1/sessions/{sessionId}/status`. Do not send your secret key from the browser.
+    Poll `GET /v1/sessions/{sessionId}/status`.
   </Step>
   <Step title="Accept the terminal result">
     Enrollment succeeded only when `status` is `completed` and `outcome` is
     `fully_enrolled`.
   </Step>
 </Steps>
-
-<Note>
-  Retries happen inside the same iframe. If the status response contains
-  `error.retryable: true`, do not create a new session and do not call a retry endpoint. Keep the
-  current iframe available while the cardholder selects **Try again**; Prava reuses the already
-  selected or provisioned card.
-</Note>
 
 ## Error responses
 
@@ -308,6 +290,3 @@ window.location.href = session.iframe_url;
 
 Full-enrollment failures that occur after the session is created are returned through the status
 resource, not by changing this create response.
-
-Every response includes an `X-Response-ID` header. Include it when contacting
-[support@prava.space](mailto:support@prava.space).

@@ -1,19 +1,17 @@
 ---
 title: 'List Cards'
 description: 'Retrieve enrolled cards for a customer'
-icon: 'credit-card'
+icon: 'wallet-cards'
 openapi: '/api-reference/openapi.json GET /v1/listCards'
 playground: 'interactive'
 ---
 
-Retrieve a customer's enrolled cards. Only non-sensitive card metadata is returned — full PANs (the real card numbers) are never exposed.
+Retrieve a customer's enrolled cards. Only non-sensitive card metadata is returned. Full PANs (the real card numbers) are never exposed.
 
 `GET /v1/listCards` · Authenticated with your secret key.
 
-<Note>
-  Cards are scoped by `merchant_id` (derived from your secret key) and the `customer_id` query
-  parameter.
-</Note>
+Cards are scoped by `merchant_id` (derived from your secret key) and the `customer_id` query
+parameter.
 
 ## Query parameters
 

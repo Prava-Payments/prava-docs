@@ -1,17 +1,12 @@
 ---
 title: 'Navigating These Docs'
 description: 'How to read these docs as a human, and how to feed them to an AI tool or agent.'
-icon: 'robot'
+icon: 'compass'
 ---
 
-These docs are built for two kinds of readers: people, and the AI tools people build with. This page
-covers both.
-
-<Note>
-  **Two different MCP servers.** The **docs MCP** on this page (`docs.prava.space/mcp`) lets an AI
-  *read these docs*. The **payments MCP** (`mcp.pay.prava.space/mcp`) lets an agent actually *pay*;
-  see [Prava MCP](/mcp/overview).
-</Note>
+**Two different MCP servers.** The **docs MCP** on this page (`docs.prava.space/mcp`) lets an AI
+*read these docs*. The **payments MCP** (`mcp.pay.prava.space/mcp`) lets an agent actually *pay*;
+see [Prava MCP](/mcp/overview).
 
 ## Reading as a human
 
@@ -32,21 +27,16 @@ dashboard. Stuck on anything else? [FAQ](/developer-faq).
 
 Three ways, from lightest to deepest:
 
-1. **Paste an index**: [`llms.txt`](https://docs.prava.space/llms.txt) (page index) or
-   [`llms-full.txt`](https://docs.prava.space/llms-full.txt) (entire docs as one file) into any LLM.
-2. **Per-page**: every page has a top-right AI menu (copy as Markdown, open in ChatGPT/Claude, view
-   raw Markdown).
-3. **Connect the docs MCP** (below): your coding agent gets a live "search the Prava docs" tool and
-   answers from current pages instead of stale training data.
-
-And when the agent should *act*, not only read: connect the
-[payments MCP](/mcp/connect) too.
+1. **Paste an index**: [`llms.txt`](https://docs.prava.space/llms.txt) or
+   [`llms-full.txt`](https://docs.prava.space/llms-full.txt) into an LLM.
+2. **Per-page**: use the top-right AI menu on any page.
+3. **Connect the docs MCP** (below) so your coding agent can search current pages.
 
 ## Connect the docs MCP server
 
-We host a standard **Model Context Protocol (MCP)** server for these docs. MCP is an open protocol, so
-**any MCP-compatible AI tool** can connect to the same endpoint and gain a "search the Prava docs"
-capability: Claude Code, Cursor, VS Code / Copilot, Windsurf, Cline, Continue, Goose, Zed, and others.
+We host a standard **Model Context Protocol (MCP)** server for these docs. MCP-compatible tools such as
+Claude Code, Cursor, VS Code / Copilot, Windsurf, Cline, Continue, Goose and Zed can connect to it and
+get a "search the Prava docs" capability.
 
 Add this to your client's MCP settings:
 
@@ -88,7 +78,7 @@ npx -y mcp-remote https://docs.prava.space/mcp
 ```
 
 Once connected, ask your agent things like *"Using the Prava docs, how do I create a payment session?"*
-and it will pull the answer straight from these pages.
+and it answers from these pages.
 
 ## Feed the docs to any LLM (llms.txt)
 
@@ -99,8 +89,6 @@ Prefer to paste context into a model directly? These docs publish machine-readab
 | [`https://docs.prava.space/llms.txt`](https://docs.prava.space/llms.txt) | A concise index of every page; good for navigation. |
 | [`https://docs.prava.space/llms-full.txt`](https://docs.prava.space/llms-full.txt) | The full docs as one text file; paste it in for complete context. |
 
-Drop either URL (or its contents) into ChatGPT, Claude, or any LLM to ground it in Prava's documentation.
-
 ## Per-page AI actions
 
 Every page has an AI menu in the top-right:
@@ -108,9 +96,3 @@ Every page has an AI menu in the top-right:
 - **Copy page**: copy the page as clean Markdown.
 - **Open in ChatGPT / Claude**: start a chat pre-loaded with this page.
 - **View as Markdown**: see the raw Markdown a model would read.
-
-## Why this matters for Prava
-
-Prava is built for AI agents. Making the docs first-class for the tools your developers already use
-(Cursor, Claude Code, and others) means less guesswork, fewer hallucinated API calls, and a faster path
-from "what's Prava?" to a working integration.

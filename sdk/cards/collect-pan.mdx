@@ -1,12 +1,12 @@
 ---
 title: 'Collect Card Details'
 description: 'Securely collect and tokenize user payment cards'
-icon: 'credit-card'
+icon: 'text-cursor-input'
 ---
 
 ## Overview
 
-The `collectPAN()` method securely collects credit card details from users through an isolated iframe. The card data is tokenized via Prava's PCI DSS vault and returns only safe metadata — your servers never see the raw PAN.
+`collectPAN()` collects card details in an isolated iframe and tokenizes them in Prava's PCI DSS vault. Your servers never see the raw PAN.
 
 ## Method Signature
 
@@ -21,9 +21,7 @@ prava.collectPAN(options: CollectPANOptions): Promise<CollectPANResult>
 
   <Expandable title="properties">
     <ParamField path="sessionToken" type="string" required>
-      The `session_token` (JWT) from your backend session response — it authenticates in-session SDK
-      calls. Note: the session identifier the iframe loads is already embedded in `iframe_url`
-      (`?session=<session_id>`); you never build that URL yourself.
+      The `session_token` (JWT) from your backend session response. It authenticates in-session SDK calls.
     </ParamField>
 
     <ParamField path="iframeUrl" type="string" required>
@@ -44,8 +42,8 @@ prava.collectPAN(options: CollectPANOptions): Promise<CollectPANResult>
     </ParamField>
 
     <ParamField path="onSuccess" type="(result: CollectPANResult) => void">
-      Called when card provisioning succeeds. In a `full_enrollment` session, passkey work may
-      still be in progress; use `onEnrollmentComplete` for the final enrollment result.
+      Not emitted today; do not rely on it. Read payment results on your server with Get Payment
+      Result or webhooks. Use `onEnrollmentComplete` for the final enrollment result.
     </ParamField>
 
     <ParamField path="onEnrollmentComplete" type="(payload: CardEnrollmentCompletePayload) => void">
@@ -76,48 +74,22 @@ prava.collectPAN(options: CollectPANOptions): Promise<CollectPANResult>
 
 ## Return Value
 
-<ResponseField name="result" type="CollectPANResult">
-  <Expandable title="properties">
-    <ResponseField name="enrollmentId" type="string">
-      Unique identifier for the collected card
-    </ResponseField>
-
-    <ResponseField name="last4" type="string">
-      Last 4 digits of the card number
-    </ResponseField>
-
-    <ResponseField name="brand" type="string">
-      Card brand (`visa`, etc.)
-    </ResponseField>
-
-    <ResponseField name="expMonth" type="number">
-      Card expiration month (1-12)
-    </ResponseField>
-
-    <ResponseField name="expYear" type="number">
-      Card expiration year (4 digits)
-    </ResponseField>
-  </Expandable>
-</ResponseField>
-
-<Note>
-The `enrollmentId` identifies the collected card on the server side. Use your backend and the
-[API Reference](/api-reference/overview) to read payment results and report status for that card.
-</Note>
+`collectPAN()` returns a promise, but it does not resolve today, so do not `await` it. Call it with
+`void` and use the callbacks above. Read the payment result on your server with
+[Get Payment Result](/api-reference/get-payment-result) or [webhooks](/webhooks/overview).
 
 ## Full card-enrollment sessions
 
 When `collectPAN()` receives a session created by
 [Enroll Card](/api-reference/enroll-card) with `enrollment_mode: "full_enrollment"`, its normal
-`onSuccess` callback still reports the earlier card-provisioning milestone. Keep the SDK and iframe
-mounted until `onEnrollmentComplete` or `onEnrollmentCancelled`.
+completion is signaled only by `onEnrollmentComplete` or `onEnrollmentCancelled`. Keep the SDK and
+iframe mounted until one of them fires.
 
 ```typescript
 void prava.collectPAN({
   sessionToken: session.session_token,
   iframeUrl: session.iframe_url,
   container: '#card-form',
-  onSuccess: (card) => console.log('Card provisioned', card.enrollmentId),
   onEnrollmentComplete: (result) => {
     console.log('Full enrollment complete', result.card_id, result.passkey);
   },
@@ -138,12 +110,12 @@ does not require a new SDK call: leave the iframe mounted while the cardholder s
 ```typescript React
 import { useEffect, useRef, useState } from 'react';
 import { PravaSDK } from '@prava-sdk/core';
-import type { CollectPANResult } from '@prava-sdk/core';
+import type { CardEnrollmentCompletePayload } from '@prava-sdk/core';
 
 function CardEnrollment({ session }: { session: { session_token: string; iframe_url: string } }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const sdkRef = useRef<PravaSDK | null>(null);
-  const [enrolled, setEnrolled] = useState<CollectPANResult | null>(null);
+  const [enrolled, setEnrolled] = useState<CardEnrollmentCompletePayload | null>(null);
 
   useEffect(() => {
     const sdk = new PravaSDK({ publishableKey: 'pk_test_xxx' });
@@ -154,7 +126,7 @@ function CardEnrollment({ session }: { session: { session_token: string; iframe_
   const handleEnroll = async () => {
     if (!sdkRef.current || !containerRef.current) return;
 
-    const result = await sdkRef.current.collectPAN({
+    void sdkRef.current.collectPAN({
       sessionToken: session.session_token,
       iframeUrl: session.iframe_url,
       container: containerRef.current,
@@ -162,10 +134,7 @@ function CardEnrollment({ session }: { session: { session_token: string; iframe_
       onChange: (state) => {
         console.log('Complete:', state.isComplete);
       },
-      onSuccess: (data) => {
-        console.log(`Enrolled: •••• ${data.last4}`);
-        setEnrolled(data);
-      },
+      onEnrollmentComplete: (payload) => setEnrolled(payload),
       onError: (err) => console.error(err.code, err.message),
     });
   };
@@ -174,7 +143,7 @@ function CardEnrollment({ session }: { session: { session_token: string; iframe_
     <div>
       <div ref={containerRef} />
       <button onClick={handleEnroll}>Enroll Card</button>
-      {enrolled && <p>Card enrolled: {enrolled.brand} •••• {enrolled.last4}</p>}
+      {enrolled && <p>Card enrolled: {enrolled.card_id}</p>}
     </div>
   );
 }
@@ -189,7 +158,7 @@ const prava = new PravaSDK({ publishableKey: 'pk_test_xxx' });
 const session = await fetch('/api/session').then(r => r.json());
 
 // Collect card via secure iframe
-const card = await prava.collectPAN({
+void prava.collectPAN({
   sessionToken: session.session_token,
   iframeUrl: session.iframe_url,
   container: '#card-form',
@@ -197,8 +166,8 @@ const card = await prava.collectPAN({
   onChange: (state) => {
     document.getElementById('submit-btn').disabled = !state.isComplete;
   },
-  onSuccess: (data) => {
-    console.log(data.enrollmentId, data.last4, data.brand);
+  onEnrollmentComplete: (payload) => {
+    console.log(payload.card_id, payload.passkey);
   },
   onError: (err) => console.error(err.code, err.message),
 });
@@ -212,54 +181,18 @@ const card = await prava.collectPAN({
 
 ## Flow Diagram
 
-```mermaid
-sequenceDiagram
-    participant App as Your App
-    participant SDK as Prava SDK
-    participant Iframe as Secure Iframe
-    participant Backend as Prava Backend
-    participant Network as Card Network
+<div className="pv-flow">
+  <div className="pv-flow-node"><span className="pv-flow-tile"><Icon icon="code" size={15} /></span><b>Your app</b><span>Calls <code>collectPAN</code>; the SDK mounts Prava's form</span></div>
+  <div className="pv-flow-edge"></div>
+  <div className="pv-flow-node"><span className="pv-flow-tile"><Icon icon="credit-card" size={15} /></span><b>Cardholder</b><span>Enters the card, approves with a passkey</span></div>
+  <div className="pv-flow-edge"></div>
+  <div className="pv-flow-node"><span className="pv-flow-tile"><Icon icon="shield-check" size={15} /></span><b>Prava</b><span>Tokenizes the card and issues a one-time credential</span></div>
+  <div className="pv-flow-edge"></div>
+  <div className="pv-flow-node"><span className="pv-flow-tile"><Icon icon="server" size={15} /></span><b>Your server</b><span>Reads the result with Get Payment Result or a webhook</span></div>
+</div>
 
-    App->>SDK: collectPAN(sessionToken, iframeUrl)
-    SDK->>Iframe: Mount iframe
-    Iframe-->>SDK: onReady()
-    SDK-->>App: Form ready
-
-    Note over Iframe: User enters card details
-
-    Iframe->>Backend: Tokenize via PCI DSS vault
-    Backend->>Network: Provision token
-    Network-->>Backend: Enrollment complete
-    Backend-->>Iframe: Success
-    Iframe-->>SDK: onSuccess(result)
-    SDK-->>App: CollectPANResult
-```
-
-## Under the Hood
-
-When you call `collectPAN()`, here's what happens:
-
-<Steps>
-<Step title="Iframe Injection">
-The SDK injects a secure, sandboxed iframe into your specified container. The iframe is served from Prava's domain — card data never touches your DOM or servers.
-</Step>
-
-<Step title="Session Validation">
-The iframe validates the session token with Prava's backend to ensure the request is legitimate and not expired.
-</Step>
-
-<Step title="User Input">
-The user enters their card details (number, expiry, CVV) in the iframe form with real-time validation.
-</Step>
-
-<Step title="PCI DSS Vaulting">
-When the user submits, the iframe tokenizes the PAN via Prava's PCI DSS vault. Your servers never see the raw card number.
-</Step>
-
-<Step title="Result">
-The enrollment result (with `enrollmentId`, `last4`, `brand`, `expMonth`, `expYear`) is returned to your app.
-</Step>
-</Steps>
+For a full card-enrollment session, the last step happens in the browser instead: the SDK calls
+`onEnrollmentComplete` (see [Full card-enrollment sessions](#full-card-enrollment-sessions)).
 
 ## Validation States
 
@@ -307,21 +240,21 @@ onChange: (state) => {
 **Never** attempt to bypass the iframe or collect card data directly. The iframe is sandboxed with `allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox` and a permissions policy of `payment; publickey-credentials-get; publickey-credentials-create`. Card data never touches your DOM, JS, or servers.
 </Warning>
 
-<Note>
 PostMessage communication is origin-locked. The iframe resolves its backend from its own hostname — merchants cannot inject a fake backend URL.
-</Note>
 
-## Next Steps
+## Next steps
 
 <CardGroup cols={2}>
+<Card title="Get Payment Result" icon="receipt" href="/api-reference/get-payment-result">
+  Read the outcome after the card is collected.
+</Card>
+<Card title="Webhooks" icon="webhook" href="/webhooks/overview">
+  Get the payment result pushed to you instead of polling.
+</Card>
 <Card title="Enroll Card (API)" icon="credit-card" href="/api-reference/enroll-card">
-  Create a provision-only or full card-enrollment session
+  Create a provision-only or full card-enrollment session.
 </Card>
 <Card title="List Cards (API)" icon="list" href="/api-reference/list-cards">
-  Retrieve a customer's enrolled cards server-side
-</Card>
-
-<Card title="Get Payment Result" icon="receipt" href="/api-reference/get-payment-result">
-  Read the outcome after the card is collected
+  Retrieve a customer's enrolled cards server-side.
 </Card>
 </CardGroup>

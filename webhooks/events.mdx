@@ -1,5 +1,6 @@
 ---
 title: "Webhook event catalog"
+icon: "list"
 description: "Every webhook event type, the shared envelope, and payment, card lifecycle, enrollment, mandate and quote-request event data."
 ---
 
@@ -26,10 +27,6 @@ V1 excludes:
 - full-enrollment result events for provision-only synchronous enrollment (a newly stored card still emits `card.saved`)
 - card lifecycle changes other than saving and deletion, such as display-metadata updates
 - failures before a durable payment attempt exists
-
-Explicit payment-success simulation is supported for sandbox checkout and
-quote-backed mandate charges. Genuine credential issuance and simulated success
-produce payment events with distinct [outcome sources](#outcome-sources).
 
 ### Who receives an event
 
@@ -90,12 +87,6 @@ Every event shares this envelope. This example is a `payment.succeeded` event:
 - **Expect identical replays.** Event payloads keep their original schema version and bytes through retries and replays.
 
 `GET /v1/webhook-event-types` returns descriptions, supported flows, JSON schemas and safe examples for every type.
-
-The schema version remains `2026-10-08`. New payment events add `data.card_id`,
-and sandbox simulated success adds the `sandbox_simulated` outcome source.
-Refresh any pinned catalog schemas or strict outcome-source enums before testing
-these sandbox events. Older retained event bytes are unchanged and can omit
-`card_id`.
 
 Payloads omit payment credentials, network tokens, dynamic CVV, full card numbers, provider/vault references, addresses, email, and raw metadata. A Prava `card_id` is an opaque application-scoped identifier.
 
@@ -224,7 +215,7 @@ Use `user_id` to associate the card with your user, including when `session_id` 
 
 Deduplicate deliveries by event `id` and retain the highest `resource.version` per card. Delivery is unordered: a delayed version `1` save must not restore a card after version `2` deletion. A historical card can first appear as a version `2` deletion; earlier saves are not backfilled. Saving the physical card again after removal creates a new Card ID.
 
-The schema version remains `2026-10-08`. Refresh pinned catalog validators before subscribing to the two new event types.
+Refresh pinned catalog validators before subscribing to the two new event types.
 
 ## Mandate charges and lifecycle
 
@@ -234,10 +225,8 @@ Mandate charges use `payment.credentials_ready`, `payment.succeeded` and `paymen
 
 New regular and quote-backed mandate charges report the card the mandate was set up with as `data.card_id`. It is `null` when that card cannot be determined safely. Previously captured events remain unchanged, including on delivery retries. Use `data.mandate_id` and the transaction's `resource.id` to correlate charges.
 
-- Newly created payment events include `data.mandate_id` for an owned mandate charge, or `null` for other payment flows.
-- Older retained payloads may omit this additive field.
-- Use the mandate ID to correlate charges without another API request.
-- Issued credentials do not establish payment success or final settlement.
+- Older retained payloads may omit `data.mandate_id`.
+- Correlating by `data.mandate_id` needs no extra API request.
 
 ### Lifecycle events
 
@@ -298,7 +287,7 @@ Prava detects clock-driven expiry automatically. You don't need to call the stat
 - Once expiry is recorded, later local pause, resume or cancel changes do not emit another lifecycle notification for that expired mandate.
 - If a mandate's stored deadlines conflict, Prava doesn't send an expiry event rather than guess.
 
-<Tip>The API can retain its stored `status`. Compare `valid_until` with the current time as well as checking `state` and `status`. A paused mandate can still report `state: "paused"` after its deadline.</Tip>
+The API can retain its stored `status`. Compare `valid_until` with the current time as well as checking `state` and `status`. A paused mandate can still report `state: "paused"` after its deadline.
 
 **Delays and backfill**
 
@@ -369,11 +358,6 @@ Raw provider errors, consent references, customer PII, instruction IDs and card 
 | Cancellation is recorded earlier | It remains cancelled. |
 | Revocation is repeated | It retains its original recording timestamp, so retrying a previous cancellation after expiry cannot change it into an expiry event. |
 
-### Session expiry
-
-- Prava detects expiry automatically for unfinished sessions that expire after webhooks were enabled.
-- Enabling webhooks does not backfill past results or expirations.
-
 ## Quote request failures
 
 Subscribe explicitly to `quote.request_failed` to receive errors from admitted merchant-owned `POST /v1/shop/quote` requests. A quote ID may never have been created, so the resource is a **quote request**, identified by `qreq_...`.
@@ -398,13 +382,11 @@ This event reports the **failure of the quote API request**, not the lifecycle o
 }
 ```
 
-<Warning>
 `quote.request_failed` is best-effort. Prava doesn't guarantee an event for every failed quote request: during bursts of failures, such as a downstream outage, some failures may not produce a webhook, and missed events aren't sent later. Always handle the API's error response directly; don't wait for a webhook to learn that a request failed.
-</Warning>
 
 ### The request ID header
 
-The failed HTTP response includes `Prava-Quote-Request-Id` only after an event is confirmed persisted for an active, verified, explicitly subscribed endpoint.
+Whether the failed HTTP response includes `Prava-Quote-Request-Id`:
 
 | Situation | `Prava-Quote-Request-Id` |
 | --- | --- |
@@ -435,7 +417,3 @@ Once an event is saved, it follows the normal [delivery and retry rules](/webhoo
 | Product selection or address confirmation returned successfully | It is not a quote failure. |
 
 No request body, address/contact data, product URL, access grant or unverified quote ID is included.
-
-### No quote lifecycle events
-
-There are currently no independent `quote.ready`, `quote.updated` or `quote.expired` lifecycle events. Expiry reported during a quote request can appear as its error; it is not a background notification that every quote expired. See [coverage and missing events](/webhooks/errors#coverage-boundaries).
