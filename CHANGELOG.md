@@ -1,5 +1,15 @@
 # Changelog
 
+## [Unreleased] — 2026-12-15-3
+
+### Fixed
+
+- Introduction: the hero bird no longer disappears on narrower layouts; it stays full strength down to a 700 px hero and shows faded behind the text below that.
+
+### Changed
+
+- Sidebar: the Add Payments to Your AI App folder opens only on its own pages or when clicked, instead of staying open on every page.
+
 ## [Unreleased] — 2026-12-15-2
 
 ### Changed

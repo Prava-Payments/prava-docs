@@ -90,7 +90,6 @@
               {
                 "group": "Add Payments to Your AI App",
                 "icon": "credit-card",
-                "expanded": true,
                 "pages": [
                   "sdk/integration-modes",
                   "sdk/embedded-checkout",
