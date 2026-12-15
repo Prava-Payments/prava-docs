@@ -27,7 +27,7 @@ None of the synthetic tests prove that a payment or enrollment happened.
 3. Click **Verify destination**. Your receiver must validate the signature and return the exact challenge in a small JSON response with a `2xx` status.
 4. Select a subscribed event type and click **Send test event**. Confirm your receiver accepts it.
 
-Synthetic events have `test: true`. Accept them to validate delivery, but don't charge, enroll a card or perform other business side effects for them.
+Synthetic events have <code style={{ whiteSpace: 'nowrap' }}>test: true</code>. Accept them to validate delivery, but don't charge, enroll a card or perform other business side effects for them.
 
 ## Test automatic retries and replay
 
@@ -63,7 +63,7 @@ Use queued tests for this check, because direct test requests use the current se
 Run the supported sandbox payment, full card-enrollment or mandate-setup flow with the same application. Then compare the persisted API result with the [expected event](/webhooks/events), delivery history and your receiver inbox.
 
 - Check the event's application, environment, resource ID and version.
-- Actual lifecycle events aren't marked `test: true`.
+- Actual lifecycle events aren't marked <code style={{ whiteSpace: 'nowrap' }}>test: true</code>.
 - Test completion, failure, cancellation and expiry as separate cases.
 - Check that removing a subscription stops new automatic deliveries for that event type.
 - Creating a session alone doesn't necessarily produce an event.

@@ -18,12 +18,13 @@
 [style*="/lucide/"][style*="/credit-card.svg"] { -webkit-mask-image: url("/icons/card.svg") !important; mask-image: url("/icons/card.svg") !important; }
 [style*="/lucide/"][style*="/external-link.svg"] { -webkit-mask-image: url("/icons/external.svg") !important; mask-image: url("/icons/external.svg") !important; }
 [style*="/lucide/"][style*="/file-code.svg"] { -webkit-mask-image: url("/icons/code.svg") !important; mask-image: url("/icons/code.svg") !important; }
+[style*="/lucide/"][style*="/file-pen-line.svg"] { -webkit-mask-image: url("/icons/mandate.svg") !important; mask-image: url("/icons/mandate.svg") !important; }
 [style*="/lucide/"][style*="/flask-conical.svg"] { -webkit-mask-image: url("/icons/flask.svg") !important; mask-image: url("/icons/flask.svg") !important; }
 [style*="/lucide/"][style*="/history.svg"] { -webkit-mask-image: url("/icons/clock.svg") !important; mask-image: url("/icons/clock.svg") !important; }
 [style*="/lucide/"][style*="/house.svg"] { -webkit-mask-image: url("/icons/home.svg") !important; mask-image: url("/icons/home.svg") !important; }
 [style*="/lucide/"][style*="/key-round.svg"] { -webkit-mask-image: url("/icons/key.svg") !important; mask-image: url("/icons/key.svg") !important; }
 [style*="/lucide/"][style*="/layout-dashboard.svg"] { -webkit-mask-image: url("/icons/table.svg") !important; mask-image: url("/icons/table.svg") !important; }
-[style*="/lucide/"][style*="/life-buoy.svg"] { -webkit-mask-image: url("/icons/chat.svg") !important; mask-image: url("/icons/chat.svg") !important; }
+[style*="/lucide/"][style*="/life-buoy.svg"] { -webkit-mask-image: url("/icons/troubleshoot.svg") !important; mask-image: url("/icons/troubleshoot.svg") !important; }
 [style*="/lucide/"][style*="/link.svg"] { -webkit-mask-image: url("/icons/link.svg") !important; mask-image: url("/icons/link.svg") !important; }
 [style*="/lucide/"][style*="/list.svg"] { -webkit-mask-image: url("/icons/list.svg") !important; mask-image: url("/icons/list.svg") !important; }
 [style*="/lucide/"][style*="/lock.svg"] { -webkit-mask-image: url("/icons/lock.svg") !important; mask-image: url("/icons/lock.svg") !important; }

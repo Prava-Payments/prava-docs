@@ -7,6 +7,15 @@ icon: 'lightbulb'
 Prava lets an AI agent pay with a real card without ever holding it. Each example shows the flow and
 where to start.
 
+## An agent pays a bill you already know
+
+You say "pay my $54.20 internet bill at Comcast". The agent creates a
+payment session for exactly $54.20, you approve with a passkey, and it pays with the one-time
+credentials. Wrong-amount or wrong-merchant use is declined.
+
+**Start here:** [Payment sessions (CLI)](/prava-pay/sessions) or
+[create_payment_session (MCP)](/mcp/tools#create_payment_session-—-checkoutrun).
+
 ## An agent buys something for you
 
 You tell your agent "order me a phone case under $20". The agent, connected via
@@ -24,29 +33,6 @@ The credential is locked to that merchant and amount, so a changed total is decl
 <Frame caption="Illustration: the agent finds running shoes under $50, the user picks a saved card and verifies with a passkey, and the order is placed.">
   <video src="/videos/agent-purchase-shoes-face-id.mp4" autoPlay muted loop playsInline controls width="504" height="1032" style={{ maxWidth: '280px', width: '100%', height: 'auto', aspectRatio: '504 / 1032' }} />
 </Frame>
-
-## An agent pays a bill you already know
-
-You say "pay my $54.20 internet bill at Comcast". The agent creates a
-payment session for exactly $54.20, you approve with a passkey, and it pays with the one-time
-credentials. Wrong-amount or wrong-merchant use is declined.
-
-**Start here:** [Payment sessions (CLI)](/prava-pay/sessions) or
-[create_payment_session (MCP)](/mcp/tools#create_payment_session-—-checkoutrun).
-
-## Your AI app takes payments from its users
-
-Your users pay *inside your product*: a shopping assistant, a travel planner or a booking bot. You
-integrate the [SDK + API](/sdk/overview): your backend creates a session,
-your frontend shows Prava's secure card form, and your app receives one-time credentials to complete
-the purchase. Your servers never touch a card number, which keeps you out of PCI scope (the
-security compliance that applies once you handle card data).
-
-Example: a stylist app's user picks a $79 jacket. The app creates a session for $79, the user enters
-their card and approves in the embedded form, the app checks out at the boutique with the one-time
-token, then reports the result.
-
-**Start here:** [Add Payments to Your AI App](/guides/add-payments-to-your-ai-app).
 
 ## Human-in-the-loop, by design
 
@@ -68,6 +54,24 @@ For now the agent initiates each charge.
 
 <Frame caption="Illustration: the user approves a $2,000 mandate with Face ID, then the agent books a $1,120 flight within it.">
   <video src="/videos/flight-mandate.mp4" autoPlay muted loop playsInline controls width="504" height="1032" style={{ maxWidth: '280px', width: '100%', height: 'auto', aspectRatio: '504 / 1032' }} />
+</Frame>
+
+## Your AI app takes payments from its users
+
+Your users pay *inside your product*: a shopping assistant, a travel planner or a booking bot. You
+integrate the [SDK + API](/sdk/overview): your backend creates a session,
+your frontend shows Prava's secure card form, and your app receives one-time credentials to complete
+the purchase. Your servers never touch a card number, which keeps you out of PCI scope (the
+security compliance that applies once you handle card data).
+
+Example: a stylist app's user picks a $79 jacket. The app creates a session for $79, the user enters
+their card and approves in the embedded form, the app checks out at the boutique with the one-time
+token, then reports the result.
+
+**Start here:** [Embedded Checkout](/guides/add-payments-to-your-ai-app).
+
+<Frame caption="Demo: Spree, an AI stylist app that takes payments with Prava.">
+  <iframe src="https://www.youtube.com/embed/hwUSOV45vS8" title="Spree: AI Stylist App using Prava" frameBorder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen className="pv-video" />
 </Frame>
 
 ## Where to next

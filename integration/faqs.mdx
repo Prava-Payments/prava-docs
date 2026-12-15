@@ -65,7 +65,7 @@ A: Technically yes, but create one session per checkout flow and either complete
 
 **Q: Is there idempotency protection for transactions?**
 
-A: Yes, in three places. Inside a session, a repeated payment attempt with the same order, flow type and card returns the existing attempt instead of creating a new one; a failed attempt does not block a retry. A [mandate charge](/api-reference/mandate-charge) sent again with the same `reference` returns the original charge; a charge without a `reference` is not deduplicated.
+A: Yes, in three places. Inside a session, a repeated payment attempt with the same order, flow type and card returns the existing attempt instead of creating a new one; a failed attempt does not block a retry. A [mandate charge](/api-reference/mandate-charge) sent again with the same `reference` returns the original charge; a charge without a `reference` is not deduplicated. The MCP [`create_payment_session`](/mcp/tools#create_payment_session-—-checkoutrun) tool takes an `idempotency_key`; calling it again with the same key returns the first session.
 
 **Q: What is the maximum number of products per session?**
 

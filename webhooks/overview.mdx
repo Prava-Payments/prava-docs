@@ -23,7 +23,7 @@ The secret is shown once, right after creation. Store it in your server's secret
 Click **Verify destination**. Prava sends a signed `webhook.endpoint_verification` request. Verify the signature against the raw request body, then return a `2xx` JSON response containing the exact `challenge` value you received. This is a control message, not an event you subscribe to.
 </Step>
 <Step title="Test and activate">
-Send a signed test event and confirm your receiver accepts it. Test events have `test: true` and synthetic IDs. Activate delivery once your receiver is ready. Changing the URL later pauses delivery until you verify again.
+Send a signed test event and confirm your receiver accepts it. Test events have <code style={{ whiteSpace: 'nowrap' }}>test: true</code> and synthetic IDs. Activate delivery once your receiver is ready. Changing the URL later pauses delivery until you verify again.
 </Step>
 </Steps>
 

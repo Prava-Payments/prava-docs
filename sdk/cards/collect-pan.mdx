@@ -74,32 +74,9 @@ prava.collectPAN(options: CollectPANOptions): Promise<CollectPANResult>
 
 ## Return Value
 
-The returned promise does not resolve today, so do not `await` it or read these fields from it.
-Call it with `void` and use the callbacks above.
-
-<ResponseField name="result" type="CollectPANResult">
-  <Expandable title="properties">
-    <ResponseField name="enrollmentId" type="string">
-      Unique identifier for the collected card
-    </ResponseField>
-
-    <ResponseField name="last4" type="string">
-      Last 4 digits of the card number
-    </ResponseField>
-
-    <ResponseField name="brand" type="string">
-      Card brand (`visa`, etc.)
-    </ResponseField>
-
-    <ResponseField name="expMonth" type="number">
-      Card expiration month (1-12)
-    </ResponseField>
-
-    <ResponseField name="expYear" type="number">
-      Card expiration year (4 digits)
-    </ResponseField>
-  </Expandable>
-</ResponseField>
+`collectPAN()` returns a promise, but it does not resolve today, so do not `await` it. Call it with
+`void` and use the callbacks above. Read the payment result on your server with
+[Get Payment Result](/api-reference/get-payment-result) or [webhooks](/webhooks/overview).
 
 ## Full card-enrollment sessions
 
@@ -204,28 +181,18 @@ void prava.collectPAN({
 
 ## Flow Diagram
 
-```mermaid
-sequenceDiagram
-    participant App as Your App
-    participant SDK as Prava SDK
-    participant Iframe as Secure Iframe
-    participant Backend as Prava Backend
-    participant Network as Card Network
+<div className="pv-flow">
+  <div className="pv-flow-node"><span className="pv-flow-tile"><Icon icon="code" size={15} /></span><b>Your app</b><span>Calls <code>collectPAN</code>; the SDK mounts Prava's form</span></div>
+  <div className="pv-flow-edge"></div>
+  <div className="pv-flow-node"><span className="pv-flow-tile"><Icon icon="credit-card" size={15} /></span><b>Cardholder</b><span>Enters the card, approves with a passkey</span></div>
+  <div className="pv-flow-edge"></div>
+  <div className="pv-flow-node"><span className="pv-flow-tile"><Icon icon="shield-check" size={15} /></span><b>Prava</b><span>Tokenizes the card and issues a one-time credential</span></div>
+  <div className="pv-flow-edge"></div>
+  <div className="pv-flow-node"><span className="pv-flow-tile"><Icon icon="server" size={15} /></span><b>Your server</b><span>Reads the result with Get Payment Result or a webhook</span></div>
+</div>
 
-    App->>SDK: collectPAN(sessionToken, iframeUrl)
-    SDK->>Iframe: Mount iframe
-    Iframe-->>SDK: onReady()
-    SDK-->>App: Form ready
-
-    Note over Iframe: User enters card details
-
-    Iframe->>Backend: Tokenize via PCI DSS vault
-    Backend->>Network: Provision token
-    Network-->>Backend: Enrollment complete
-    Backend-->>Iframe: Success
-    Iframe-->>SDK: PRAVA_ENROLLMENT_COMPLETE (enrollment-only sessions)
-    SDK-->>App: onEnrollmentComplete(payload)
-```
+For a full card-enrollment session, the last step happens in the browser instead: the SDK calls
+`onEnrollmentComplete` (see [Full card-enrollment sessions](#full-card-enrollment-sessions)).
 
 ## Validation States
 
@@ -275,17 +242,19 @@ onChange: (state) => {
 
 PostMessage communication is origin-locked. The iframe resolves its backend from its own hostname — merchants cannot inject a fake backend URL.
 
-## Next Steps
+## Next steps
 
 <CardGroup cols={2}>
+<Card title="Get Payment Result" icon="receipt" href="/api-reference/get-payment-result">
+  Read the outcome after the card is collected.
+</Card>
+<Card title="Webhooks" icon="webhook" href="/webhooks/overview">
+  Get the payment result pushed to you instead of polling.
+</Card>
 <Card title="Enroll Card (API)" icon="credit-card" href="/api-reference/enroll-card">
-  Create a provision-only or full card-enrollment session
+  Create a provision-only or full card-enrollment session.
 </Card>
 <Card title="List Cards (API)" icon="list" href="/api-reference/list-cards">
-  Retrieve a customer's enrolled cards server-side
-</Card>
-
-<Card title="Get Payment Result" icon="receipt" href="/api-reference/get-payment-result">
-  Read the outcome after the card is collected
+  Retrieve a customer's enrolled cards server-side.
 </Card>
 </CardGroup>

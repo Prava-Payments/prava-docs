@@ -11,7 +11,7 @@
     "library": "lucide"
   },
   "appearance": {
-    "default": "light",
+    "default": "dark",
     "strict": false
   },
   "fonts": {
@@ -79,27 +79,27 @@
               "use-cases",
               "choosing-your-integration",
               "authentication",
-              "dashboard"
-            ]
-          },
-          {
-            "group": "Concepts",
-            "pages": [
-              "concepts/payments",
-              "concepts/checkout-flow",
-              "concepts/mandates",
-              "concepts/accounts",
-              "concepts/guardrails",
-              "concepts/glossary"
-            ]
-          },
-          {
-            "group": "Guides",
-            "pages": [
-              "guides/add-payments-to-your-ai-app",
-              "guides/rest-checkout-walkthrough",
-              "guides/go-live-checklist",
+              "dashboard",
               "guides/compliance"
+            ]
+          },
+          {
+            "group": "Prava SDK",
+            "pages": [
+              "sdk/overview",
+              {
+                "group": "Add Payments to Your AI App",
+                "icon": "credit-card",
+                "expanded": true,
+                "pages": [
+                  "sdk/integration-modes",
+                  "guides/add-payments-to-your-ai-app",
+                  "guides/rest-checkout-walkthrough",
+                  "guides/recurring-payments"
+                ]
+              },
+              "sdk/cards/collect-pan",
+              "guides/go-live-checklist"
             ]
           },
           {
@@ -116,18 +116,21 @@
             ]
           },
           {
-            "group": "Prava SDK",
-            "pages": [
-              "sdk/overview",
-              "sdk/integration-modes",
-              "sdk/cards/collect-pan"
-            ]
-          },
-          {
             "group": "Prava MCP",
             "pages": [
               "mcp/overview",
-              "mcp/connect",
+              {
+                "group": "Connect Your Agent",
+                "icon": "plug-zap",
+                "root": "mcp/connect",
+                "expanded": false,
+                "pages": [
+                  "mcp/agents/instinct",
+                  "mcp/agents/muse",
+                  "mcp/agents/grokbot",
+                  "mcp/agents/openclaw"
+                ]
+              },
               "mcp/agents",
               "mcp/tools"
             ]
@@ -144,6 +147,17 @@
               "prava-pay/shopping",
               "prava-pay/your-wallet",
               "prava-pay/troubleshooting"
+            ]
+          },
+          {
+            "group": "Concepts",
+            "pages": [
+              "concepts/payments",
+              "concepts/checkout-flow",
+              "concepts/mandates",
+              "concepts/accounts",
+              "concepts/guardrails",
+              "concepts/glossary"
             ]
           },
           {

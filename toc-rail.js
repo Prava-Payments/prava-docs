@@ -58,9 +58,24 @@
     active.setAttribute('d', 'M' + X + ' ' + top + c);
   }
 
+  function atEnd() {
+    var doc = document.scrollingElement || document.documentElement;
+    return doc.scrollTop > 0 && doc.scrollTop + window.innerHeight >= doc.scrollHeight - 4;
+  }
+
+  function markEnd(list) {
+    var items = list.querySelectorAll('[data-layout-item="toc-item"]');
+    var last = items[items.length - 1];
+    var end = atEnd() && last;
+    for (var i = 0; i < items.length; i++) items[i].classList.toggle('pv-toc-end', items[i] === last && !!end);
+    if (end) list.setAttribute('data-pv-end', 'true');
+    else list.removeAttribute('data-pv-end');
+    return end ? last : null;
+  }
+
   function target() {
     var list = state.list;
-    var item = list.querySelector('.toc-item[data-active-deepest="true"], [data-layout-item="toc-item"][data-active-deepest="true"]') ||
+    var item = markEnd(list) || list.querySelector('.toc-item[data-active-deepest="true"], [data-layout-item="toc-item"][data-active-deepest="true"]') ||
       list.querySelector('.toc-item[data-active="true"], [data-layout-item="toc-item"][data-active="true"]');
     if (!item) return null;
     var link = item.querySelector('a') || item;

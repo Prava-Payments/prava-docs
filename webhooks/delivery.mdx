@@ -23,17 +23,17 @@ Store the event, return a `2xx` status, then process it asynchronously. A non-`2
 
 A failed delivery gets up to **9 attempts over 72 hours**. Each attempt is scheduled from when the delivery was created, plus up to 5 seconds of jitter:
 
-| Attempt | Earliest send time |
-| --- | --- |
-| 1 | Immediately |
-| 2 | 30 seconds |
-| 3 | 2 minutes |
-| 4 | 10 minutes |
-| 5 | 1 hour |
-| 6 | 6 hours |
-| 7 | 24 hours |
-| 8 | 48 hours |
-| 9 | About 72 hours |
+<div className="pv-retry"><div className="pv-retry-line">
+  <div className="pv-retry-step"><span>Attempt 1</span><b>Immediately</b></div>
+  <div className="pv-retry-step"><span>Attempt 2</span><b><i>30</i> seconds</b></div>
+  <div className="pv-retry-step"><span>Attempt 3</span><b><i>2</i> minutes</b></div>
+  <div className="pv-retry-step"><span>Attempt 4</span><b><i>10</i> minutes</b></div>
+  <div className="pv-retry-step"><span>Attempt 5</span><b><i>1</i> hour</b></div>
+  <div className="pv-retry-step"><span>Attempt 6</span><b><i>6</i> hours</b></div>
+  <div className="pv-retry-step"><span>Attempt 7</span><b><i>24</i> hours</b></div>
+  <div className="pv-retry-step"><span>Attempt 8</span><b><i>48</i> hours</b></div>
+  <div className="pv-retry-step"><span>Attempt 9</span><b><i>About 72</i> hours</b></div>
+</div></div>
 
 - **`Retry-After`:** Prava waits at least that long, up to 6 hours and never past the 72-hour window.
 - **Problems on Prava's side** delay delivery without using one of your attempts.

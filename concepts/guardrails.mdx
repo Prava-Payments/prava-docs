@@ -37,10 +37,10 @@ Who enforces each constraint:
 | Constraint | Who enforces it |
 |---|---|
 | **Merchant** | Prava refuses a standing-mandate charge at a merchant outside a `listed` scope, before any credential is issued. An `any`-scope mandate has no merchant lock. |
-| **Amount** | The card network declines a charge over the approved amount. For quote-backed charges Prava also checks the budget first. |
-| **Frequency** | The card network allows one charge per cycle. For quote-backed charges Prava also refuses a second charge in a cycle. |
+| **Amount** | The card network declines a charge over the approved amount. |
+| **Frequency** | The card network allows one charge per cycle. |
 | **Effective duration** | The card network. Prava also marks a mandate expired when you call Get Payment Result or Report Status. |
-| **Product scope** | Fixed by the session for a one-time checkout. Checked by Prava for quote-backed mandates locked to one product variant. Not checked for other standing-mandate charges. |
+| **Product scope** | Fixed by the session for a one-time checkout. |
 
 ### 2. Session-Level Controls
 

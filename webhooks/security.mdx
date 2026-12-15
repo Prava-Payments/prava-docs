@@ -58,7 +58,7 @@ export function verifyWebhook(rawBody, signature, secrets, now = Date.now()) {
 | Request | What to do |
 | --- | --- |
 | `webhook.endpoint_verification` | Echo its `challenge` as JSON with a `2xx` response. |
-| Event with `test: true` | Acknowledge it with `2xx`, but don't perform financial or other business side effects. |
+| Event with <code style={{ whiteSpace: 'nowrap' }}>test: true</code> | Acknowledge it with `2xx`, but don't perform financial or other business side effects. |
 | Any other subscribed event | Atomically store its ID and enqueue your work, then respond `2xx`. |
 | An event you already stored | Still respond `2xx`. |
 

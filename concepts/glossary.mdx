@@ -25,7 +25,7 @@ Prava's surfaces sometimes use different names for the same value:
 | **Passkey** | WebAuthn biometric/device approval (Touch ID, Face ID, security key). Required to approve a payment and to set up a mandate; no fallback. |
 | **Mandate** | A standing card-network spending permission: merchant, amount cap, frequency (`one_time` or recurring `weekly`/`monthly`/`yearly`), duration. Approved once with a passkey, then charged within caps. See [Mandates](/concepts/mandates). |
 | **Payment token** | The single-use virtual card credentials (number + CVV + expiry) issued against an active mandate: merchant-locked, amount-scoped, short-lived. |
-| **Enrollment** | Securely collecting and tokenizing a card (via [`collectPAN`](/sdk/cards/collect-pan) or a hosted page). Yields an `enrollmentId`. |
+| **Enrollment** | Securely collecting and tokenizing a card (via [`collectPAN`](/sdk/cards/collect-pan) or a hosted page). Yields a `card_id`. |
 | **Agentic commerce enrollment** | A card flag (`isAgenticCommerceEnrolled`) enabling AI-initiated purchases with network-level (Visa) merchant/amount locking. |
 | **Agent owner** | The person/business whose account holds the cards and who approves agents; manages everything at [pay.prava.space](https://pay.prava.space). |
 | **Agent linking** | Connecting an agent to an owner's account: `prava setup` → owner approves in the browser → agent is `active` (or later `revoked`). |

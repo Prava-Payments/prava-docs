@@ -79,7 +79,7 @@ Both examples listen at `http://127.0.0.1:8787/webhooks` by default. Expose them
 A separate consumer reads unprocessed `webhook_inbox` records. In one application transaction, it should:
 
 1. Deduplicate side effects by event ID.
-2. Ignore `test: true` events for business effects.
+2. Ignore <code style={{ whiteSpace: 'nowrap' }}>test: true</code> events for business effects.
 3. Apply only a newer resource version.
 4. Set `processed_at`.
 

@@ -16,7 +16,7 @@ mint broken-links # check internal links
 - `docs.json` — navigation, theme, fonts, SEO
 - `*.mdx` — pages (tabs: Developer Guide, Prava Pay, API Reference, Concepts, Agentic Commerce)
 - `api-reference/openapi.json` — OpenAPI spec backing the interactive API reference
-- `style.css`, `fonts/`, `images/`, `logo/` — branding
+- `style.css`, `images/`, `logo/` — branding
 - `ROADMAP.md` — internal improvement tracker (not published)
 
 ## Deploys

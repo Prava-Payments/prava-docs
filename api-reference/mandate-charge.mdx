@@ -58,7 +58,11 @@ Charging is not exposed over [MCP](/mcp/tools#mandates). See [Mandates](/concept
 | 403 | `MANDATE_MERCHANT_NOT_ALLOWED` | Listed-scope mandate; the charge names a merchant not on the allow-list |
 | 409 | `MANDATE_NOT_ACTIVE` | Mandate is not `active` |
 | 409 | `NO_INSTRUCTION` / `NO_ORDER` | Mandate is missing its instruction/order |
+| 409 | `ORDER_NOT_FOUND` | The mandate's setup order is missing |
+| 409 | `MANDATE_NO_MERCHANT_CONTEXT` | No purchase context was sent and the mandate has none |
 | 500 | `NO_TOKEN` | Credential minting failed |
+| 500 | `CHARGE_ORDER_CREATE_FAILED` | The charge order could not be created |
+| 500 | `AGENT_NOT_FOUND` | The calling agent could not be loaded to encrypt credentials |
 
 <RequestExample>
 ```bash cURL

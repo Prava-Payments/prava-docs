@@ -11,13 +11,13 @@ import NeedsPrava from '/snippets/needs-prava.mdx';
 For a non-quote checkout, a complete payment is **three API calls and one hand-off**.
 Everything else on this page is what Prava does for you in between:
 
-```mermaid
-flowchart LR
-    A["1 Create session<br/>POST /v1/sessions"] --> B["2 Card entry<br/>Prava's secure surface"]
-    B --> C["3 Payment result<br/>GET …/payment-result"]
-    C --> D["4 Checkout<br/>use token at merchant"]
-    D --> E["5 Report status<br/>POST …/report-status"]
-```
+<ol className="pv-flow-grid pv-flow-steps">
+  <li><span><b>Create session</b><code>POST /v1/sessions</code></span></li>
+  <li><span><b>Card entry</b>Prava's secure surface</span></li>
+  <li><span><b>Payment result</b><code>GET …/payment-result</code></span></li>
+  <li><span><b>Checkout</b>Use the token at the merchant</span></li>
+  <li><span><b>Report status</b><code>POST …/report-status</code></span></li>
+</ol>
 
 | Step | What happens | Who does it |
 |------|--------------|-------------|

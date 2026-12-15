@@ -5,11 +5,7 @@ icon: 'signpost'
 ---
 
 Merchants selling to AI shoppers do not integrate; see [Agentic Commerce](/integration/overview).
-Everyone else has three integration paths. Which one you want comes down to two questions:
-
-1. **Who owns the interface**: an **AI agent**, or your own application?
-2. If it's your application, **how do you want to present card entry**: inside your own UI, or hand off
-   to a Prava-hosted page?
+Everyone else has three integration paths.
 
 All three paths share the same secure core: the card is entered on Prava's surface and turned into
 one-time, scoped credentials. They differ in *who owns the interface* and *where the card UI lives*.
@@ -19,14 +15,17 @@ one-time, scoped credentials. They differ in *who owns the interface* and *where
 <div className="pv-choose">
   <div className="pv-tree">
     <svg viewBox="0 0 700 210" aria-hidden="true">
-      <path className="pv-tree-line" d="M196 120C246 120 246 30 296 30H520" />
+      <path className="pv-tree-line" d="M196 120C246 120 246 42 296 42H465" />
+      <path className="pv-tree-line" d="M465 42C492 42 492 22 520 22" />
+      <path className="pv-tree-line" d="M465 42C492 42 492 64 520 64" />
       <path className="pv-tree-line" d="M196 120C236 120 236 140 276 140H287" />
       <path className="pv-tree-line" d="M465 140C492 140 492 110 520 110" />
       <path className="pv-tree-line" d="M465 140C492 140 492 180 520 180" />
     </svg>
     <span className="pv-tree-node pv-tree-q1">Who owns the interface?</span>
     <span className="pv-tree-label pv-tree-l1">AI agent</span>
-    <a className="pv-tree-node pv-tree-o1" href="/prava-pay/overview">MCP / CLI (Prava Pay)</a>
+    <a className="pv-tree-node pv-tree-o1" href="/mcp/overview">Prava MCP</a>
+    <a className="pv-tree-node pv-tree-o1b" href="/prava-pay/overview">Prava CLI</a>
     <span className="pv-tree-label pv-tree-l2">Your app</span>
     <span className="pv-tree-node pv-tree-q2">Card form in your UI?</span>
     <span className="pv-tree-label pv-tree-l3">Yes</span>
@@ -38,7 +37,7 @@ one-time, scoped credentials. They differ in *who owns the interface* and *where
 
 <Steps>
 <Step title="Is the interface owned by an AI agent?">
-  If the surface your user interacts with is an **AI agent** (Instinct, Muse, Wajo, OpenClaw), connect Prava as that
+  If the surface your user interacts with is an **AI agent** (Instinct, Muse, OpenClaw), connect Prava as that
   agent's payment capability: via [MCP](/mcp/overview) (Model Context Protocol, one URL) or, for
   agents that run shell commands, the [CLI](/prava-pay/overview)
   ([supported identifiers](/prava-pay/linking)).
@@ -50,14 +49,14 @@ one-time, scoped credentials. They differ in *who owns the interface* and *where
 </Step>
 </Steps>
 
-Add `https://mcp.pay.prava.space/mcp` to agents like Instinct, Muse, Wajo or OpenClaw to pay without
+Add `https://mcp.pay.prava.space/mcp` to agents like Instinct, Muse or OpenClaw to pay without
 the CLI. See [Prava MCP](/mcp/overview).
 
 ## Compare the three
 
 | | **Embedded** (SDK + API) | **Hosted** (full API) | **MCP / CLI** (Prava Pay) |
 |---|---|---|---|
-| **Who owns the interface** | Your AI application / business | Your AI application / business | An AI agent: Instinct, Muse, Wajo, OpenClaw |
+| **Who owns the interface** | Your AI application / business | Your AI application / business | An AI agent: Instinct, Muse, OpenClaw |
 | **Where the card is entered** | An iframe (embedded frame) **inside your page** | Prava-hosted page (redirect) | Prava-hosted page (the owner enters it) |
 | **What you build** | Session (backend) + SDK wiring (frontend) | Session (backend) + a redirect & `callback_url` route | Nothing: connect via [MCP](/mcp/connect) or run the `prava` CLI |
 | **What Prava hosts** | The secure card iframe | The full checkout page | The full checkout + agent control plane |

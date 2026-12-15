@@ -8,34 +8,15 @@ This page shows what the cardholder does during card entry, step 2 of a payment:
 passkey steps that the API does not show. The rest of a payment is
 [three API calls and one hand-off](/concepts/payments#the-non-quote-checkout-lifecycle-you-drive).
 
-## The full sequence
+## The sequence
 
-```mermaid
-sequenceDiagram
-    participant You as Your backend
-    participant User as Cardholder
-    participant Prava as Prava surface
-    participant Issuer as Card network / issuer
-
-    You->>Prava: 1. POST /v1/sessions (pin merchant + amount)
-    Prava-->>You: session_token + iframe_url
-    You->>User: open iframe_url (hosted) / mount collectPAN (embedded)
-    User->>Prava: enter card (PAN)
-    alt New browser/device — first time (device binding)
-        Prava->>Issuer: request step-up
-        Issuer->>User: OTP challenge
-        User-->>Prava: enter one-time code (sandbox: 456789)
-        Prava->>User: register a new passkey
-        User-->>Prava: biometric confirm (Touch ID / Face ID)
-    else Returning browser/device — passkey already bound
-        Prava->>User: verify with existing passkey
-        User-->>Prava: biometric confirm (Touch ID / Face ID)
-    end
-    Prava->>Issuer: register mandate + tokenize
-    Prava-->>You: (poll) token + dynamic_cvv
-    You->>Issuer: 4. checkout with one-time credential
-    You->>Prava: 5. POST …/report-status
-```
+<div className="pv-journey"><div className="pv-journey-line">
+  <div className="pv-journey-step"><span className="pv-journey-tile"><Icon icon="server" size={18} /></span><b>Create session</b><span>Your app</span></div>
+  <div className="pv-journey-step"><span className="pv-journey-tile"><Icon icon="credit-card" size={18} /></span><b>Enter card</b><span>Cardholder</span></div>
+  <div className="pv-journey-step"><span className="pv-journey-tile"><Icon icon="key-round" size={18} /></span><b>Approve with passkey</b><span>Cardholder</span></div>
+  <div className="pv-journey-step pv-journey-hub"><span className="pv-journey-tile"><Icon icon="shield-check" size={18} /></span><b>Issue one-time credential</b><span>Prava</span></div>
+  <div className="pv-journey-step"><span className="pv-journey-tile"><Icon icon="store" size={18} /></span><b>Check out and report</b><span>Your app</span></div>
+</div></div>
 
 ## The verification steps (step 2, expanded)
 

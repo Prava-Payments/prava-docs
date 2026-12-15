@@ -48,15 +48,16 @@ the moment of purchase, a **one-time credential** that only works for that exact
 ## Why it's safe by design
 
 <CardGroup cols={3}>
-<Card title="No raw card exposure" icon="shield-half">
-  The card is entered in Prava's secure surface and tokenized (the number is replaced with a secure
-  stand-in). Apps and agents never see it.
+<Card title="Card stays hidden" icon="shield-half">
+  The card is entered on Prava's page and swapped for a token. Your app and agent never see the
+  number.
 </Card>
-<Card title="Owner-set guardrails" icon="sliders-horizontal">
-  Spending limits and approvals are enforced by Prava on every purchase, not by the caller.
+<Card title="Owner's limits" icon="sliders-horizontal">
+  Prava checks the owner's spending limits and approvals on every purchase. A caller can't skip
+  them.
 </Card>
-<Card title="No silent double-charge" icon="rotate-cw">
-  If an outcome is ever uncertain, Prava declines to guess rather than risk charging twice.
+<Card title="No double charges" icon="rotate-cw">
+  When an outcome is unclear, Prava stops instead of guessing, so it doesn't risk charging twice.
 </Card>
 </CardGroup>
 
