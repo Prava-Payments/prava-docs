@@ -334,6 +334,24 @@ The API can retain its stored `status`. Compare `valid_until` with the current t
 | `failure_category` | Yes, fixed | Yes, fixed |
 | `error` | A safe error for negative outcomes | A safe error for negative outcomes |
 
+A `card_enrollment.completed` `data` object for a Mastercard verified without a new passkey:
+
+```json
+{
+  "session_id": "ses_...",
+  "status": "completed",
+  "outcome": "card_verified",
+  "card_id": "card_...",
+  "passkey": null,
+  "consent_status": "provided",
+  "failure_category": null,
+  "card": { "last4": "4586", "brand": "mastercard", "expiry_month": 12, "expiry_year": 2028 },
+  "error": null
+}
+```
+
+`card` is set only on `completed`. `error` is set on `failed`, `cancelled` and `expired`.
+
 Mandate setup terms:
 
 | Field | Meaning |

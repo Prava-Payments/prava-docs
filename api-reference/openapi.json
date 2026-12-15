@@ -3049,6 +3049,19 @@
                   ],
                   "description": "The card bound to this transaction and the source of truth whether it was preselected or selected or entered on the collection surface. Null when no card is bound."
                 },
+                "card": {
+                  "type": "object",
+                  "description": "The card used for this transaction. Omitted until a card is bound to the transaction.",
+                  "properties": {
+                    "network": {
+                      "type": ["string", "null"],
+                      "enum": ["visa", "mastercard", null]
+                    },
+                    "last4": {
+                      "type": ["string", "null"]
+                    }
+                  }
+                },
                 "status": {
                   "type": "string",
                   "enum": [

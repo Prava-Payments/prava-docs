@@ -23,6 +23,7 @@ A polling endpoint: after the cardholder completes card entry and passkey approv
   <Expandable title="transaction properties">
     <ResponseField name="txn_id" type="string" />
     <ResponseField name="card_id" type="string | null">The card bound to this transaction. It is the source of truth whether the card was preselected, selected, or entered on the collection surface. `null` when no card is bound.</ResponseField>
+    <ResponseField name="card" type="object">The card used for this transaction: `{ network, last4 }`. `network` is `visa` or `mastercard`. Omitted until a card is bound to the transaction.</ResponseField>
     <ResponseField name="status" type="string">`initiated` | `awaiting_result` | `completed` | `failed`.</ResponseField>
     <ResponseField name="line_items" type="object[]">
       Omitted from credential-free quote-backed results.
@@ -129,6 +130,7 @@ const resp = await fetch("https://sandbox.api.prava.space/v1/sessions/ses_123/pa
     {
       "txn_id": "txn_1",
       "card_id": "card_42",
+      "card": { "network": "visa", "last4": "4242" },
       "status": "awaiting_result",
       "line_items": [
         {
@@ -157,6 +159,7 @@ const resp = await fetch("https://sandbox.api.prava.space/v1/sessions/ses_123/pa
     {
       "txn_id": "txn_1",
       "card_id": "card_42",
+      "card": { "network": "visa", "last4": "4242" },
       "status": "awaiting_result"
     }
   ],
@@ -173,6 +176,7 @@ const resp = await fetch("https://sandbox.api.prava.space/v1/sessions/ses_123/pa
     {
       "txn_id": "txn_1",
       "card_id": "card_42",
+      "card": { "network": "visa", "last4": "4242" },
       "status": "awaiting_result"
     }
   ],
@@ -192,6 +196,7 @@ const resp = await fetch("https://sandbox.api.prava.space/v1/sessions/ses_123/pa
     {
       "txn_id": "txn_1",
       "card_id": "card_42",
+      "card": { "network": "visa", "last4": "4242" },
       "status": "awaiting_result"
     }
   ],
@@ -199,6 +204,65 @@ const resp = await fetch("https://sandbox.api.prava.space/v1/sessions/ses_123/pa
   "error": {
     "code": "CARD_DECLINED",
     "message": "The payment was declined by the card issuer."
+  }
+}
+```
+
+```json 200 Mastercard credentials issued
+{
+  "session_id": "ses_123",
+  "order_id": "ord_4a1b",
+  "status": "awaiting_result",
+  "transactions": [
+    {
+      "txn_id": "txn_1",
+      "card_id": "card_77",
+      "card": { "network": "mastercard", "last4": "4586" },
+      "status": "awaiting_result",
+      "line_items": [
+        {
+          "txn_ref_id": "tli_1",
+          "merchant_name": "Acme Store",
+          "total_amount": "49.99",
+          "status": "credentials_generated",
+          "token": "5555555555554444",
+          "dynamic_cvv": "456",
+          "expiry_month": "12",
+          "expiry_year": "2030",
+          "products": []
+        }
+      ]
+    }
+  ]
+}
+```
+
+```json 200 Mastercard payment failed
+{
+  "session_id": "ses_123",
+  "order_id": "ord_4a1b",
+  "status": "failed",
+  "transactions": [
+    {
+      "txn_id": "txn_1",
+      "card_id": "card_77",
+      "card": { "network": "mastercard", "last4": "4586" },
+      "status": "failed",
+      "error": {
+        "code": "MASTERCARD_PAYMENT_CONTEXT_INCOMPLETE",
+        "message": "This payment is missing details needed to verify a Mastercard. Create a new session with complete payment details or use another card.",
+        "reason": "missing_billing_address",
+        "retryable": false,
+        "remediation": "create_new_session_with_billing_address"
+      }
+    }
+  ],
+  "error": {
+    "code": "MASTERCARD_PAYMENT_CONTEXT_INCOMPLETE",
+    "message": "This payment is missing details needed to verify a Mastercard. Create a new session with complete payment details or use another card.",
+    "reason": "missing_billing_address",
+    "retryable": false,
+    "remediation": "create_new_session_with_billing_address"
   }
 }
 ```

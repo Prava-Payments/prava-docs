@@ -6,7 +6,7 @@ rss: true
 ---
 
 <Update
-  label="December 13, 2026 - Mastercard"
+  label="December 15, 2026 - Mastercard"
   tags={["New", "API"]}
   rss={{
     title: "Accept Mastercard",
@@ -23,10 +23,11 @@ rss: true
   - **Card enrollment:** the status, the `card_enrollment.completed` webhook and the SDK event can
     report `card_verified` or `card_already_saved`. Both are successful outcomes. Status responses
     now include `card_brand` and `card_last4`.
-  - **Get Payment Result:** Mastercard failures can carry `reason`, `retryable` and `remediation`.
+  - **Get Payment Result:** each transaction shows its card network and last four digits.
+    Mastercard failures can carry `reason`, `retryable` and `remediation`.
   - **Report Status:** `visa_confirmation` is returned for Visa credentials only.
   - **Mandates** stay Visa only for now.
-  - New [error codes](/api-reference/errors) and a Mastercard [test card](/api-reference/test-cards).
+  - New [error codes](/api-reference/errors) and two Mastercard [test cards](/api-reference/test-cards).
 </Update>
 
 <Update
