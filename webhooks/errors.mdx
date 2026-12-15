@@ -123,12 +123,12 @@ The same recorded failure uses the **same public `error.code`** in the detailed 
 
 ### Where the shared contract applies
 
-This shared contract applies to detailed outcome responses and newly created events. The hosted checkout request and the merchant payment-result API both keep their existing contracts:
+This shared contract applies to detailed outcome responses and newly created events. The hosted checkout request and the payment-result API both keep their existing contracts:
 
 | API | Behavior |
 | --- | --- |
 | Hosted checkout request | Uses a separate HTTP error envelope. Network failures can return `VISA_PROVISION_FAILED` or `VISA_PROVISION_TIMEOUT`. |
-| Merchant payment-result API | Contains the specific stored cause. The webhook matches this detailed payment-result code. |
+| Payment-result API | Contains the specific stored cause. The webhook matches this detailed payment-result code. |
 
 - Other operation wrappers/admission errors without a recorded outcome remain synchronous API errors.
 - Retained events and replay bytes are never rewritten.

@@ -240,7 +240,7 @@ onChange: (state) => {
 **Never** attempt to bypass the iframe or collect card data directly. The iframe is sandboxed with `allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox` and a permissions policy of `payment; publickey-credentials-get; publickey-credentials-create`. Card data never touches your DOM, JS, or servers.
 </Warning>
 
-PostMessage communication is origin-locked. The iframe resolves its backend from its own hostname — merchants cannot inject a fake backend URL.
+PostMessage communication is origin-locked. The iframe resolves its backend from its own hostname — your application cannot inject a fake backend URL.
 
 ## Next steps
 
