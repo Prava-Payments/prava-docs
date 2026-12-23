@@ -73,12 +73,12 @@ the JSON.
   note on unknown outcomes below before retrying.
 </Accordion>
 <Accordion title="This checkout has expired">
-  A quote is valid for about 15 minutes and locks the price. Once it lapses, run `prava shop quote`
+  A quote is valid for up to 5 minutes and locks the price. Once it lapses, run `prava shop quote`
   again to get a fresh `checkout-session-id` and total.
 </Accordion>
 <Accordion title="Too many open checkouts">
   You've hit the limit on concurrent open quotes. Wait for existing quotes to be paid or to expire
-  (~15 min), then quote again.
+  (up to 5 minutes), then quote again.
 </Accordion>
 <Accordion title="Checkout quota exceeded">
   The account's purchase limit has been reached. This is an owner-level guardrail: the owner needs to

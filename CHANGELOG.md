@@ -12,6 +12,7 @@
 - Agentic Commerce shows the Shopping API flow, call by call.
 - The UCP page is now Commerce Protocol Integration (`/integration/protocols`): commerce protocols in general, with UCP as the one supported today, and merchants without a protocol. `/integration/ucp` redirects to it, and linking pages match.
 - Browser Harness is rewritten around quotes and sessions: what runs when, the result to expect for each status, and which checkouts it supports.
+- Prava Pay troubleshooting and shopping, the glossary and the FAQ say a quote lasts up to 5 minutes, and that the shopper must approve before it expires.
 
 ### Removed
 
