@@ -1,0 +1,320 @@
+---
+title: 'Create a Quote'
+description: 'Get the final price of an order, with shipping options and tax, ready to pay.'
+icon: 'receipt'
+openapi: '/api-reference/openapi.json POST /v1/shop/quote'
+playground: 'interactive'
+---
+
+Send the variants the shopper wants, a quantity for each and a shipping address. Prava prices the order
+at the merchant's checkout and returns the shipping options, tax and final total.
+
+`POST /v1/shop/quote` · Authenticated with your secret key.
+
+A quote can take up to a minute, so set your HTTP client's timeout to 90 seconds. It is valid for up to
+5 minutes: create the session before `quote_expires_at`.
+
+## Body
+
+<ParamField body="items" type="object[]" required>
+  What to buy: 1–20 items, all from the same merchant.
+  <Expandable title="items[] properties" defaultOpen>
+    <ParamField body="variant_id" type="string" required>
+      A `variant_id` from [Get Product Details](/api-reference/shop/fetch-product) or
+      [Search Products](/api-reference/shop/search).
+    </ParamField>
+    <ParamField body="quantity" type="integer" required>
+      Number of units, 1–10.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="shipping_address" type="object" required>
+  Where to ship the order, and the contact details the merchant's checkout needs.
+  <Expandable title="shipping_address properties" defaultOpen>
+    <ParamField body="first_name" type="string" required>Recipient's first name.</ParamField>
+    <ParamField body="last_name" type="string" required>Recipient's last name.</ParamField>
+    <ParamField body="email" type="string" required>Contact email.</ParamField>
+    <ParamField body="phone" type="string" required>Phone number in E.164 format, e.g. `"+14155550100"`.</ParamField>
+    <ParamField body="address_line_1" type="string" required>Street address.</ParamField>
+    <ParamField body="address_line_2" type="string">Apartment, suite or unit.</ParamField>
+    <ParamField body="city" type="string" required>City.</ParamField>
+    <ParamField body="region" type="string">State, province or region, e.g. `"CA"`. Send it where addresses use one.</ParamField>
+    <ParamField body="postal_code" type="string">Postal code. Send it where addresses use one.</ParamField>
+    <ParamField body="country_code_iso2" type="string" required>Country: 2 uppercase ISO 3166-1 letters, e.g. `"US"`.</ParamField>
+  </Expandable>
+</ParamField>
+
+## Change the shipping option
+
+The quote comes with one shipping option already selected. To switch, call the same endpoint with only
+the `quote_id` and the option's `shipping_option_id`:
+
+```json
+{
+  "quote_id": "qte_0123456789abcdef0123456789abcdef",
+  "shipping_option_id": "ship_1"
+}
+```
+
+The response is the same quote with updated prices. Its `quote_id` and expiry don't change.
+
+## Pay for the quote
+
+[Create a session](/api-reference/create-session) with the `quote_id`. Set `total_amount` and `currency`
+to the quote's `final_amount`:
+
+```json
+{
+  "user_id": "user_123",
+  "user_email": "jane@example.com",
+  "total_amount": "57.25",
+  "currency": "USD",
+  "purchase_context": {
+    "quote": true,
+    "quote_id": "qte_0123456789abcdef0123456789abcdef"
+  }
+}
+```
+
+After the shopper approves, Prava completes the merchant's checkout. Follow the outcome with
+[Get Payment Result](/api-reference/get-payment-result).
+
+## Response
+
+<ResponseField name="quote_id" type="string">Use it to change the shipping option or create a session.</ResponseField>
+<ResponseField name="shipping_options" type="object[]">
+  The merchant's shipping options. Exactly one is selected, unless the list is empty.
+  <Expandable title="shipping option properties">
+    <ResponseField name="shipping_option_id" type="string">Use it to select this option. Valid only for this quote.</ResponseField>
+    <ResponseField name="name" type="string">The merchant's name for the option.</ResponseField>
+    <ResponseField name="selected" type="boolean">Whether the current prices use this option.</ResponseField>
+    <ResponseField name="price" type="object">Shipping price.</ResponseField>
+    <ResponseField name="delivery_estimate" type="string">The merchant's delivery time, e.g. `"2 business days"`. Optional.</ResponseField>
+    <ResponseField name="details" type="object[]">More about the option, as `key` and `value`. Optional.</ResponseField>
+  </Expandable>
+</ResponseField>
+<ResponseField name="amount_breakdown" type="object">
+  <Expandable title="amount_breakdown properties" defaultOpen>
+    <ResponseField name="final_amount" type="object">The total to pay. Always use this amount instead of adding up the parts.</ResponseField>
+    <ResponseField name="items_subtotal" type="object">
+      Price of the items before discounts, as `amount` and `currency`.
+      <Expandable title="items_subtotal_breakdown[] properties">
+        <ResponseField name="line_id" type="string">Identifies the line within this quote.</ResponseField>
+        <ResponseField name="product_name" type="string">Item name at the merchant's checkout.</ResponseField>
+        <ResponseField name="quantity" type="integer">Number of units. Optional.</ResponseField>
+        <ResponseField name="line_subtotal" type="object">Price of all units on the line, before discounts.</ResponseField>
+        <ResponseField name="discount_allocations" type="object[]">
+          Discounts on this line, each with a `discount_type` (`free_item`, `percentage` or `fixed_amount`),
+          a `discount_amount` and, when known, a `discount_name` and `discount_percentage`. Optional.
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+    <ResponseField name="shipping" type="object">Price of the selected shipping option. Optional.</ResponseField>
+    <ResponseField name="tax" type="object">`amount`, plus `included_in_prices` when known. When it's `true`, item prices already contain the tax. Optional.</ResponseField>
+    <ResponseField name="discounts" type="object[]">Discounts on the whole order, each with a `name` and a negative `amount`.</ResponseField>
+    <ResponseField name="additional_charges" type="object[]">Other charges, such as handling, each with a `name` and an `amount`.</ResponseField>
+  </Expandable>
+</ResponseField>
+<ResponseField name="quote_expires_at" type="string">ISO 8601 UTC time when the quote expires.</ResponseField>
+<ResponseField name="checkout_terms" type="object | null">
+  The merchant's policies and messages, or `null` when it gave none.
+  <Expandable title="checkout_terms properties">
+    <ResponseField name="documents" type="object[]">Policy links, each with a `type` (e.g. `refund_policy`), `title` and `url`.</ResponseField>
+    <ResponseField name="notices" type="object[]">
+      Messages with a `type` (`warning` or `info`) and `content`, plus optional `content_type`,
+      `presentation`, `image_url`, `url` and `line_id`. Show a notice whose `presentation` is `disclosure`
+      next to the line in `line_id`, or next to the whole order when there is no `line_id`.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+<ResponseField name="warnings" type="object[]">
+  Present when the shopper should check something, as `code` and `message`.
+  `ADDRESS_UNIT_CONFIRMATION_SUGGESTED` means the street address was verified but may need an apartment,
+  suite or unit number. The quote is still usable.
+</ResponseField>
+
+## Error responses
+
+| Status | Code | Cause |
+|--------|------|-------|
+| 400 | `VAL_2001` | Invalid request, such as a missing address field or a quantity over 10 |
+| 401 | `AUTH_1001` | Invalid API key |
+| 401 | `AUTH_1002` | Missing or invalid Authorization header |
+| 404 | `VARIANT_UNAVAILABLE` | The `variant_id` doesn't exist or came from another application |
+| 404 | `QUOTE_NOT_FOUND` | The `quote_id` doesn't exist or came from another application |
+| 409 | `MULTIPLE_MERCHANTS_UNSUPPORTED` | The items are from different merchants. Quote each merchant separately |
+| 409 | `QUOTE_LOCKED` | The quote is being updated. Try again shortly |
+| 410 | `QUOTE_EXPIRED` | The quote is no longer valid. Create a new one |
+| 422 | `VARIANT_UNAVAILABLE` | The item is sold out or not available in that quantity |
+| 422 | `INVALID_SHIPPING_OPTION` | The `shipping_option_id` isn't one of this quote's options |
+| 422 | `DELIVERY_UNAVAILABLE_FOR_ADDRESS` | The merchant doesn't deliver to this address |
+| 422 | `ADDRESS_LINE_2_REQUIRED` | The merchant needs an apartment, suite or unit in `address_line_2` |
+| 422 | `ADDRESS_CORRECTION_REQUIRED` | The address needs a correction, such as a missing state |
+| 422 | `INVALID_POSTAL_CODE` / `INVALID_SHIPPING_REGION` | The postal code or region is wrong for the address |
+| 422 | `INVALID_PHONE_NUMBER` / `INVALID_EMAIL` | The merchant rejected the phone number or email |
+| 422 | `CARD_PAYMENT_UNAVAILABLE` | The merchant's checkout doesn't accept cards for this order |
+| 422 | `QUOTE_PRICING_UNSUPPORTED` | These items can't be priced together. Quote them separately or choose another product |
+| 422 | `QUOTE_CURRENCY_PRECISION_UNSUPPORTED` | The price has more than 2 decimals, which sessions don't support |
+| 429 | `TRIES_EXHAUSTED` | The application used its [free sandbox quotes](/api-reference/shop/overview#sandbox-free-tier) |
+| 422 / 503 | `MERCHANT_CHECKOUT_FAILED` | The merchant's checkout couldn't be completed. Retry only a 503 |
+| 503 | `MERCHANT_CHECKOUT_UNAVAILABLE` / `CHECKOUT_UNAVAILABLE` | The merchant's checkout is temporarily unavailable. Retry later |
+| 503 | `MERCHANT_RATE_LIMITED` | The merchant is limiting requests. Retry after `Retry-After` when it's sent |
+| 503 | `QUOTE_PRICING_EVIDENCE_UNAVAILABLE` | The prices couldn't be confirmed. Retry |
+| 504 | `QUOTE_TIMEOUT` | The merchant's checkout didn't respond in time. Retry |
+
+<RequestExample>
+```bash cURL
+curl -X POST https://sandbox.api.prava.space/v1/shop/quote \
+  -H "Authorization: Bearer sk_test_..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "items": [{ "variant_id": "var_c41b...", "quantity": 2 }],
+    "shipping_address": {
+      "first_name": "Jane",
+      "last_name": "Doe",
+      "email": "jane@example.com",
+      "phone": "+14155550100",
+      "address_line_1": "123 Market Street",
+      "city": "San Francisco",
+      "region": "CA",
+      "postal_code": "94105",
+      "country_code_iso2": "US"
+    }
+  }'
+```
+
+```bash cURL · Change shipping
+curl -X POST https://sandbox.api.prava.space/v1/shop/quote \
+  -H "Authorization: Bearer sk_test_..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "quote_id": "qte_0123456789abcdef0123456789abcdef",
+    "shipping_option_id": "ship_1"
+  }'
+```
+
+```python Python
+import requests
+
+resp = requests.post(
+    "https://sandbox.api.prava.space/v1/shop/quote",
+    headers={"Authorization": "Bearer sk_test_..."},
+    json={
+        "items": [{"variant_id": "var_c41b...", "quantity": 2}],
+        "shipping_address": {
+            "first_name": "Jane",
+            "last_name": "Doe",
+            "email": "jane@example.com",
+            "phone": "+14155550100",
+            "address_line_1": "123 Market Street",
+            "city": "San Francisco",
+            "region": "CA",
+            "postal_code": "94105",
+            "country_code_iso2": "US",
+        },
+    },
+    timeout=90,
+)
+```
+
+```javascript JavaScript
+const resp = await fetch("https://sandbox.api.prava.space/v1/shop/quote", {
+  method: "POST",
+  headers: {
+    Authorization: "Bearer sk_test_...",
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    items: [{ variant_id: "var_c41b...", quantity: 2 }],
+    shipping_address: {
+      first_name: "Jane",
+      last_name: "Doe",
+      email: "jane@example.com",
+      phone: "+14155550100",
+      address_line_1: "123 Market Street",
+      city: "San Francisco",
+      region: "CA",
+      postal_code: "94105",
+      country_code_iso2: "US",
+    },
+  }),
+  signal: AbortSignal.timeout(90_000),
+});
+```
+</RequestExample>
+
+<ResponseExample>
+```json 200 Success
+{
+  "quote_id": "qte_0123456789abcdef0123456789abcdef",
+  "shipping_options": [
+    {
+      "shipping_option_id": "ship_0",
+      "name": "Standard",
+      "selected": true,
+      "price": { "amount": "5.00", "currency": "USD" },
+      "delivery_estimate": "5 business days"
+    },
+    {
+      "shipping_option_id": "ship_1",
+      "name": "Express",
+      "selected": false,
+      "price": { "amount": "12.00", "currency": "USD" },
+      "delivery_estimate": "2 business days"
+    }
+  ],
+  "amount_breakdown": {
+    "items_subtotal": {
+      "amount": "48.00",
+      "currency": "USD",
+      "items_subtotal_breakdown": [
+        {
+          "line_id": "ln_0",
+          "product_name": "Organic Cotton T-Shirt",
+          "quantity": 2,
+          "line_subtotal": { "amount": "48.00", "currency": "USD" }
+        }
+      ]
+    },
+    "shipping": { "amount": "5.00", "currency": "USD" },
+    "tax": {
+      "amount": { "amount": "4.25", "currency": "USD" },
+      "included_in_prices": false
+    },
+    "discounts": [],
+    "additional_charges": [],
+    "final_amount": { "amount": "57.25", "currency": "USD" }
+  },
+  "quote_expires_at": "2026-12-23T12:05:00.000Z",
+  "checkout_terms": {
+    "documents": [
+      {
+        "type": "refund_policy",
+        "title": "Refund policy",
+        "url": "https://acme.example.com/policies/refund-policy"
+      }
+    ],
+    "notices": []
+  }
+}
+```
+
+```json 422 Sold out
+{
+  "error": {
+    "code": "VARIANT_UNAVAILABLE",
+    "message": "The selected item is sold out. Choose another variant or product."
+  }
+}
+```
+
+```json 429 Free tier used
+{
+  "error": {
+    "code": "TRIES_EXHAUSTED",
+    "message": "This app has used its 20 free sandbox quotes. Contact support@prava.space to continue."
+  }
+}
+```
+</ResponseExample>

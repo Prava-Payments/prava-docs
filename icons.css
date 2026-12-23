@@ -35,7 +35,6 @@
 [style*="/lucide/"][style*="/plug-zap.svg"] { -webkit-mask-image: url("/icons/plug.svg") !important; mask-image: url("/icons/plug.svg") !important; }
 [style*="/lucide/"][style*="/plus.svg"] { -webkit-mask-image: url("/icons/plus.svg") !important; mask-image: url("/icons/plus.svg") !important; }
 [style*="/lucide/"][style*="/receipt.svg"] { -webkit-mask-image: url("/icons/orders.svg") !important; mask-image: url("/icons/orders.svg") !important; }
-[style*="/lucide/"][style*="/refresh-cw.svg"] { -webkit-mask-image: url("/icons/refresh.svg") !important; mask-image: url("/icons/refresh.svg") !important; }
 [style*="/lucide/"][style*="/repeat.svg"] { -webkit-mask-image: url("/icons/refresh.svg") !important; mask-image: url("/icons/refresh.svg") !important; }
 [style*="/lucide/"][style*="/rocket.svg"] { -webkit-mask-image: url("/icons/rocket.svg") !important; mask-image: url("/icons/rocket.svg") !important; }
 [style*="/lucide/"][style*="/rotate-cw.svg"] { -webkit-mask-image: url("/icons/refresh.svg") !important; mask-image: url("/icons/refresh.svg") !important; }
@@ -72,7 +71,6 @@
 [style*="/lucide/"][style*="/plane.svg"] { -webkit-mask-image: url("/icons/lucide/plane.svg") !important; mask-image: url("/icons/lucide/plane.svg") !important; }
 [style*="/lucide/"][style*="/puzzle.svg"] { -webkit-mask-image: url("/icons/lucide/puzzle.svg") !important; mask-image: url("/icons/lucide/puzzle.svg") !important; }
 [style*="/lucide/"][style*="/route.svg"] { -webkit-mask-image: url("/icons/lucide/route.svg") !important; mask-image: url("/icons/lucide/route.svg") !important; }
-[style*="/lucide/"][style*="/scale.svg"] { -webkit-mask-image: url("/icons/lucide/scale.svg") !important; mask-image: url("/icons/lucide/scale.svg") !important; }
 [style*="/lucide/"][style*="/server.svg"] { -webkit-mask-image: url("/icons/lucide/server.svg") !important; mask-image: url("/icons/lucide/server.svg") !important; }
 [style*="/lucide/"][style*="/shopping-bag.svg"] { -webkit-mask-image: url("/icons/lucide/shopping-bag.svg") !important; mask-image: url("/icons/lucide/shopping-bag.svg") !important; }
 [style*="/lucide/"][style*="/shopping-cart.svg"] { -webkit-mask-image: url("/icons/lucide/shopping-cart.svg") !important; mask-image: url("/icons/lucide/shopping-cart.svg") !important; }

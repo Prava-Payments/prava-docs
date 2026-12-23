@@ -1,0 +1,232 @@
+---
+title: 'Search Products'
+description: 'Find products across merchants from a plain-language query.'
+icon: 'search'
+openapi: '/api-reference/openapi.json POST /v1/shop/search'
+playground: 'interactive'
+---
+
+Search for products in the shopper's own words. Results come from many merchants unless you name one.
+
+`POST /v1/shop/search` · Authenticated with your secret key.
+
+Pass a result's `product_id` to [Get Product Details](/api-reference/shop/fetch-product) to choose a
+size or color. If `default_variant` is already the right item, pass its `variant_id` straight to
+[Create a Quote](/api-reference/shop/quote).
+
+## Body
+
+<ParamField body="query" type="string" required>
+  What the shopper wants, for example `"waterproof trail running shoes"`.
+</ParamField>
+
+<ParamField body="context" type="object">
+  Where the shopper is buying.
+  <Expandable title="context properties">
+    <ParamField body="country" type="string">
+      The shopper's country: 2 uppercase ISO 3166-1 letters, e.g. `"US"`.
+    </ParamField>
+    <ParamField body="currency" type="string">
+      3 uppercase ISO 4217 letters, e.g. `"USD"`. Products priced in another currency are left out.
+      Required with a price filter.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="filters" type="object">
+  <Expandable title="filters properties">
+    <ParamField body="price" type="object">
+      `min`, `max` or both, as decimal strings in `context.currency`, e.g. `{ "max": "150.00" }`.
+    </ParamField>
+    <ParamField body="availability" type="string" default="AVAILABLE_ONLY">
+      `AVAILABLE_ONLY` or `INCLUDE_UNAVAILABLE`.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="merchantPreference" type="object">
+  Favor one merchant, or search only that merchant.
+  <Expandable title="merchantPreference properties">
+    <ParamField body="mode" type="string" required>
+      `prefer` lists the merchant's products first. `only` leaves out every other merchant.
+    </ParamField>
+    <ParamField body="merchantName" type="string" required>
+      The merchant's name, max 160 characters, e.g. `"Allbirds"`.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="pagination" type="object">
+  <Expandable title="pagination properties">
+    <ParamField body="limit" type="integer" default={20}>
+      Products per page, 1–50.
+    </ParamField>
+    <ParamField body="cursor" type="string | null">
+      `next_cursor` from the previous page. Keep the rest of the request the same.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+## Response
+
+<ResponseField name="query_id" type="string">Identifies this search.</ResponseField>
+<ResponseField name="products" type="object[]">
+  Matching products. Empty when nothing matched.
+  <Expandable title="product properties">
+    <ResponseField name="product_id" type="string">Pass it to [Get Product Details](/api-reference/shop/fetch-product).</ResponseField>
+    <ResponseField name="merchant" type="object">The seller: `{ "name": "..." }`.</ResponseField>
+    <ResponseField name="name" type="string">Product name.</ResponseField>
+    <ResponseField name="relevanceType" type="string">`exact` for a match, `similar` for a close alternative. Optional.</ResponseField>
+    <ResponseField name="image_url" type="string">Product image. Optional.</ResponseField>
+    <ResponseField name="price_range" type="object">`min` and `max` prices across the product's variants, before shipping and tax.</ResponseField>
+    <ResponseField name="available" type="boolean">Whether the product can be bought now. Optional.</ResponseField>
+    <ResponseField name="default_variant" type="object">
+      One purchasable version of the product. Optional.
+      <Expandable title="default_variant properties">
+        <ResponseField name="variant_id" type="string">Pass it to [Create a Quote](/api-reference/shop/quote).</ResponseField>
+        <ResponseField name="name" type="string">Variant name. Optional.</ResponseField>
+        <ResponseField name="options" type="object[]">The choices that make up this variant, as `name` and `value`. Optional.</ResponseField>
+        <ResponseField name="price" type="object">Price of one unit, before shipping and tax.</ResponseField>
+        <ResponseField name="available" type="boolean">Whether this variant can be bought now. Optional.</ResponseField>
+        <ResponseField name="requires_shipping" type="boolean">Whether the item is shipped. Optional.</ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+<ResponseField name="pagination" type="object">
+  <Expandable title="pagination properties">
+    <ResponseField name="next_cursor" type="string">Send it as `pagination.cursor` to get the next page. Omitted on the last page.</ResponseField>
+    <ResponseField name="has_next_page" type="boolean">Whether there are more results.</ResponseField>
+    <ResponseField name="returned_count" type="integer">Number of products on this page.</ResponseField>
+  </Expandable>
+</ResponseField>
+<ResponseField name="reason" type="object">
+  Present only when `products` is empty.
+  <Expandable title="reason properties">
+    <ResponseField name="code" type="string">`NEEDS_CLARIFICATION`: ask the shopper what type of product they want. `NO_RELEVANT_PRODUCTS`: nothing matched.</ResponseField>
+    <ResponseField name="message" type="string">The same reason in words.</ResponseField>
+  </Expandable>
+</ResponseField>
+<ResponseField name="warnings" type="object[]">
+  Present when part of the request couldn't be applied, as `code` and `message`. For example,
+  `MERCHANT_NOT_FOUND` or `MERCHANT_AMBIGUOUS` when a preferred merchant couldn't be identified, or
+  `REQUESTED_CURRENCY_NOT_SUPPORTED` when products in other currencies were left out.
+</ResponseField>
+
+## Error responses
+
+| Status | Code | Cause |
+|--------|------|-------|
+| 400 | `VAL_2001` | Invalid request, such as a missing `query` or a price filter without `context.currency` |
+| 400 | `invalid_cursor` | The cursor is invalid or belongs to a different query |
+| 401 | `AUTH_1001` | Invalid API key |
+| 401 | `AUTH_1002` | Missing or invalid Authorization header |
+| 404 | `MERCHANT_NOT_FOUND` | `mode` is `only` and no merchant matches `merchantName` |
+| 409 | `MERCHANT_AMBIGUOUS` | `mode` is `only` and `merchantName` matches several merchants |
+| 410 | `SEARCH_CURSOR_EXPIRED` | The results expired. Search again without a cursor |
+| 429 | `TRIES_EXHAUSTED` | The application used its [free sandbox searches](/api-reference/shop/overview#sandbox-free-tier) |
+| 503 | `SEARCH_DEPENDENCY_UNAVAILABLE` / `SEARCH_PAGINATION_UNAVAILABLE` | Search is temporarily unavailable. Retry later |
+
+<RequestExample>
+```bash cURL
+curl -X POST https://sandbox.api.prava.space/v1/shop/search \
+  -H "Authorization: Bearer sk_test_..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "query": "organic cotton t-shirt",
+    "context": { "country": "US", "currency": "USD" },
+    "filters": { "price": { "max": "50.00" } },
+    "pagination": { "limit": 10 }
+  }'
+```
+
+```python Python
+import requests
+
+resp = requests.post(
+    "https://sandbox.api.prava.space/v1/shop/search",
+    headers={"Authorization": "Bearer sk_test_..."},
+    json={
+        "query": "organic cotton t-shirt",
+        "context": {"country": "US", "currency": "USD"},
+        "filters": {"price": {"max": "50.00"}},
+        "pagination": {"limit": 10},
+    },
+)
+```
+
+```javascript JavaScript
+const resp = await fetch("https://sandbox.api.prava.space/v1/shop/search", {
+  method: "POST",
+  headers: {
+    Authorization: "Bearer sk_test_...",
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    query: "organic cotton t-shirt",
+    context: { country: "US", currency: "USD" },
+    filters: { price: { max: "50.00" } },
+    pagination: { limit: 10 },
+  }),
+});
+```
+</RequestExample>
+
+<ResponseExample>
+```json 200 Success
+{
+  "query_id": "qry_5b1c...",
+  "products": [
+    {
+      "product_id": "prd_8d2e...",
+      "merchant": { "name": "Acme Store" },
+      "name": "Organic Cotton T-Shirt",
+      "relevanceType": "exact",
+      "image_url": "https://cdn.example.com/tshirt.jpg",
+      "price_range": {
+        "min": { "amount": "24.00", "currency": "USD" },
+        "max": { "amount": "28.00", "currency": "USD" }
+      },
+      "available": true,
+      "default_variant": {
+        "variant_id": "var_3f7a...",
+        "name": "Small / White",
+        "options": [
+          { "name": "Size", "value": "Small" },
+          { "name": "Color", "value": "White" }
+        ],
+        "price": { "amount": "24.00", "currency": "USD" },
+        "available": true,
+        "requires_shipping": true
+      }
+    }
+  ],
+  "pagination": {
+    "next_cursor": "eyJxIjoi...",
+    "has_next_page": true,
+    "returned_count": 1
+  }
+}
+```
+
+```json 200 No results
+{
+  "query_id": "qry_77ad...",
+  "products": [],
+  "pagination": { "has_next_page": false, "returned_count": 0 },
+  "reason": {
+    "code": "NO_RELEVANT_PRODUCTS",
+    "message": "No relevant products were found for this search."
+  }
+}
+```
+
+```json 429 Free tier used
+{
+  "error": {
+    "code": "TRIES_EXHAUSTED",
+    "message": "This app has used its 50 free sandbox searches. Contact support@prava.space to continue."
+  }
+}
+```
+</ResponseExample>

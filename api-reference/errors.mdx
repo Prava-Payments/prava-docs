@@ -92,6 +92,34 @@ production, custom checkout, or mandate setup. Only the exact payment-stage succ
 accepted; malformed shapes return a validation error. See
 [Sandbox simulation](/api-reference/testing#simulate-successful-payment-completion).
 
+## Shopping API errors
+
+Returned by `/v1/shop/search`, `/v1/shop/fetchProduct` and `/v1/shop/quote`.
+
+| Status | Code | Cause | Recovery |
+|--------|------|-------|----------|
+| 429 | `TRIES_EXHAUSTED` | The application used its [sandbox free tier](/api-reference/shop/overview#sandbox-free-tier) for this endpoint | Don't retry; contact [support@prava.space](mailto:support@prava.space) |
+| 400 | `invalid_cursor` | The search cursor is invalid or belongs to a different query | Search again without a cursor |
+| 404 / 409 | `MERCHANT_NOT_FOUND` / `MERCHANT_AMBIGUOUS` | `merchantPreference.mode` is `only` and the name matches no merchant, or several | Use the merchant's full name, or `prefer` |
+| 410 | `SEARCH_CURSOR_EXPIRED` | The search results expired | Search again without a cursor |
+| 503 | `SEARCH_DEPENDENCY_UNAVAILABLE` / `SEARCH_PAGINATION_UNAVAILABLE` | Search is temporarily unavailable | Retry later |
+| 404 | `PRODUCT_NOT_FOUND` / `PRODUCT_LISTING_CHANGED` | The product doesn't exist for your application, or the merchant changed it | Search again |
+| 404 | `PRODUCT_NOT_DRILLABLE` | The product has no details to show | Choose another product |
+| 404 | `VARIANT_UNAVAILABLE` / `QUOTE_NOT_FOUND` | The ID doesn't exist or came from another application | Use an ID returned to this application |
+| 409 | `MULTIPLE_MERCHANTS_UNSUPPORTED` | The items are from different merchants | Create one quote per merchant |
+| 409 | `QUOTE_LOCKED` | The quote is being updated | Try again shortly |
+| 410 | `QUOTE_EXPIRED` | The quote is no longer valid | Create a new quote |
+| 422 | `INVALID_SHIPPING_OPTION` | The option isn't on this quote | Use a `shipping_option_id` from the quote |
+| 422 | `ADDRESS_LINE_2_REQUIRED` | The merchant needs an apartment, suite or unit | Add `address_line_2` and create a new quote |
+| 422 | `INVALID_POSTAL_CODE` | The postal code is wrong for the address | Correct it and create a new quote |
+| 422 | `CARD_PAYMENT_UNAVAILABLE` | The merchant's checkout doesn't accept cards for this order | Choose another product or merchant |
+| 422 | `QUOTE_PRICING_UNSUPPORTED` | The items can't be priced together | Quote them separately, or choose another product |
+| 422 | `QUOTE_CURRENCY_PRECISION_UNSUPPORTED` | The price has more than 2 decimals | Choose another product |
+| 503 | `CHECKOUT_UNAVAILABLE` / `QUOTE_PRICING_EVIDENCE_UNAVAILABLE` | The merchant's checkout is unavailable, or its prices couldn't be confirmed | Retry |
+| 504 | `QUOTE_TIMEOUT` | The merchant's checkout didn't respond in time | Retry |
+
+A quote can also return the errors below.
+
 ## Shopping checkout errors
 
 | Status | Code | Cause | Recovery |

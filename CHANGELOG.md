@@ -1,5 +1,22 @@
 # Changelog
 
+## [Unreleased] — 2026-12-23-1
+
+### Added
+
+- Shopping API reference, a folder at the top of Server-Side API: an overview with the sandbox free tier (50 searches, 50 product fetches, 20 quotes per application), Search Products, Get Product Details and Create a Quote. Quotes are documented by variant ID and quantity only. Adds the matching `openapi.json` paths and schemas, a Shopping API section on Errors, and a December 23 public changelog entry.
+
+### Changed
+
+- API Reference overview, Create Session and Testing in Sandbox link to the Shopping API.
+- Agentic Commerce shows the Shopping API flow, call by call.
+- The UCP page is now Commerce Protocol Integration (`/integration/protocols`): commerce protocols in general, with UCP as the one supported today, and merchants without a protocol. `/integration/ucp` redirects to it, and linking pages match.
+- Browser Harness is rewritten around quotes and sessions: what runs when, the result to expect for each status, and which checkouts it supports.
+
+### Removed
+
+- The `refresh-cw` and `scale` icon overrides, which no page uses now.
+
 ## [Unreleased] — 2026-12-15-3
 
 ### Fixed

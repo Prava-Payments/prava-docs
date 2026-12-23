@@ -52,9 +52,9 @@ each transaction as `transactions[].card_id`.
 <ParamField body="purchase_context" type="object" required>
   What is being bought. Two modes — pick **one**:
 
-  - **From a quote** — send `quote: true` and the opaque `quote_id` (`qte_…`) returned when the quote
-    was created. Merchant and product details come from that quote, so nothing else is needed.
-  - **Custom** — omit `quote` (or send `false`) and describe the merchant and products yourself in `custom`.
+  - **From a quote**: send `quote: true` and the opaque `quote_id` (`qte_…`) from
+    [Create a Quote](/api-reference/shop/quote). Merchant and product details come from that quote, so nothing else is needed.
+  - **Custom**: omit `quote` (or send `false`) and describe the merchant and products yourself in `custom`.
 
   <Expandable title="purchase_context properties">
     <ParamField body="quote" type="boolean" default={false}>
