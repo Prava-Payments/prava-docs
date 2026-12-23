@@ -66,8 +66,8 @@ each transaction as `transactions[].card_id`.
     <ParamField body="quote_id" type="string">
       **Required when `quote` is `true`.** The opaque public quote id returned by quote creation
       (for example, `qte_…`). The quote carries the merchant, products, and locked price.
-      Create the session before the quote expires; its expiry is separate from the session's
-      lifetime. `total_amount` and `currency` must match the quote's final total.
+      Create the session before the quote expires. The shopper must also approve before then, even
+      if the session is still open. `total_amount` and `currency` must match the quote's final total.
       Do not send a merchant checkout-session id.
     </ParamField>
 

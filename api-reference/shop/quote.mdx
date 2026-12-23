@@ -60,6 +60,9 @@ the `quote_id` and the option's `shipping_option_id`:
 
 The response is the same quote with updated prices. Its `quote_id` and expiry don't change.
 
+Change the shipping option before you create the session, because the session's total must match the
+quote's.
+
 ## Pay for the quote
 
 [Create a session](/api-reference/create-session) with the `quote_id`. Set `total_amount` and `currency`
