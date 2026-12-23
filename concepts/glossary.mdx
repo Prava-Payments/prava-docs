@@ -29,8 +29,8 @@ Prava's surfaces sometimes use different names for the same value:
 | **Agentic commerce enrollment** | A card flag (`isAgenticCommerceEnrolled`) enabling AI-initiated purchases with network-level (Visa) merchant/amount locking. |
 | **Agent owner** | The person/business whose account holds the cards and who approves agents; manages everything at [pay.prava.space](https://pay.prava.space). |
 | **Agent linking** | Connecting an agent to an owner's account: `prava setup` → owner approves in the browser → agent is `active` (or later `revoked`). |
-| **Quote / checkout (shopping)** | In agentic shopping, a quote locks a price (~15 min) for a discovered product; checkout completes the purchase. See [Agentic Shopping](/prava-pay/shopping). |
-| **UCP** | Shopify's Universal Commerce Protocol: product search, catalogs, and quotes across participating merchants. See [UCP](/integration/ucp). |
+| **Quote / checkout (shopping)** | In agentic shopping, a quote gives the final price of a discovered product for a short time (up to 5 minutes in the [Shopping API](/api-reference/shop/quote)); checkout completes the purchase. See [Agentic Shopping](/prava-pay/shopping). |
+| **UCP** | Shopify's Universal Commerce Protocol: product search, catalogs, and quotes across participating merchants. See [UCP](/integration/protocols#ucp). |
 | **Browser Harness** | Prava's checkout automation: confirms the true final total on the live merchant checkout and pays with the one-time token. See [Browser Harness](/integration/browser-harness). |
 
 ## Key types

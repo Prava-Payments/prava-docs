@@ -1,75 +1,77 @@
 ---
 title: 'Browser Harness'
-description: "Prava's checkout automation completes a real merchant checkout and confirms the true total before charging."
+description: "Prava's checkout automation gets the final price from the merchant's checkout and places the order."
 icon: 'globe'
 ---
 
-The **Browser Harness** starts from a [UCP](/integration/ucp) quote and turns that estimate into a placed,
-verified order. Most merchants don't expose a direct payment API, so the Browser Harness goes through the
-merchant's own checkout. It drives the Shopify checkout, works out the final total, and pays with the
-one-time tokenized card (a single-use stand-in for the real card). The AI application never touches the
-raw card or the merchant's checkout code.
+Most merchants don't offer an API for placing orders. The **Browser Harness** uses the checkout they
+already have: it opens the merchant's website, fills in the order, reads the final price, and pays after
+the shopper approves.
 
-The Browser Harness powers [`prava shop checkout`](/prava-pay/shopping#checkout) and hosted agentic
-purchases.
+You don't call it directly. It runs when you [create a quote](/api-reference/shop/quote) and again when
+the shopper approves a [session](/api-reference/create-session) made from that quote. It also powers
+[`prava shop checkout`](/prava-pay/shopping#checkout).
 
-## What it does
+## How it works
 
-<CardGroup cols={2}>
-<Card title="Completes the real checkout" icon="shopping-cart">
-  Fills the merchant's checkout (contact, shipping address, delivery option) and submits payment with
-  the one-time token. No merchant integration required.
-</Card>
-<Card title="Confirms the true total first" icon="scale">
-  Reconciles subtotal, shipping, and tax against the live checkout and waits for the amount to settle
-  before charging.
-</Card>
-<Card title="Returns a verifiable result" icon="receipt">
-  On success you get an **order id** and a payment **status**: a checkable confirmation the order was
-  placed.
-</Card>
-<Card title="Reliable, repeatable" icon="refresh-cw">
-  It learns a merchant's checkout on the first run, reuses it on later runs, and adapts
-  automatically if the page changes.
-</Card>
-</CardGroup>
-
-## Why it matters
+<div className="pv-flow">
+  <div className="pv-flow-node"><span className="pv-flow-tile"><Icon icon="tag" size={15} /></span><b>Quote</b><span>Read the final price</span></div>
+  <div className="pv-flow-edge"></div>
+  <div className="pv-flow-node"><span className="pv-flow-tile"><Icon icon="credit-card" size={15} /></span><b>Approve</b><span>Shopper confirms the amount</span></div>
+  <div className="pv-flow-edge pv-flow-labelled"><span>pays with</span><span>one-time token</span></div>
+  <div className="pv-flow-node pv-flow-hub"><span className="pv-flow-tile"><Icon icon="globe" size={18} /></span><b>Browser Harness</b><span>Complete the checkout</span></div>
+  <div className="pv-flow-edge"></div>
+  <div className="pv-flow-node"><span className="pv-flow-tile"><Icon icon="package-check" size={15} /></span><b>Result</b><span>Status and order ID</span></div>
+</div>
 
 <Steps>
-<Step title="No surprise charges">
-  The amount is **reconciled and stable** before payment is attempted. If the total shifts mid-checkout
-  (late shipping, tax, or add-ons), reconciliation restarts rather than charging the wrong amount.
+<Step title="You create a quote">
+  The Browser Harness opens the merchant's checkout with the items and shipping address. It waits for
+  shipping and tax to settle, then returns the shipping options and final total.
 </Step>
-<Step title="One clean attempt">
-  A checkout runs as a single, tracked flow rather than a blind retry loop, so a purchase either
-  completes and returns an order, or fails cleanly for you to re-quote.
+<Step title="The shopper approves">
+  You create a session with the `quote_id`. The shopper sees the total and approves it with a passkey.
 </Step>
-<Step title="Card safety preserved">
-  It pays with the **single-use, merchant-scoped** credential from the session. Even inside the
-  checkout, the credential can't be reused or redirected to another merchant.
+<Step title="Prava places the order">
+  The Browser Harness completes the merchant's checkout with a single-use card credential. Your
+  application never receives the card details.
+</Step>
+<Step title="You get the result">
+  Poll [Get Payment Result](/api-reference/get-payment-result) or listen for
+  [webhooks](/webhooks/overview).
 </Step>
 </Steps>
 
-## How it fits the flow
+## What you get back
 
-<div className="pv-flow">
-  <div className="pv-flow-node"><span className="pv-flow-tile"><Icon icon="tag" size={15} /></span><b>UCP quote</b><span>Price the item</span></div>
-  <div className="pv-flow-edge"></div>
-  <div className="pv-flow-node pv-flow-hub"><span className="pv-flow-tile"><Icon icon="globe" size={18} /></span><b>Browser Harness</b><span>Confirm the true total</span></div>
-  <div className="pv-flow-edge pv-flow-labelled"><span>pays with</span><span>one-time token</span></div>
-  <div className="pv-flow-node"><span className="pv-flow-tile"><Icon icon="package-check" size={15} /></span><b>Order placed</b><span>Order id and status</span></div>
-</div>
+[Get Payment Result](/api-reference/get-payment-result) returns the session's `status`:
 
-Today the Browser Harness targets Shopify checkouts.
+| `status` | Meaning | What to do |
+|----------|---------|------------|
+| `pending` or `processing` | The shopper hasn't finished, or the checkout is running | Keep polling |
+| `completed` | The payment went through | Show the confirmation. `merchant_res.orderId` has the merchant's order ID when there is one |
+| `failed` | The session ended without a successful payment | Follow the recovery for `error.code` in [Errors](/api-reference/errors). Create a new quote only if it calls for another attempt |
+
+If `merchant_res.status` is `unknown`, the merchant hasn't confirmed the outcome. Don't place the order
+again until you know the result, or the shopper could pay twice.
+
+Problems with the items, address or merchant show up earlier, when you create the quote. See
+[Create a Quote errors](/api-reference/shop/quote#error-responses).
+
+## Supported checkouts
+
+The Browser Harness works with merchants on the
+[supported commerce protocols](/integration/protocols#supported-protocols), and with selected
+[merchants without a protocol](/integration/protocols#merchants-without-a-protocol). You don't need to
+build anything for each merchant.
 
 ## Next
 
 <CardGroup cols={2}>
-<Card title="UCP" icon="search" href="/integration/ucp">
-  How products are discovered and quoted before checkout.
+<Card title="Create a Quote" icon="receipt" href="/api-reference/shop/quote">
+  Get the final price of an order, ready to pay.
 </Card>
-<Card title="Agentic Commerce" icon="plug" href="/integration/overview">
-  The full discover → quote → checkout → pay pipeline.
+<Card title="Commerce Protocol Integration" icon="search" href="/integration/protocols">
+  How Prava finds products before checkout.
 </Card>
 </CardGroup>

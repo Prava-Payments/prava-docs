@@ -52,9 +52,9 @@ each transaction as `transactions[].card_id`.
 <ParamField body="purchase_context" type="object" required>
   What is being bought. Two modes — pick **one**:
 
-  - **From a quote** — send `quote: true` and the opaque `quote_id` (`qte_…`) returned when the quote
-    was created. Merchant and product details come from that quote, so nothing else is needed.
-  - **Custom** — omit `quote` (or send `false`) and describe the merchant and products yourself in `custom`.
+  - **From a quote**: send `quote: true` and the opaque `quote_id` (`qte_…`) from
+    [Create a Quote](/api-reference/shop/quote). Merchant and product details come from that quote, so nothing else is needed.
+  - **Custom**: omit `quote` (or send `false`) and describe the merchant and products yourself in `custom`.
 
   <Expandable title="purchase_context properties">
     <ParamField body="quote" type="boolean" default={false}>
@@ -66,8 +66,8 @@ each transaction as `transactions[].card_id`.
     <ParamField body="quote_id" type="string">
       **Required when `quote` is `true`.** The opaque public quote id returned by quote creation
       (for example, `qte_…`). The quote carries the merchant, products, and locked price.
-      Create the session before the quote expires; its expiry is separate from the session's
-      lifetime. `total_amount` and `currency` must match the quote's final total.
+      Create the session before the quote expires. The shopper must also approve before then, even
+      if the session is still open. `total_amount` and `currency` must match the quote's final total.
       Do not send a merchant checkout-session id.
     </ParamField>
 
@@ -257,6 +257,8 @@ each transaction as `transactions[].card_id`.
 | 400 | `SANDBOX_SIMULATION_NOT_ALLOWED` | Simulation requested outside sandbox, for a custom checkout, or for mandate setup |
 | 401 | `AUTH_1001` | Invalid API key |
 | 401 | `AUTH_1002` | Missing or invalid Authorization header |
+| 404 | `QUOTE_NOT_FOUND` | The `quote_id` doesn't exist or came from another application |
+| 409 | `QUOTE_CHECKOUT_UNAVAILABLE` | The quote already has a payment outcome. Check the existing result before starting again |
 | 409 | `QUOTE_SESSION_MISMATCH` | Session amount or currency differs from the quote's final total |
 | 409 | `MASTERCARD_PAYMENT_CONTEXT_INCOMPLETE` | The `vault_ref_id` card is a Mastercard and the session lacks details Mastercard needs, such as `billing_address` |
 | 409 | `MASTERCARD_MANDATE_UNSUPPORTED` | The `vault_ref_id` card is a Mastercard and the session sets up a mandate. Mandates are Visa only for now |

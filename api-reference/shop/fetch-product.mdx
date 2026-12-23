@@ -1,0 +1,207 @@
+---
+title: 'Get Product Details'
+description: "Get a product's options and the variant ID of the shopper's choice."
+icon: 'package'
+openapi: '/api-reference/openapi.json POST /v1/shop/fetchProduct'
+playground: 'interactive'
+---
+
+Get a product's description, images and options, then turn the shopper's choices into the `variant_id`
+you quote.
+
+`POST /v1/shop/fetchProduct` · Authenticated with your secret key.
+
+## Choose a variant
+
+1. Send the `product_id` from [Search Products](/api-reference/shop/search). Show the shopper the
+   `options`, such as Size and Color.
+2. Send the same `product_id` again with `selected_option_value_ids`: one `option_value_id` for **every**
+   option.
+3. Check that `resolved_variant` is present, its `options` match the shopper's choice and `available` isn't
+   `false`. Then pass its `variant_id` to [Create a Quote](/api-reference/shop/quote). If it's missing, that
+   combination doesn't exist: ask the shopper to choose again, and don't use `default_variant` instead.
+
+If `options` is empty, there is nothing to choose: use `default_variant`.
+
+Each request counts as one call toward the
+[sandbox free tier](/api-reference/shop/overview#sandbox-free-tier).
+
+## Body
+
+<ParamField body="product_id" type="string" required>
+  A `product_id` from [Search Products](/api-reference/shop/search).
+</ParamField>
+
+<ParamField body="selected_option_value_ids" type="string[]">
+  The shopper's choices: one `option_value_id` for each option. Max 50. Leave it out to read the options.
+</ParamField>
+
+## Response
+
+<ResponseField name="product" type="object">
+  <Expandable title="product properties" defaultOpen>
+    <ResponseField name="product_id" type="string">The product's ID.</ResponseField>
+    <ResponseField name="merchant" type="object">The seller: `{ "name": "..." }`.</ResponseField>
+    <ResponseField name="name" type="string">Product name. Optional.</ResponseField>
+    <ResponseField name="description" type="string">Product description. Optional.</ResponseField>
+    <ResponseField name="media" type="object[]">Product images, each with `type`, `url` and an optional `alt_text`.</ResponseField>
+    <ResponseField name="options" type="object[]">
+      What the shopper can choose. Empty when the product has a single version.
+      <Expandable title="option properties">
+        <ResponseField name="name" type="string">Option name, e.g. `"Size"`.</ResponseField>
+        <ResponseField name="values" type="object[]">
+          <Expandable title="value properties">
+            <ResponseField name="option_value_id" type="string">Send it in `selected_option_value_ids`.</ResponseField>
+            <ResponseField name="label" type="string">Text to show the shopper, e.g. `"Medium"`.</ResponseField>
+            <ResponseField name="available" type="boolean">Whether this value is in stock. Optional.</ResponseField>
+            <ResponseField name="exists" type="boolean">Whether the merchant offers this value. Optional.</ResponseField>
+          </Expandable>
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+    <ResponseField name="default_variant" type="object">
+      One version of the product, before any choice. Optional. It has `variant_id`, `price` and, when known,
+      `name`, `options`, `available` and `requires_shipping`.
+    </ResponseField>
+    <ResponseField name="resolved_variant" type="object">
+      The variant for the choices you sent, with the same fields as `default_variant` plus `media`.
+      Present only when you send `selected_option_value_ids` and a variant is found.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+Variant prices are for one unit, before shipping and tax.
+
+## Error responses
+
+| Status | Code | Cause |
+|--------|------|-------|
+| 400 | `VAL_2001` | Invalid request, such as a missing `product_id` |
+| 400 | `bad_request` | An `option_value_id` is malformed. Use the values from the product's `options` |
+| 401 | `AUTH_1001` | Invalid API key |
+| 401 | `AUTH_1002` | Missing or invalid Authorization header |
+| 404 | `PRODUCT_NOT_FOUND` | The `product_id` doesn't exist or came from another application |
+| 404 | `PRODUCT_NOT_DRILLABLE` | This product has no details to show. Choose another product |
+| 404 | `PRODUCT_LISTING_CHANGED` | The merchant changed this product. Search again |
+| 429 | `RATE_LIMIT` | Too many requests in a short time. Wait, then retry |
+| 429 | `TRIES_EXHAUSTED` | The application used its [free sandbox product fetches](/api-reference/shop/overview#sandbox-free-tier) |
+| 5xx | Any other code | A temporary failure. Retry later |
+
+<RequestExample>
+```bash cURL
+curl -X POST https://sandbox.api.prava.space/v1/shop/fetchProduct \
+  -H "Authorization: Bearer sk_test_..." \
+  -H "Content-Type: application/json" \
+  -d '{ "product_id": "prd_8d2e..." }'
+```
+
+```bash cURL · With choices
+curl -X POST https://sandbox.api.prava.space/v1/shop/fetchProduct \
+  -H "Authorization: Bearer sk_test_..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "product_id": "prd_8d2e...",
+    "selected_option_value_ids": ["eyJuIjoiU2l6...", "eyJuIjoiQ29s..."]
+  }'
+```
+
+```python Python
+import requests
+
+resp = requests.post(
+    "https://sandbox.api.prava.space/v1/shop/fetchProduct",
+    headers={"Authorization": "Bearer sk_test_..."},
+    json={
+        "product_id": "prd_8d2e...",
+        "selected_option_value_ids": ["eyJuIjoiU2l6...", "eyJuIjoiQ29s..."],
+    },
+)
+```
+
+```javascript JavaScript
+const resp = await fetch("https://sandbox.api.prava.space/v1/shop/fetchProduct", {
+  method: "POST",
+  headers: {
+    Authorization: "Bearer sk_test_...",
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    product_id: "prd_8d2e...",
+    selected_option_value_ids: ["eyJuIjoiU2l6...", "eyJuIjoiQ29s..."],
+  }),
+});
+```
+</RequestExample>
+
+<ResponseExample>
+```json 200 With choices
+{
+  "product": {
+    "product_id": "prd_8d2e...",
+    "merchant": { "name": "Acme Store" },
+    "name": "Organic Cotton T-Shirt",
+    "description": "A midweight everyday tee.",
+    "media": [
+      { "type": "image", "url": "https://cdn.example.com/tshirt.jpg" }
+    ],
+    "options": [
+      {
+        "name": "Size",
+        "values": [
+          { "option_value_id": "eyJuIjoiU2l6...", "label": "Medium", "available": true, "exists": true }
+        ]
+      },
+      {
+        "name": "Color",
+        "values": [
+          { "option_value_id": "eyJuIjoiQ29s...", "label": "Navy", "available": true, "exists": true }
+        ]
+      }
+    ],
+    "default_variant": {
+      "variant_id": "var_3f7a...",
+      "name": "Small / White",
+      "options": [
+        { "name": "Size", "value": "Small" },
+        { "name": "Color", "value": "White" }
+      ],
+      "price": { "amount": "24.00", "currency": "USD" },
+      "available": true,
+      "requires_shipping": true
+    },
+    "resolved_variant": {
+      "variant_id": "var_c41b...",
+      "name": "Medium / Navy",
+      "options": [
+        { "name": "Size", "value": "Medium" },
+        { "name": "Color", "value": "Navy" }
+      ],
+      "price": { "amount": "24.00", "currency": "USD" },
+      "available": true,
+      "requires_shipping": true,
+      "media": [
+        { "type": "image", "url": "https://cdn.example.com/tshirt-navy.jpg" }
+      ]
+    }
+  }
+}
+```
+
+```json 404 Not Found
+{
+  "error": {
+    "code": "PRODUCT_NOT_FOUND",
+    "message": "The requested commerce resource was not found."
+  }
+}
+```
+
+```json 429 Free tier used
+{
+  "error": {
+    "code": "TRIES_EXHAUSTED",
+    "message": "This app has used its 50 free sandbox product fetches. Contact support@prava.space to continue."
+  }
+}
+```
+</ResponseExample>

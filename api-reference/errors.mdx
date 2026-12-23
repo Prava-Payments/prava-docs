@@ -37,6 +37,10 @@ These can occur on **any** endpoint:
 
 | Status | Code | Cause | Recovery |
 |--------|------|-------|----------|
+| 404 | `QUOTE_NOT_FOUND` | The `quote_id` doesn't exist or came from another application | Use a `quote_id` returned to this application |
+| 409 | `QUOTE_CHECKOUT_UNAVAILABLE` | The quote already has a payment outcome | Check the existing payment result before starting again |
+| 409 | `QUOTE_SESSION_MISMATCH` | The session's amount or currency differs from the quote's final total | Send the quote's `final_amount` |
+| 410 | `QUOTE_EXPIRED` | The quote expired before the session was created | Create a new quote |
 | 429 | `TRIES_EXHAUSTED` | The merchant account has used its sandbox transaction limit | Contact [support@prava.space](mailto:support@prava.space) for more |
 | 500 | `MERCHANT_LOOKUP_ERROR` | Your merchant account couldn't be resolved | Retry; if persistent, contact support with the `X-Response-ID` |
 | 500 | `CONFIG_ERROR` | Merchant account is missing payment configuration | Contact support; this is an account-setup issue, not a request problem |
@@ -69,6 +73,7 @@ Mastercard failures can also carry `reason`, `retryable` and `remediation`; see
 | 200 | `PAYMENT_FAILED` | Generic payment failure; no recognized canonical detail is available | Review the result before retrying |
 | 200 | `PAYMENT_DECLINED` | You reported the payment as declined | Check the payment status with your processor before starting a new session |
 | 200 | `MERCHANT_PREPARE_FAILED` | The merchant checkout could not be prepared | Create a fresh quote and session |
+| 200 | `QUOTE_EXPIRED` | The quote expired before the shopper approved | Create a new quote and session |
 | 200 | `MERCHANT_ACTION_REQUIRED` | The merchant requires additional verification | Contact support or complete the required merchant action |
 | 200 | `MASTERCARD_AUTHENTICATION_INCOMPLETE` | The customer could not be verified for this payment. Ask them to retry or use another card. | Follow the message |
 | 200 | `MASTERCARD_AUTHENTICATION_EXPIRED` | The customer's card verification timed out. Start a new payment to try again. | Follow the message |
@@ -91,6 +96,37 @@ At session creation, `400 SANDBOX_SIMULATION_NOT_ALLOWED` means simulation was r
 production, custom checkout, or mandate setup. Only the exact payment-stage success shape is
 accepted; malformed shapes return a validation error. See
 [Sandbox simulation](/api-reference/testing#simulate-successful-payment-completion).
+
+## Shopping API errors
+
+Returned by `/v1/shop/search`, `/v1/shop/fetchProduct` and `/v1/shop/quote`.
+
+| Status | Code | Cause | Recovery |
+|--------|------|-------|----------|
+| 429 | `RATE_LIMIT` | Too many requests in a short time | Wait, then retry |
+| 429 | `TRIES_EXHAUSTED` | The application used its [sandbox free tier](/api-reference/shop/overview#sandbox-free-tier) for this endpoint | Don't retry; contact [support@prava.space](mailto:support@prava.space) |
+| 400 | `bad_request` | An `option_value_id` is malformed | Use the values from the product's `options` |
+| 400 | `invalid_cursor` | The search cursor is invalid or belongs to a different query | Search again without a cursor |
+| 404 / 409 | `MERCHANT_NOT_FOUND` / `MERCHANT_AMBIGUOUS` | `merchantPreference.mode` is `only` and the name matches no merchant, or several | Use the merchant's full name, or `prefer` |
+| 410 | `SEARCH_CURSOR_EXPIRED` | The search results expired | Search again without a cursor |
+| 503 | `SEARCH_DEPENDENCY_UNAVAILABLE` / `SEARCH_PAGINATION_UNAVAILABLE` | Search is temporarily unavailable | Retry later |
+| 404 | `PRODUCT_NOT_FOUND` / `PRODUCT_LISTING_CHANGED` | The product doesn't exist for your application, or the merchant changed it | Search again |
+| 404 | `PRODUCT_NOT_DRILLABLE` | The product has no details to show | Choose another product |
+| 404 | `VARIANT_UNAVAILABLE` / `QUOTE_NOT_FOUND` | The ID doesn't exist or came from another application | Use an ID returned to this application |
+| 409 | `MULTIPLE_MERCHANTS_UNSUPPORTED` | The items are from different merchants | Create one quote per merchant |
+| 409 | `QUOTE_LOCKED` | The quote is being updated | Try again shortly |
+| 410 | `QUOTE_EXPIRED` | The quote is no longer valid | Create a new quote |
+| 422 | `INVALID_SHIPPING_OPTION` | The option isn't on this quote | Use a `shipping_option_id` from the quote |
+| 422 | `ADDRESS_LINE_2_REQUIRED` | The merchant needs an apartment, suite or unit | Add `address_line_2` and create a new quote |
+| 422 | `INVALID_POSTAL_CODE` | The postal code is wrong for the address | Correct it and create a new quote |
+| 422 | `CARD_PAYMENT_UNAVAILABLE` | The merchant's checkout doesn't accept cards for this order | Choose another product or merchant |
+| 422 | `QUOTE_PRICING_UNSUPPORTED` | The items can't be priced together | Quote them separately, or choose another product |
+| 422 | `QUOTE_CURRENCY_PRECISION_UNSUPPORTED` | The price has more than 2 decimals | Choose another product |
+| 503 | `CHECKOUT_UNAVAILABLE` / `QUOTE_PRICING_EVIDENCE_UNAVAILABLE` | The merchant's checkout is unavailable, or its prices couldn't be confirmed | Retry |
+| 504 | `QUOTE_TIMEOUT` | The merchant's checkout didn't respond in time | Retry. An unused quote expires on its own |
+| 5xx | Any other code | A temporary failure | Retry later |
+
+A quote can also return the errors below.
 
 ## Shopping checkout errors
 

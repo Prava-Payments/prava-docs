@@ -1,0 +1,76 @@
+---
+title: 'Commerce Protocol Integration'
+description: 'How Prava finds and prices products through commerce protocols such as UCP, and supports merchants without one.'
+icon: 'network'
+---
+
+A **commerce protocol** gives agents a standard way to search a merchant's products, read its catalog and
+start a checkout. Prava connects to these protocols for you, so your application uses one
+[Shopping API](/api-reference/shop/overview) and doesn't integrate each protocol or merchant.
+
+## What a protocol integration provides
+
+<CardGroup cols={3}>
+<Card title="Search" icon="search">
+  Find products across all participating merchants, or at one merchant.
+</Card>
+<Card title="Catalog" icon="tags">
+  Full product details: variants, options (size/color), pricing, availability, and images.
+</Card>
+<Card title="Quote" icon="receipt">
+  Open a checkout for the chosen item and address, with shipping options and tax.
+</Card>
+</CardGroup>
+
+## How it works
+
+<Steps>
+<Step title="Find the item">
+  Prava searches the merchants a protocol reaches and returns every result in the same shape: product,
+  merchant, price and image. → [Search Products](/api-reference/shop/search)
+</Step>
+<Step title="Choose the variant">
+  Prava reads the product's options, prices and availability so the shopper can pick the exact item.
+  → [Get Product Details](/api-reference/shop/fetch-product)
+</Step>
+<Step title="Get the final price">
+  Prava opens a checkout for the variant, quantity and address, and returns the shipping options, tax and
+  final total. → [Create a Quote](/api-reference/shop/quote)
+</Step>
+<Step title="Complete the order">
+  After the shopper approves, the [Browser Harness](/integration/browser-harness) completes the
+  merchant's checkout with the one-time tokenized card.
+</Step>
+</Steps>
+
+## Supported protocols
+
+### UCP
+
+**UCP (Universal Commerce Protocol)** is the protocol Prava supports today. It reaches participating
+Shopify merchants, for example Fashion Nova, SKIMS, Alo Yoga, Steve Madden, Glossier, Everlane, Harry's,
+and Ridge.
+
+What a merchant shares through UCP varies. Some leave out shipping options or tax, so Prava confirms the
+final total at the merchant's checkout before any charge.
+
+## Merchants without a protocol
+
+Many established merchants, including large retailers with their own checkout, don't support UCP or any
+other protocol. Prava can support them too: the [Browser Harness](/integration/browser-harness) works with
+the merchant's existing website, so you don't have to build anything extra.
+
+These merchants are set up individually and don't appear in [Search Products](/api-reference/shop/search).
+To ask about one, email [support@prava.space](mailto:support@prava.space) with the merchant's name and
+website. We'll share how to order from it once it's set up.
+
+## Next
+
+<CardGroup cols={2}>
+<Card title="Shopping API" icon="shopping-bag" href="/api-reference/shop/overview">
+  Search, choose and price products from your own app.
+</Card>
+<Card title="Browser Harness" icon="bot" href="/integration/browser-harness">
+  How the true total is confirmed and the order is completed.
+</Card>
+</CardGroup>

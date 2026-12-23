@@ -1,0 +1,77 @@
+---
+title: 'Overview'
+description: 'Find a product, choose the exact item and get its final price, ready to pay.'
+icon: 'shopping-bag'
+---
+
+The Shopping API takes your app from "find me running shoes" to a final price at the merchant's
+checkout. Three calls, then a payment session:
+
+<Steps>
+<Step title="Search">
+  Describe what the shopper wants. Each result has a `product_id` and a price range.
+
+  [`POST /v1/shop/search`](/api-reference/shop/search)
+</Step>
+<Step title="Choose the item">
+  Get the product's options, such as size and color, and the `variant_id` of the shopper's choice.
+
+  [`POST /v1/shop/fetchProduct`](/api-reference/shop/fetch-product)
+</Step>
+<Step title="Get the final price">
+  Send the `variant_id`, a quantity and the shipping address. The quote has the shipping options, tax
+  and final total.
+
+  [`POST /v1/shop/quote`](/api-reference/shop/quote)
+</Step>
+<Step title="Pay">
+  Create a session from the `quote_id`. The shopper approves the payment, and Prava completes the
+  merchant's checkout.
+
+  [`POST /v1/sessions`](/api-reference/create-session)
+</Step>
+</Steps>
+
+If a search result's `default_variant` is already the item the shopper wants, skip the second step and
+quote its `variant_id` directly.
+
+## Conventions
+
+- Authenticate every call with your secret key: `Authorization: Bearer sk_test_...`.
+- Treat `product_id`, `variant_id` and `quote_id` as opaque strings. They work only for the application
+  that received them.
+- Money is an object with a decimal string and an ISO 4217 currency:
+  `{ "amount": "24.00", "currency": "USD" }`.
+- Decide what to do from `error.code`, not only the HTTP status. For example, `429 RATE_LIMIT` is temporary, but
+  `429 TRIES_EXHAUSTED` isn't.
+- Ignore response fields you don't recognize. New optional fields can be added.
+
+## Sandbox free tier
+
+Each sandbox application can try the Shopping API for free, up to these totals:
+
+| Endpoint | Free calls |
+|----------|------------|
+| [Search Products](/api-reference/shop/search) | 50 |
+| [Get Product Details](/api-reference/shop/fetch-product) | 50 |
+| [Create a Quote](/api-reference/shop/quote) | 20 |
+
+- Only successful calls count. A search with no matching products is a successful call.
+- Each quote counts once. Changing its shipping option doesn't count again.
+- The totals don't reset.
+- Production isn't limited by the free tier.
+
+After the last free call, that endpoint returns `429 TRIES_EXHAUSTED`. The other two keep working until
+they reach their own limits, and you can still finish a quote you already have.
+
+```json
+{
+  "error": {
+    "code": "TRIES_EXHAUSTED",
+    "message": "This app has used its 50 free sandbox searches. Contact support@prava.space to continue."
+  }
+}
+```
+
+Don't retry this error. To continue in sandbox, contact
+[support@prava.space](mailto:support@prava.space).

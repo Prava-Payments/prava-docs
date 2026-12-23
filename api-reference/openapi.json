@@ -53,10 +53,22 @@
           "401": {
             "$ref": "#/components/responses/Error"
           },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "410": {
+            "$ref": "#/components/responses/Error"
+          },
           "429": {
             "$ref": "#/components/responses/Error"
           },
           "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
             "$ref": "#/components/responses/Error"
           }
         }
@@ -928,6 +940,162 @@
             "$ref": "#/components/responses/Error"
           },
           "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/shop/search": {
+      "post": {
+        "summary": "Search Products",
+        "description": "Find products across merchants from a plain-language query.",
+        "operationId": "searchProducts",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShopSearchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Search results",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShopSearchResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "410": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/shop/fetchProduct": {
+      "post": {
+        "summary": "Get Product Details",
+        "description": "Get a product's options and the variant for the shopper's choices.",
+        "operationId": "fetchProduct",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShopFetchProductRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Product details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShopFetchProductResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/shop/quote": {
+      "post": {
+        "summary": "Create a Quote",
+        "description": "Get the final price of an order, or change the shipping option of an existing quote.",
+        "operationId": "createQuote",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShopQuoteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Quote",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShopQuote"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "410": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          },
+          "504": {
             "$ref": "#/components/responses/Error"
           }
         }
@@ -3398,6 +3566,879 @@
                 "amount_paid": {
                   "type": "string",
                   "description": "Amount paid for this specific product"
+                }
+              }
+            }
+          }
+        }
+      },
+      "ShopMoney": {
+        "type": "object",
+        "required": [
+          "amount",
+          "currency"
+        ],
+        "properties": {
+          "amount": {
+            "type": "string",
+            "description": "Decimal string, e.g. \"24.00\"."
+          },
+          "currency": {
+            "type": "string",
+            "description": "ISO 4217 code, e.g. \"USD\"."
+          }
+        }
+      },
+      "ShopMedia": {
+        "type": "object",
+        "required": [
+          "type",
+          "url"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "alt_text": {
+            "type": "string"
+          }
+        }
+      },
+      "ShopVariant": {
+        "type": "object",
+        "required": [
+          "variant_id",
+          "price"
+        ],
+        "properties": {
+          "variant_id": {
+            "type": "string",
+            "description": "Pass it to Create a Quote."
+          },
+          "name": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "name",
+                "value"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "price": {
+            "$ref": "#/components/schemas/ShopMoney"
+          },
+          "available": {
+            "type": "boolean",
+            "description": "Whether this variant can be bought now."
+          },
+          "requires_shipping": {
+            "type": "boolean",
+            "description": "Whether the item is shipped."
+          },
+          "media": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ShopMedia"
+            }
+          }
+        }
+      },
+      "ShopSearchRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "query"
+        ],
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "What the shopper wants, in plain language.",
+            "minLength": 1
+          },
+          "context": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "country": {
+                "type": "string",
+                "description": "2 uppercase ISO 3166-1 letters, e.g. \"US\".",
+                "pattern": "^[A-Z]{2}$"
+              },
+              "currency": {
+                "type": "string",
+                "description": "3 uppercase ISO 4217 letters. Products priced in another currency are left out. Required with a price filter.",
+                "pattern": "^[A-Z]{3}$"
+              }
+            }
+          },
+          "filters": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "price": {
+                "type": "object",
+                "description": "Send min, max or both, in context.currency.",
+                "additionalProperties": false,
+                "properties": {
+                  "min": {
+                    "type": "string",
+                    "description": "Decimal string with up to 2 decimals.",
+                    "pattern": "^\\d+(?:\\.\\d{1,2})?$"
+                  },
+                  "max": {
+                    "type": "string",
+                    "description": "Decimal string with up to 2 decimals.",
+                    "pattern": "^\\d+(?:\\.\\d{1,2})?$"
+                  }
+                },
+                "minProperties": 1
+              },
+              "availability": {
+                "type": "string",
+                "enum": [
+                  "AVAILABLE_ONLY",
+                  "INCLUDE_UNAVAILABLE"
+                ],
+                "default": "AVAILABLE_ONLY"
+              }
+            }
+          },
+          "merchantPreference": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "mode",
+              "merchantName"
+            ],
+            "properties": {
+              "mode": {
+                "type": "string",
+                "description": "prefer lists the merchant's products first. only leaves out every other merchant.",
+                "enum": [
+                  "prefer",
+                  "only"
+                ]
+              },
+              "merchantName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              }
+            }
+          },
+          "pagination": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 50,
+                "default": 20
+              },
+              "cursor": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "next_cursor from the previous page."
+              }
+            }
+          }
+        }
+      },
+      "ShopSearchResponse": {
+        "type": "object",
+        "required": [
+          "query_id",
+          "products",
+          "pagination"
+        ],
+        "properties": {
+          "query_id": {
+            "type": "string"
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "product_id",
+                "merchant",
+                "name",
+                "price_range"
+              ],
+              "properties": {
+                "product_id": {
+                  "type": "string",
+                  "description": "Pass it to Get Product Details."
+                },
+                "merchant": {
+                  "type": "object",
+                  "required": [
+                    "name"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "name": {
+                  "type": "string"
+                },
+                "relevanceType": {
+                  "type": "string",
+                  "enum": [
+                    "exact",
+                    "similar"
+                  ]
+                },
+                "image_url": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "price_range": {
+                  "type": "object",
+                  "required": [
+                    "min",
+                    "max"
+                  ],
+                  "properties": {
+                    "min": {
+                      "$ref": "#/components/schemas/ShopMoney"
+                    },
+                    "max": {
+                      "$ref": "#/components/schemas/ShopMoney"
+                    }
+                  }
+                },
+                "available": {
+                  "type": "boolean"
+                },
+                "default_variant": {
+                  "$ref": "#/components/schemas/ShopVariant"
+                }
+              }
+            }
+          },
+          "pagination": {
+            "type": "object",
+            "required": [
+              "has_next_page",
+              "returned_count"
+            ],
+            "properties": {
+              "next_cursor": {
+                "type": "string"
+              },
+              "has_next_page": {
+                "type": "boolean"
+              },
+              "returned_count": {
+                "type": "integer"
+              }
+            }
+          },
+          "reason": {
+            "type": "object",
+            "description": "Present only when products is empty.",
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "NEEDS_CLARIFICATION",
+                  "NO_RELEVANT_PRODUCTS"
+                ]
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "code",
+                "message"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "ShopFetchProductRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "product_id"
+        ],
+        "properties": {
+          "product_id": {
+            "type": "string",
+            "description": "A product_id from Search Products.",
+            "minLength": 1
+          },
+          "selected_option_value_ids": {
+            "type": "array",
+            "description": "One option_value_id for each option. Leave it out to read the options.",
+            "maxItems": 50,
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ShopFetchProductResponse": {
+        "type": "object",
+        "required": [
+          "product"
+        ],
+        "properties": {
+          "product": {
+            "type": "object",
+            "required": [
+              "product_id",
+              "merchant",
+              "media",
+              "options"
+            ],
+            "properties": {
+              "product_id": {
+                "type": "string"
+              },
+              "merchant": {
+                "type": "object",
+                "required": [
+                  "name"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  }
+                }
+              },
+              "name": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "media": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ShopMedia"
+                }
+              },
+              "options": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "name",
+                    "values"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "values": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "option_value_id",
+                          "label"
+                        ],
+                        "properties": {
+                          "option_value_id": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "available": {
+                            "type": "boolean"
+                          },
+                          "exists": {
+                            "type": "boolean"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "default_variant": {
+                "$ref": "#/components/schemas/ShopVariant"
+              },
+              "resolved_variant": {
+                "$ref": "#/components/schemas/ShopVariant",
+                "description": "The variant for the choices you sent."
+              }
+            }
+          }
+        }
+      },
+      "ShopShippingAddress": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "first_name",
+          "last_name",
+          "email",
+          "phone",
+          "address_line_1",
+          "city",
+          "country_code_iso2"
+        ],
+        "properties": {
+          "first_name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "last_name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "phone": {
+            "type": "string",
+            "description": "E.164 phone number.",
+            "pattern": "^\\+[1-9]\\d{7,14}$"
+          },
+          "address_line_1": {
+            "type": "string",
+            "minLength": 1
+          },
+          "address_line_2": {
+            "type": "string",
+            "minLength": 1
+          },
+          "city": {
+            "type": "string",
+            "minLength": 1
+          },
+          "region": {
+            "type": "string",
+            "minLength": 1
+          },
+          "postal_code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "country_code_iso2": {
+            "type": "string",
+            "description": "2 uppercase ISO 3166-1 letters, e.g. \"US\".",
+            "pattern": "^[A-Z]{2}$"
+          }
+        }
+      },
+      "ShopQuoteRequest": {
+        "oneOf": [
+          {
+            "title": "Create a quote",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "items",
+              "shipping_address"
+            ],
+            "properties": {
+              "items": {
+                "type": "array",
+                "description": "All items must be from the same merchant.",
+                "minItems": 1,
+                "maxItems": 20,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "variant_id",
+                    "quantity"
+                  ],
+                  "properties": {
+                    "variant_id": {
+                      "type": "string",
+                      "description": "A variant_id from Get Product Details or Search Products.",
+                      "minLength": 1
+                    },
+                    "quantity": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 10
+                    }
+                  }
+                }
+              },
+              "shipping_address": {
+                "$ref": "#/components/schemas/ShopShippingAddress"
+              }
+            }
+          },
+          {
+            "title": "Change the shipping option",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "quote_id",
+              "shipping_option_id"
+            ],
+            "properties": {
+              "quote_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "shipping_option_id": {
+                "type": "string",
+                "description": "A shipping_option_id from this quote.",
+                "minLength": 1
+              }
+            }
+          }
+        ]
+      },
+      "ShopQuote": {
+        "type": "object",
+        "required": [
+          "quote_id",
+          "shipping_options",
+          "amount_breakdown",
+          "quote_expires_at",
+          "checkout_terms"
+        ],
+        "properties": {
+          "quote_id": {
+            "type": "string",
+            "description": "Use it to change the shipping option or create a session."
+          },
+          "shipping_options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "shipping_option_id",
+                "name",
+                "selected",
+                "price"
+              ],
+              "properties": {
+                "shipping_option_id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "selected": {
+                  "type": "boolean"
+                },
+                "price": {
+                  "$ref": "#/components/schemas/ShopMoney"
+                },
+                "delivery_estimate": {
+                  "type": "string"
+                },
+                "details": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "key",
+                      "value"
+                    ],
+                    "properties": {
+                      "key": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "amount_breakdown": {
+            "type": "object",
+            "required": [
+              "items_subtotal",
+              "discounts",
+              "additional_charges",
+              "final_amount"
+            ],
+            "properties": {
+              "items_subtotal": {
+                "type": "object",
+                "required": [
+                  "amount",
+                  "currency"
+                ],
+                "properties": {
+                  "amount": {
+                    "type": "string"
+                  },
+                  "currency": {
+                    "type": "string"
+                  },
+                  "items_subtotal_breakdown": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "line_id",
+                        "product_name",
+                        "line_subtotal"
+                      ],
+                      "properties": {
+                        "line_id": {
+                          "type": "string"
+                        },
+                        "product_name": {
+                          "type": "string"
+                        },
+                        "quantity": {
+                          "type": "integer"
+                        },
+                        "line_subtotal": {
+                          "$ref": "#/components/schemas/ShopMoney"
+                        },
+                        "discount_allocations": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "discount_type",
+                              "discount_amount"
+                            ],
+                            "properties": {
+                              "discount_name": {
+                                "type": "string"
+                              },
+                              "discount_type": {
+                                "type": "string",
+                                "enum": [
+                                  "free_item",
+                                  "percentage",
+                                  "fixed_amount"
+                                ]
+                              },
+                              "discount_amount": {
+                                "$ref": "#/components/schemas/ShopMoney"
+                              },
+                              "discount_percentage": {
+                                "type": "number"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "shipping": {
+                "$ref": "#/components/schemas/ShopMoney"
+              },
+              "tax": {
+                "type": "object",
+                "required": [
+                  "amount"
+                ],
+                "properties": {
+                  "amount": {
+                    "$ref": "#/components/schemas/ShopMoney"
+                  },
+                  "included_in_prices": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              "discounts": {
+                "type": "array",
+                "description": "Order discounts. Amounts are negative.",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "name",
+                    "amount"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "amount": {
+                      "$ref": "#/components/schemas/ShopMoney"
+                    }
+                  }
+                }
+              },
+              "additional_charges": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "name",
+                    "amount"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "amount": {
+                      "$ref": "#/components/schemas/ShopMoney"
+                    },
+                    "details": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "key",
+                          "value"
+                        ],
+                        "properties": {
+                          "key": {
+                            "type": "string"
+                          },
+                          "value": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "final_amount": {
+                "$ref": "#/components/schemas/ShopMoney",
+                "description": "The total to pay."
+              }
+            }
+          },
+          "quote_expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "checkout_terms": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "required": [
+              "documents",
+              "notices"
+            ],
+            "properties": {
+              "documents": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "url"
+                  ],
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string",
+                      "format": "uri"
+                    }
+                  }
+                }
+              },
+              "notices": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "content"
+                  ],
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "warning",
+                        "info"
+                      ]
+                    },
+                    "content": {
+                      "type": "string"
+                    },
+                    "content_type": {
+                      "type": "string"
+                    },
+                    "presentation": {
+                      "type": "string"
+                    },
+                    "image_url": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "url": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "line_id": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "code",
+                "message"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
                 }
               }
             }
