@@ -98,7 +98,9 @@ Returned by `/v1/shop/search`, `/v1/shop/fetchProduct` and `/v1/shop/quote`.
 
 | Status | Code | Cause | Recovery |
 |--------|------|-------|----------|
+| 429 | `RATE_LIMIT` | Too many requests in a short time | Wait, then retry |
 | 429 | `TRIES_EXHAUSTED` | The application used its [sandbox free tier](/api-reference/shop/overview#sandbox-free-tier) for this endpoint | Don't retry; contact [support@prava.space](mailto:support@prava.space) |
+| 400 | `bad_request` | An `option_value_id` is malformed | Use the values from the product's `options` |
 | 400 | `invalid_cursor` | The search cursor is invalid or belongs to a different query | Search again without a cursor |
 | 404 / 409 | `MERCHANT_NOT_FOUND` / `MERCHANT_AMBIGUOUS` | `merchantPreference.mode` is `only` and the name matches no merchant, or several | Use the merchant's full name, or `prefer` |
 | 410 | `SEARCH_CURSOR_EXPIRED` | The search results expired | Search again without a cursor |
@@ -116,7 +118,8 @@ Returned by `/v1/shop/search`, `/v1/shop/fetchProduct` and `/v1/shop/quote`.
 | 422 | `QUOTE_PRICING_UNSUPPORTED` | The items can't be priced together | Quote them separately, or choose another product |
 | 422 | `QUOTE_CURRENCY_PRECISION_UNSUPPORTED` | The price has more than 2 decimals | Choose another product |
 | 503 | `CHECKOUT_UNAVAILABLE` / `QUOTE_PRICING_EVIDENCE_UNAVAILABLE` | The merchant's checkout is unavailable, or its prices couldn't be confirmed | Retry |
-| 504 | `QUOTE_TIMEOUT` | The merchant's checkout didn't respond in time | Retry |
+| 504 | `QUOTE_TIMEOUT` | The merchant's checkout didn't respond in time | Retry. An unused quote expires on its own |
+| 5xx | Any other code | A temporary failure | Retry later |
 
 A quote can also return the errors below.
 

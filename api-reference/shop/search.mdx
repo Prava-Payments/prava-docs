@@ -124,8 +124,10 @@ size or color. If `default_variant` is already the right item, pass its `variant
 | 404 | `MERCHANT_NOT_FOUND` | `mode` is `only` and no merchant matches `merchantName` |
 | 409 | `MERCHANT_AMBIGUOUS` | `mode` is `only` and `merchantName` matches several merchants |
 | 410 | `SEARCH_CURSOR_EXPIRED` | The results expired. Search again without a cursor |
+| 429 | `RATE_LIMIT` | Too many requests in a short time. Wait, then retry |
 | 429 | `TRIES_EXHAUSTED` | The application used its [free sandbox searches](/api-reference/shop/overview#sandbox-free-tier) |
 | 503 | `SEARCH_DEPENDENCY_UNAVAILABLE` / `SEARCH_PAGINATION_UNAVAILABLE` | Search is temporarily unavailable. Retry later |
+| 5xx | Any other code | A temporary failure. Retry later |
 
 <RequestExample>
 ```bash cURL

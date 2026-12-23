@@ -17,8 +17,9 @@ you quote.
    `options`, such as Size and Color.
 2. Send the same `product_id` again with `selected_option_value_ids`: one `option_value_id` for **every**
    option.
-3. Check that `resolved_variant.options` matches the shopper's choice, then pass its `variant_id` to
-   [Create a Quote](/api-reference/shop/quote).
+3. Check that `resolved_variant` is present, its `options` match the shopper's choice and `available` isn't
+   `false`. Then pass its `variant_id` to [Create a Quote](/api-reference/shop/quote). If it's missing, that
+   combination doesn't exist: ask the shopper to choose again, and don't use `default_variant` instead.
 
 If `options` is empty, there is nothing to choose: use `default_variant`.
 
@@ -82,7 +83,9 @@ Variant prices are for one unit, before shipping and tax.
 | 404 | `PRODUCT_NOT_FOUND` | The `product_id` doesn't exist or came from another application |
 | 404 | `PRODUCT_NOT_DRILLABLE` | This product has no details to show. Choose another product |
 | 404 | `PRODUCT_LISTING_CHANGED` | The merchant changed this product. Search again |
+| 429 | `RATE_LIMIT` | Too many requests in a short time. Wait, then retry |
 | 429 | `TRIES_EXHAUSTED` | The application used its [free sandbox product fetches](/api-reference/shop/overview#sandbox-free-tier) |
+| 5xx | Any other code | A temporary failure. Retry later |
 
 <RequestExample>
 ```bash cURL

@@ -42,6 +42,8 @@ quote its `variant_id` directly.
   that received them.
 - Money is an object with a decimal string and an ISO 4217 currency:
   `{ "amount": "24.00", "currency": "USD" }`.
+- Decide what to do from `error.code`, not only the HTTP status. For example, `429 RATE_LIMIT` is temporary, but
+  `429 TRIES_EXHAUSTED` isn't.
 - Ignore response fields you don't recognize. New optional fields can be added.
 
 ## Sandbox free tier

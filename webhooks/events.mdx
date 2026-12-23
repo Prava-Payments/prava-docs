@@ -420,7 +420,7 @@ Whether the failed HTTP response includes `Prava-Quote-Request-Id`:
 
 ### Before you retry
 
-`QUOTE_TIMEOUT`, for example, does not prove that the downstream service created no quote. Reconcile the existing operation and use the API's idempotency rules before retrying.
+`QUOTE_TIMEOUT`, for example, does not prove that the downstream service created no quote. You can still request a new [quote](/api-reference/shop/quote): a quote never charges the shopper by itself, and an unused one expires on its own.
 
 ### Delivery
 

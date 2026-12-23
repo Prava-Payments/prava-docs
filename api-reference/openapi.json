@@ -977,6 +977,9 @@
           "429": {
             "$ref": "#/components/responses/Error"
           },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
           "503": {
             "$ref": "#/components/responses/Error"
           }
@@ -1019,6 +1022,9 @@
             "$ref": "#/components/responses/Error"
           },
           "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
             "$ref": "#/components/responses/Error"
           }
         }
@@ -1069,6 +1075,9 @@
             "$ref": "#/components/responses/Error"
           },
           "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
             "$ref": "#/components/responses/Error"
           },
           "503": {
@@ -4098,12 +4107,12 @@
             "properties": {
               "quote_id": {
                 "type": "string",
-                "pattern": "^qte_[a-f0-9]{32}$"
+                "minLength": 1
               },
               "shipping_option_id": {
                 "type": "string",
                 "description": "A shipping_option_id from this quote.",
-                "pattern": "^ship_\\d+$"
+                "minLength": 1
               }
             }
           }
@@ -4197,6 +4206,7 @@
                     "items": {
                       "type": "object",
                       "required": [
+                        "line_id",
                         "product_name",
                         "line_subtotal"
                       ],

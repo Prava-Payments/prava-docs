@@ -257,6 +257,8 @@ each transaction as `transactions[].card_id`.
 | 400 | `SANDBOX_SIMULATION_NOT_ALLOWED` | Simulation requested outside sandbox, for a custom checkout, or for mandate setup |
 | 401 | `AUTH_1001` | Invalid API key |
 | 401 | `AUTH_1002` | Missing or invalid Authorization header |
+| 404 | `QUOTE_NOT_FOUND` | The `quote_id` doesn't exist or came from another application |
+| 409 | `QUOTE_CHECKOUT_UNAVAILABLE` | The quote already has a payment outcome. Check the existing result before starting again |
 | 409 | `QUOTE_SESSION_MISMATCH` | Session amount or currency differs from the quote's final total |
 | 409 | `MASTERCARD_PAYMENT_CONTEXT_INCOMPLETE` | The `vault_ref_id` card is a Mastercard and the session lacks details Mastercard needs, such as `billing_address` |
 | 409 | `MASTERCARD_MANDATE_UNSUPPORTED` | The `vault_ref_id` card is a Mastercard and the session sets up a mandate. Mandates are Visa only for now |

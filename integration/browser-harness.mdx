@@ -50,7 +50,7 @@ the shopper approves a [session](/api-reference/create-session) made from that q
 |----------|---------|------------|
 | `pending` or `processing` | The shopper hasn't finished, or the checkout is running | Keep polling |
 | `completed` | The payment went through | Show the confirmation. `merchant_res.orderId` has the merchant's order ID when there is one |
-| `failed` | The session ended without a successful payment | Read `error.code`. To try again, create a new quote |
+| `failed` | The session ended without a successful payment | Follow the recovery for `error.code` in [Errors](/api-reference/errors). Create a new quote only if it calls for another attempt |
 
 If `merchant_res.status` is `unknown`, the merchant hasn't confirmed the outcome. Don't place the order
 again until you know the result, or the shopper could pay twice.

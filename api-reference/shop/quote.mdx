@@ -12,7 +12,8 @@ at the merchant's checkout and returns the shipping options, tax and final total
 `POST /v1/shop/quote` · Authenticated with your secret key.
 
 A quote can take up to a minute, so set your HTTP client's timeout to 90 seconds. It is valid for up to
-5 minutes: create the session before `quote_expires_at`.
+5 minutes. Create the session, and have the shopper approve it, before `quote_expires_at`. Otherwise you get
+`QUOTE_EXPIRED` and need a new quote.
 
 ## Body
 
@@ -156,12 +157,17 @@ After the shopper approves, Prava completes the merchant's checkout. Follow the 
 | 422 | `CARD_PAYMENT_UNAVAILABLE` | The merchant's checkout doesn't accept cards for this order |
 | 422 | `QUOTE_PRICING_UNSUPPORTED` | These items can't be priced together. Quote them separately or choose another product |
 | 422 | `QUOTE_CURRENCY_PRECISION_UNSUPPORTED` | The price has more than 2 decimals, which sessions don't support |
+| 429 | `RATE_LIMIT` | Too many requests in a short time. Wait, then retry |
 | 429 | `TRIES_EXHAUSTED` | The application used its [free sandbox quotes](/api-reference/shop/overview#sandbox-free-tier) |
 | 422 / 503 | `MERCHANT_CHECKOUT_FAILED` | The merchant's checkout couldn't be completed. Retry only a 503 |
 | 503 | `MERCHANT_CHECKOUT_UNAVAILABLE` / `CHECKOUT_UNAVAILABLE` | The merchant's checkout is temporarily unavailable. Retry later |
 | 503 | `MERCHANT_RATE_LIMITED` | The merchant is limiting requests. Retry after `Retry-After` when it's sent |
 | 503 | `QUOTE_PRICING_EVIDENCE_UNAVAILABLE` | The prices couldn't be confirmed. Retry |
 | 504 | `QUOTE_TIMEOUT` | The merchant's checkout didn't respond in time. Retry |
+| 5xx | Any other code | A temporary failure. Retry later |
+
+It's safe to retry a quote that failed or timed out. A quote never charges the shopper by itself, and one you
+don't use expires on its own. Failed calls don't use up the sandbox free tier.
 
 <RequestExample>
 ```bash cURL
