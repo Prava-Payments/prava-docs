@@ -45,7 +45,7 @@ A: Prava supports 47+ currencies including USD, EUR, GBP, INR, CAD, AUD, JPY, SG
 
 **Q: What happens if the user closes the browser mid-flow?**
 
-A: The session remains valid until it expires. If the user returns within the session window, they can resume. If they need to start over, create a new session. A repeated payment attempt in the same session with the same card returns the existing attempt instead of starting another one.
+A: The session remains valid until it expires. If the user returns within the session window, they can resume. If the session was created from a [quote](/api-reference/shop/quote), they must also approve before the quote expires. After that, create a new quote and session. If they need to start over, create a new session. A repeated payment attempt in the same session with the same card returns the existing attempt instead of starting another one.
 
 **Q: What happens if the user's device doesn't support passkeys (WebAuthn)?**
 
