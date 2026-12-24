@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased] — 2026-12-24-1
+
+### Added
+
+- Bring your own discovery: a short section on the Shopping API overview and Commerce Protocol Integration, a note on Create a Quote and a mention on Agentic Commerce. Applications with their own product discovery can use Prava for payment and checkout, in production on a paid plan. The support link opens an email with the subject and a use-case template filled in.
+
 ## [Unreleased] — 2026-12-23-1
 
 ### Added
